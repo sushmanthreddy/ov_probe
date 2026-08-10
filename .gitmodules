@@ -1,0 +1,6 @@
+[submodule "external/jacobian-lens"]
+	path = external/jacobian-lens
+	url = https://github.com/anthropics/jacobian-lens.git
+[submodule "external/InversionView"]
+	path = external/InversionView
+	url = https://github.com/huangxt39/InversionView.git

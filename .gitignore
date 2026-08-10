@@ -1,0 +1,19 @@
+# Credentials
+/.env
+/.env.*
+!/.env.example
+/.config/llm/env
+**/.config/llm/env
+
+# Local Python state
+/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Regenerable data that belongs on the data volume
+/artifacts/
+/cache/
+/checkpoints/
+/models/
