@@ -1,0 +1,252 @@
+# GPT-2-small OV probe: causal-site-correct design
+
+Status: design only. No dependency, model, checkpoint, or API call was run to
+produce this note.
+
+The probe's primary unit is an attention edge `(layer l, head h,
+destination/query q, source/key-value s)`. Keeping both `q` and `s` is
+load-bearing: a cached head result is written at `q` but is a sum of values read
+from one or more `s` positions.
+
+## Evidence and fixed versions
+
+- Gurnee et al., [arXiv:2607.15495](https://arxiv.org/abs/2607.15495), especially
+  Sections 2.1-2.3, 4.3, and A.24.3. The web version gives the same
+  [Jacobian-lens method](https://transformer-circuits.pub/2026/workspace/#the-jacobian-lens),
+  [attention-head broadcast metrics](https://transformer-circuits.pub/2026/workspace/#broadcast-across-tokens),
+  and [component-weight analysis](https://transformer-circuits.pub/2026/workspace/#applying-the-j-lens-to-mechanistic-interpretability).
+- `external/jacobian-lens` at
+  `581d398613e5602a5af361e1c34d3a92ea82ba8e`.
+- `external/InversionView` at
+  `14d3d374e0c2f5978f1ca9f83dec025c3627f3bf`.
+
+The InversionView tree does not pin a compatible TransformerLens version.
+Implementation must therefore pin one whose legacy hook names and shapes pass
+the identities below before collecting data.
+
+## Notation and exact GPT-2-small sites
+
+Let `B` be batch size, `T` token count, `Q=S=T`, `D=768`, `H=12`,
+`d_head=64`, and `V=50,257`. Layers and heads are zero-indexed in `[0, 11]`.
+All stored positions are tokenizer positions, including any BOS token; word or
+whitespace indices are never accepted as causal-site identifiers.
+
+The pinned InversionView code assumes these TransformerLens sites:
+
+| Site | Shape | Role |
+| --- | --- | --- |
+| `blocks.l.hook_resid_pre` | `[B,T,D]` | residual entering block `l` |
+| `blocks.l.ln1.hook_normalized` | `[B,T,D]` | normalized residual actually read by Q/K/V |
+| `blocks.l.attn.hook_v` | `[B,S,H,d_head]` | value at each source site |
+| `blocks.l.attn.hook_pattern` | `[B,H,Q,S]` | attention from destination `q` to source `s` |
+| `blocks.l.attn.hook_z` | `[B,Q,H,d_head]` | attention-weighted, source-summed values |
+| `blocks.l.attn.hook_result` | `[B,Q,H,D]` | each head's post-`W_O` write at `q` |
+| `blocks.l.hook_attn_out` | `[B,Q,D]` | sum of head writes plus the shared output bias |
+| `blocks.l.hook_resid_mid` | `[B,Q,D]` | `resid_pre + attn_out`; the head's additive causal site |
+| `blocks.l.hook_resid_post` | `[B,Q,D]` | block output after the same-block MLP |
+
+In column-vector notation, for one layer/head and source site,
+
+```text
+x_s       = LN1(resid_pre_s)                    in R^D
+v_s       = W_V x_s + b_V                       in R^d_head
+o_s       = W_O v_s                             in R^D
+e_{q<-s}  = A[q,s] o_s                          in R^D
+r_q       = sum_s e_{q<-s} = hook_result[q,h]   in R^D
+```
+
+TransformerLens stores `W_V` as `[H,D,d_head]` and `W_O` as
+`[H,d_head,D]`, so code uses row-vector multiplication. The shared `b_O` is
+not assigned to an individual head. A required first-run assertion is
+`sum_s e_{q<-s} == hook_result[q,h]`; a second is
+`sum_h hook_result[q,h] + b_O == hook_attn_out[q]`, within dtype-appropriate
+tolerance. These tests resolve any library-version bias convention rather than
+assuming one.
+
+## Three objects that must not be conflated
+
+### A. Static OV-map analyses from the paper
+
+These are prompt-free weight analyses. With `M_OV = W_O W_V` in column
+notation and a population `P={v_i}` of unit directions, the paper defines:
+
+- **Gain:** mean `||M_OV v_i||` over `P`, normalized by the corresponding
+  statistic for isotropic random directions.
+- **Label preservation:** for each `v_i`, rank
+  `cos(M_OV v_i, v_i)` among `cos(M_OV v_i, v_j)` over `j`, aggregate by mean
+  reciprocal rank, and contrast against the random-direction statistic.
+
+The paper also characterizes Q/K/V/O component subspaces. Orient the
+residual-stream side as columns:
+
+```text
+C_Q=W_Q^T, C_K=W_K^T, C_V=W_V^T, C_O=W_O   in R^(D x d_head)
+S_X = U J_site C_X                          in R^(V x d_head)
+rank token t by ||S_X[t,:]||_2
+```
+
+Here `U` is the unembedding and `J_site` is the Jacobian-lens map for the
+residual site being described. These rankings, gain, and label preservation
+screen for heads whose weights can carry J-aligned directions. They contain no
+prompt, attention pattern, `q`, or `s`, so they are not observations of what a
+head wrote on an input and are not program-synthesis targets by themselves.
+
+### B. Context-conditioned per-head and per-source writes
+
+InversionView's `decoder/utils.py::retrieve_act` selects
+`hook_result[:,:,h]`, yielding `[B,T,D]`; its intervention code patches the
+same site. This is the exact per-head post-`W_O` vector at destination `q`, but
+it has already summed over `s`.
+
+The source-site-correct object is therefore `e_{q<-s}` reconstructed from
+`hook_pattern`, `hook_v`, and the selected head's `W_O`. Cache only one head at
+a time. Retain the aggregate `r_q` and its edge decomposition, and reject a run
+unless the reconstruction identities above pass. A whole-head intervention
+replaces or subtracts `hook_result[q,h]`; a source-edge intervention subtracts
+the reconstructed `e_{q<-s}` at that same post-`W_O`/`resid_mid` insertion
+site. Hooking `v_s` instead is a different intervention because it changes
+every destination that attends to `s`.
+
+### C. Whole-block residual Jacobians
+
+The pinned Jacobian-Lens `LensModel.layers` are residual blocks.
+`ActivationRecorder` stores each selected block's output, and
+`JacobianLens.apply` reads `[B,T,D]` block-output residuals. For GPT-2 the HF
+adapter maps `layers` to `transformer.h`; its `J_l` is a corpus- and
+position-averaged `[D,D]` map from block output (TransformerLens-equivalent
+`hook_resid_post`) to final-block residual output:
+
+```text
+J_post_l = E_prompt,q,t>=q [ d h_final,t / d resid_post_l,q ]
+```
+
+It is neither per-input nor per-head. Applying `J_post_l` directly to
+`hook_result_l` is a causal-site error: the head write enters at `resid_mid`,
+before block `l`'s MLP, whereas `J_post_l` starts after that MLP.
+
+The source-site-correct extension is an external adapter, not a modification
+to the submodule, that fits the same estimator at `hook_resid_mid`:
+
+```text
+J_mid_l = E_prompt,q,t>=q [ d h_final,t / d resid_mid_l,q ]  in R^(D x D)
+```
+
+`J_post_l` remains a useful whole-block baseline. Agreement between a
+`J_mid_l` prediction and a small actual intervention is a validation target,
+not an assumption.
+
+## Candidate discrete program target
+
+For each fixed `(l,h,q)`, select a preregistered maximum `m` source sites by
+`||e_{q<-s}||_2`. For each selected edge compute the linear lexical score
+
+```text
+c_{q<-s} = U J_mid_l e_{q<-s}  in R^V,
+c_q      = sum_s c_{q<-s}.
+```
+
+Do not apply standalone final layer normalization here. Canonicalize a small,
+fully unsupervised target using token IDs, with ties broken by token ID. The
+following values illustrate the schema only; they are not measured results:
+
+```json
+{
+  "layer": 7,
+  "head": 9,
+  "destination": 13,
+  "edges": [
+    {
+      "source": 4,
+      "source_token_id": 1234,
+      "strength_bin": 3,
+      "promote_token_ids": [111, 222, 333],
+      "suppress_token_ids": [444, 555, 666]
+    }
+  ],
+  "aggregate_promote_token_ids": [111, 777, 888],
+  "aggregate_suppress_token_ids": [444, 999, 1000]
+}
+```
+
+`strength_bin` is a fixed quantization of edge norm relative to the sum of
+selected edge norms. `m`, vocabulary-list length `k`, and bin boundaries are
+fixed before held-out evaluation. The program receives only input token IDs
+and text. Aggregate lists use the sum over every source even when only the top
+`m` edges are serialized. Score two regimes separately: oracle-QK supplies the
+observed source indices and tests OV labels only; end-to-end requires the
+program to emit both source sites and OV labels.
+
+This top/bottom-`k` schema is a candidate lexical surrogate, **not** the
+paper's sparse J-space representation. Section 2.3 defines that representation
+by a sparse nonnegative gradient-pursuit decomposition, typically with at most
+25 J-lens vectors. The pinned public `jlens` package exposes full-vocabulary
+logits, ranks, and top-k visualization but contains no pursuit/decomposition
+implementation. A capped logit list does not establish small J-space
+occupancy. Any later sparse target needs a separately sourced or independently
+validated pursuit implementation and must remain distinguishable in filenames
+and metrics.
+
+## Faithfulness and stability gates
+
+No mean score is reportable until the algebraic checks pass.
+
+1. **Tensor faithfulness:** relative L2 and maximum absolute errors for
+   `sum_s e == hook_result` and `sum_h hook_result + b_O == hook_attn_out`.
+2. **Causal faithfulness:** subtract `alpha * e_{q<-s}` at `hook_result[q,h]`
+   for a small preregistered `alpha` sweep. Compare predicted and actual mean
+   downstream logit deltas over `t>=q` using cosine similarity, Spearman rank
+   correlation, relative L2 error, sign agreement, and top/bottom-k overlap.
+   Report full ablation (`alpha=1`) separately because linearization error is
+   expected to be larger.
+3. **Discrete target faithfulness:** source-index precision/recall/F1;
+   signed token-set precision/recall/F1 and Jaccard; nDCG or rank-biased overlap
+   for ordering; strength-bin accuracy. Macro-average over `(l,h,q)` so long
+   sequences do not dominate.
+4. **Static-to-dynamic diagnostic:** correlate paper gain/label preservation
+   and component token rankings with causal faithfulness, but never use the
+   static score as ground truth.
+5. **Stability:** repeat J fits on disjoint corpus halves and bootstrap seeds;
+   report `J_mid` matrix similarity plus signed top-k Jaccard/rank overlap.
+   Repeat on aligned paraphrases and across numeric dtypes. Report deterministic
+   rerun failures separately from semantic instability.
+6. **Controls:** isotropic and fixed-rotation direction populations from the
+   paper, `J=I` logit-lens readout, random heads in the same layer, and the
+   deliberately site-mismatched `J_post_l hook_result` baseline.
+
+## Final LayerNorm is not additive attribution
+
+The pinned Jacobian-Lens `HFLensModel.unembed` applies the model's final norm
+before the LM head. That is appropriate for its semantic readout of a residual
+activation. It does not make `unembed(isolated_head_vector)` an additive logit
+contribution. For the full final residual `y` and a component `delta`,
+
+```text
+LN_f(y + delta) - LN_f(y) != LN_f(delta),
+LN_f(sum_i delta_i) != sum_i LN_f(delta_i).
+```
+
+LayerNorm centers and divides by statistics of its input and applies learned
+affine parameters; normalizing a head alone uses the head's statistics and
+would also count the affine bias once per component. InversionView's
+`ioi/DLA.py` correspondingly multiplies `hook_result` by `W_U` directly and
+leaves standalone `layer_norm(head_output)` commented out.
+
+For an additive first-order logit estimate, use the derivative of the final
+readout at the **actual full-context residual**,
+`D(U o LN_f)_y[J_mid_l e]`, or measure the actual intervention delta. Raw
+`U J_mid_l e` may be retained as a linear lexical ranking, but must be labeled
+as such rather than as exact logit attribution.
+
+## CPU smoke-test boundary
+
+CPU-only checks may validate serialization, token/BOS indexing, hook names and
+shapes, both reconstruction identities, deterministic tie-breaking, and a
+single `(B=1, T<=16, l, h)` forward/intervention on already available weights.
+A tiny randomly initialized GPT-2 may validate plumbing but cannot validate
+lexical rankings or scientific claims.
+
+CPU smoke tests must not fit a Jacobian, sweep heads/layers, estimate a layer
+band, assess sparse occupancy, train an InversionView decoder, or report model
+quality. Those require the GPU preflight to pass and separately approved model
+or checkpoint availability. No model smoke test was attempted in the current
+no-GPU, no-install task.

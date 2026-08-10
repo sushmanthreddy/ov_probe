@@ -202,3 +202,111 @@ authoritative Bau source explicitly specifying the sequence.
 No scientific blocker follows from the attribution correction; ordering may be
 revised if dependency or validation needs make a different sequence more
 informative.
+
+## [2026-08-10] Static OV maps, head writes, and block Jacobians occupy different sites
+
+### OBSERVED
+
+Gurnee et al. (`arXiv:2607.15495`, Sections 4.3 and A.24.3) use two static
+weight analyses for attention heads. Gain and label preservation apply a
+head's `W_OV` map to populations of unit directions. The component analysis
+composes the J-lens with Q/K/V/O weight matrices and ranks vocabulary tokens by
+row norm. Neither construction includes an input-specific attention pattern or
+token positions.
+
+At pinned InversionView commit
+`14d3d374e0c2f5978f1ca9f83dec025c3627f3bf`,
+`decoder/utils.py::retrieve_act` selects
+`blocks.L.attn.hook_result[:,:,H]`. The repository's intervention code records
+the unsliced site as `[batch, position, head, d_model]` and patches a selected
+head at a selected destination position. This vector is post-`W_O` but has
+already summed values over source positions.
+
+At pinned Jacobian-Lens commit
+`581d398613e5602a5af361e1c34d3a92ea82ba8e`, the protocol and recorder hook
+residual-block outputs. The GPT-2 adapter maps those blocks to `transformer.h`.
+The resulting `[d_model,d_model]` Jacobian starts at block output, after the
+same block's attention and MLP. No model or API call was made; the proposed
+sites, shapes, target schema, and validation gates are recorded in
+`GPT2_OV_PROBE_DESIGN.md`.
+
+### INTERPRETATION
+
+Inference, high confidence: the empirical OV target must retain both the
+destination site and its source-edge decomposition. Paper-style static metrics
+are useful head screens, while the pinned whole-block Jacobian is a baseline;
+neither is a substitute for the context-conditioned head write. A
+causal-site-correct J-lens extension must differentiate final residuals with
+respect to `resid_mid`, where the post-`W_O` head vector is added, rather than
+apply a post-block Jacobian to that vector. This would be falsified if runtime
+identity tests locate `hook_result` at another additive site or show that the
+pinned block hook is pre-MLP.
+
+### OPEN QUESTIONS
+
+Which compatible TransformerLens version should be pinned, what corpus should
+fit the `resid_mid` Jacobian, and which fixed source/token caps preserve enough
+causal effect for a tractable program target?
+
+### CROSS-REF
+
+Workstream A's source-position predictions should be evaluated both as an
+oracle input to this OV target and end to end with the emitted signed lexical
+labels; the two scores must not be merged.
+
+## [2026-08-10] Public jlens omits the paper's sparse J-space decomposition
+
+### OBSERVED
+
+Section 2.3 of `arXiv:2607.15495` defines local J-space coordinates by solving
+for a sparse nonnegative combination of J-lens vectors with gradient pursuit;
+the paper typically uses no more than 25 vectors. A search of every Python,
+Markdown, and notebook file at pinned public `jlens` commit
+`581d398613e5602a5af361e1c34d3a92ea82ba8e` found no gradient-pursuit or sparse
+decomposition implementation. The package's `apply` and visualization paths
+instead expose full-vocabulary logits, ranks, and top-k displays.
+
+### INTERPRETATION
+
+Inference, high confidence: a capped top-k logit list is an operational lexical
+target, not evidence that an activation has the paper's small sparse J-space
+representation. Reports must name these outputs separately. This conclusion
+would be falsified by locating an official pursuit implementation that is part
+of the pinned package or an explicitly linked companion release.
+
+### OPEN QUESTIONS
+
+Is the paper's gradient-pursuit code available in a separate release, and if
+not, what tests and controls are required before an independent implementation
+can support sparse-occupancy claims?
+
+## [2026-08-10] Standalone final normalization is not additive head attribution
+
+### OBSERVED
+
+At the pinned Jacobian-Lens commit, `HFLensModel.unembed` sends its supplied
+residual through the model's final normalization and then the LM head. At the
+pinned InversionView commit, `ioi/DLA.py` computes
+`head_output @ unembed.W_U`; the adjacent standalone
+`layer_norm(head_output)` line is commented out.
+
+LayerNorm uses the mean and variance of the tensor it receives plus learned
+affine parameters. Consequently, applying it to a head vector uses different
+statistics from applying it to the full residual in which that head
+participates.
+
+### INTERPRETATION
+
+Inference, high confidence: final-normalizing an isolated `hook_result` may be
+used as a separately labeled semantic visualization, but it is not that
+head's additive logit contribution. Faithfulness should use an actual
+intervention or the final-readout derivative evaluated at the full contextual
+residual. This would be falsified only if the final normalization were replaced
+by a fixed linear map or the isolated vector happened to share the full
+residual's normalization statistics in every evaluated context.
+
+### OPEN QUESTIONS
+
+How closely does the full-context final-norm tangent predict small
+source-edge interventions, and at what ablation scale does its linear
+approximation cease to be useful?
