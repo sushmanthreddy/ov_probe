@@ -53,8 +53,7 @@ def get_shuffle_dir():
 
 sys.path.insert(0, str(DATA_DIR))
 
-# not actually an important secret
-os.environ.setdefault('HF_TOKEN', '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')
+# Credentials must be supplied through the process environment; never embed a fallback token.
 
 DEVICE        = 'cuda' if torch.cuda.is_available() else 'cpu'
 N_SEEDS       = 5

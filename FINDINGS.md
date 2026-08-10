@@ -152,3 +152,53 @@ by an author-provided license covering this commit.
 Will the authors provide an explicit license and trained GPT-2 inversion
 decoder checkpoints? How much training data and compute are required to
 reproduce the IOI or factual decoder before applying it to OV-basis tests?
+
+## [2026-08-10] Upstream committed a credential-shaped fallback
+
+### OBSERVED
+
+`code/plot_random_baseline_figures.py` at the shared upstream commit
+`df92224956643dbdfc430d418a869033de50af6b` contained a hard-coded Hugging Face
+token-shaped fallback for `HF_TOKEN`. The value is not reproduced here. The
+line was replaced on branch `ov` with environment-only credential handling.
+
+A current-tree scan covered tracked and non-ignored files for Hugging Face,
+GitHub, OpenAI/Anthropic, and AWS access-key shapes. It reported zero matches
+after the replacement. The value remains in public upstream history, which
+this worktree does not control.
+
+### INTERPRETATION
+
+Inference, high confidence: the upstream token must be treated as compromised,
+whether or not it remains active. The upstream owner should revoke it and purge
+it from public history. This would be falsified only by proof that it was a
+deliberately invalid fixture; removal is still required by this project's
+credential policy.
+
+### OPEN QUESTIONS
+
+This agent cannot inspect or change server-side token status and has no
+authority to rewrite the public upstream repository.
+
+## [2026-08-10] The source does not prescribe a sequential lens order
+
+### OBSERVED
+
+The authoritative SPAR brief presents logit lens and Jacobian lens together as
+a starting point, then presents trained activation readout as complementary.
+It does not prescribe a logit-lens-then-Jacobian-lens-then-trained-readout
+execution order. The supplied standing brief adds that sequential order and
+attributes it to Bau.
+
+### INTERPRETATION
+
+Inference, high confidence: the three candidates remain required, but their
+exact experimental order is an operational choice from the supplied standing
+brief, not a Bau-authored scientific claim. This would be falsified by another
+authoritative Bau source explicitly specifying the sequence.
+
+### OPEN QUESTIONS
+
+No scientific blocker follows from the attribution correction; ordering may be
+revised if dependency or validation needs make a different sequence more
+informative.
