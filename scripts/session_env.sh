@@ -49,6 +49,11 @@ export TRITON_CACHE_DIR="${_ov_probe_data_root}/cache/triton"
 export NUMBA_CACHE_DIR="${_ov_probe_data_root}/cache/numba"
 export OV_PROBE_ARTIFACTS="${_ov_probe_data_root}/artifacts/ov"
 
+# The shared shell sets PIP_USER=true.  That redirects venv installs into the
+# shared ~/.local site and would couple QK and OV dependencies, so override it.
+export PIP_USER=false
+export PYTHONNOUSERSITE=1
+
 if ! mkdir -p -- \
     "${HF_HUB_CACHE}" \
     "${HF_DATASETS_CACHE}" \

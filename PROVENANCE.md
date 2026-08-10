@@ -19,3 +19,4 @@ method choice, or design decision.
 [2026-08-10] Use canonical source-indexed promote/suppress token-ID lists as the first discrete OV program target | source: agent
 [2026-08-10] Treat public jlens top-k logits as distinct from the paper's sparse nonnegative gradient-pursuit J-space coordinates | source: repo
 [2026-08-10] Evaluate additive logit effects with full-context final-normalization tangents or actual interventions, never standalone normalization of a head vector | source: agent
+[2026-08-10] Keep OV on the pinned Jacobian-Lens Transformers 5.x stack in its own venv and reuse only platform PyTorch | source: repo

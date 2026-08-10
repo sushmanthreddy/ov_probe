@@ -310,3 +310,35 @@ residual's normalization statistics in every evaluated context.
 How closely does the full-context final-norm tangent predict small
 source-edge interventions, and at what ablation scale does its linear
 approximation cease to be useful?
+
+## [2026-08-10] OV dependencies are isolated from the QK Transformers stack
+
+### OBSERVED
+
+An OV-only `.venv` was created with platform PyTorch 2.5.1+cu124 and pinned
+Jacobian-Lens commit
+`581d398613e5602a5af361e1c34d3a92ea82ba8e` installed editable from the local
+submodule. The direct environment versions are `jlens==0.1.0`,
+`transformers==5.9.0`, `huggingface-hub==1.16.1`, `numpy==2.2.6`, and
+`pytest==9.0.3`. Import and bootstrap checks passed. The venv uses 255 MB on
+the workspace, while the shared pip cache remains on the data volume.
+
+The shared shell exports `PIP_USER=true`; `scripts/session_env.sh` now
+overrides it with `PIP_USER=false` and sets `PYTHONNOUSERSITE=1`. Package paths
+resolve inside `/home/jovyan/ov_probe/.venv` or the platform system site, not
+the QK venv or shared user site. PyTorch still reports no CUDA device. No model
+weight, activation, dataset, API, or decoder checkpoint was loaded.
+
+### INTERPRETATION
+
+Inference, high confidence: CPU algebraic tests can now exercise the pinned
+Jacobian-Lens implementation without contaminating QK's Transformers 4.x
+runtime. This environment is not evidence that a real GPT-2 Jacobian fit is
+feasible on CPU. The isolation conclusion would be falsified by a package-path
+check resolving into another worktree or the shared user site.
+
+### OPEN QUESTIONS
+
+TransformerLens remains intentionally uninstalled until a version is selected
+by hook-name and reconstruction-identity tests. A GPU-visible runtime is still
+required before fitting a real GPT-2 lens or sweeping heads.
