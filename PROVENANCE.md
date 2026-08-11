@@ -64,3 +64,4 @@ method choice, or design decision.
 [2026-08-11] Use a fixed cyclic block mismatch descriptively and exact enumeration of all 8! block-to-probability assignments for the primary matched-context endpoint | source: agent
 [2026-08-11] Gate epsilon stability for every block-by-layer-by-query-by-head stratum using all 36 components in both derivative checkpoint sets | source: agent
 [2026-08-11] Supersede the first probability-weighted pass after its float32 probability-flow zero-sum audit failed; recompute probability centering, flow, and Fisher accumulation in float64 and persist every identity audit before interpreting outcomes | source: agent
+[2026-08-11] Run the float64 probability-weighted rerun as Kubernetes Job ov-gpt2-probability-causal-logits-20260811-002 on the H200 from immutable analysis commit 8736dd4cea8001907dc1e5931e403ac22f33fc76 | source: human

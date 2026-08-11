@@ -1,12 +1,12 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: ov-gpt2-probability-causal-logits-20260811-001
+  name: ov-gpt2-probability-causal-logits-20260811-002
   namespace: sbg-mechanistic-interpretability
   labels:
     app.kubernetes.io/name: ov-probe
     ov-probe.openai.com/experiment: gpt2-probability-causal-logits
-    ov-probe.openai.com/source: 8924113635211d53c6b969d4ed380859f119ea74
+    ov-probe.openai.com/source: 8736dd4cea8001907dc1e5931e403ac22f33fc76
 spec:
   backoffLimit: 0
   ttlSecondsAfterFinished: 86400
@@ -39,11 +39,11 @@ spec:
             - |
               set -euo pipefail
               data=/home/jovyan/susmered-datavol-1/attention-head-program-synthesis
-              src="$data/source/ov_probe/8924113635211d53c6b969d4ed380859f119ea74"
+              src="$data/source/ov_probe/8736dd4cea8001907dc1e5931e403ac22f33fc76"
               venv="$data/gpu-venv"
               source_artifact="$data/artifacts/ov/gpt2_trained_local_j_mixture_20260811_001"
               position_artifact="$data/artifacts/ov/gpt2_position_resolved_causal_logits_20260811_002"
-              output="$data/artifacts/ov/gpt2_probability_weighted_causal_logits_20260811_001"
+              output="$data/artifacts/ov/gpt2_probability_weighted_causal_logits_20260811_002"
 
               export PIP_USER=false
               export PYTHONNOUSERSITE=1
@@ -81,7 +81,7 @@ spec:
                 --output-dir "$output" \
                 --cache-dir "$HF_HUB_CACHE" \
                 --local-files-only \
-                --analysis-source-commit 8924113635211d53c6b969d4ed380859f119ea74 \
+                --analysis-source-commit 8736dd4cea8001907dc1e5931e403ac22f33fc76 \
                 --source-experiment-commit a7b2fab9d94c89e468f2ee02c39a2350cb40a687 \
                 --position-analysis-commit 81612ec305b19f3698cb3654bd0672788c4af401
           resources:
