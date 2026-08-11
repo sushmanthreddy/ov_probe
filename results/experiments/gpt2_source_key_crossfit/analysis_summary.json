@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "derivation": "Layer and head summaries over five-fold sentence-held-out cross-fit scores. C is keyed by the observed attention-argmax source token, P by position slot, and both query-token and next-head-source conditionings are paired specificity controls.",
+  "primary_result": {
+    "broad_success": true,
+    "qualifying_layers": [0, 1, 2, 3, 4, 6, 8, 9],
+    "n_qualifying_layers": 8,
+    "n_layers": 12,
+    "observations": 28800,
+    "conditionally_supported_observations": 16046
+  },
+  "qualifying_layer_effects": {
+    "0": {"c_minus_p": 0.030625, "coverage": 0.33625, "c_minus_query": 0.008604166666666664, "c_minus_wrong_head_source": 0.014541666666666668},
+    "1": {"c_minus_p": 0.014604166666666666, "coverage": 0.53125, "c_minus_query": 0.010812500000000003, "c_minus_wrong_head_source": 0.006500000000000001},
+    "2": {"c_minus_p": 0.01, "coverage": 0.40625, "c_minus_query": 0.0095625, "c_minus_wrong_head_source": 0.007770833333333331},
+    "3": {"c_minus_p": 0.010583333333333332, "coverage": 0.46791666666666665, "c_minus_query": 0.010625, "c_minus_wrong_head_source": 0.010291666666666666},
+    "4": {"c_minus_p": 0.01, "coverage": 0.5041666666666667, "c_minus_query": 0.011291666666666667, "c_minus_wrong_head_source": 0.004479166666666667},
+    "6": {"c_minus_p": 0.0180625, "coverage": 0.59625, "c_minus_query": 0.021270833333333333, "c_minus_wrong_head_source": 0.0023541666666666667},
+    "8": {"c_minus_p": 0.021583333333333333, "coverage": 0.63625, "c_minus_query": 0.024395833333333335, "c_minus_wrong_head_source": 0.0034999999999999988},
+    "9": {"c_minus_p": 0.011666666666666669, "coverage": 0.6570833333333334, "c_minus_query": 0.016708333333333335, "c_minus_wrong_head_source": 0.0011250000000000001}
+  },
+  "layer_inference": {
+    "raw_permutation_p_all_layers": 0.001,
+    "holm_permutation_p_all_layers": 0.012,
+    "failed_layers": {
+      "5": "The source-minus-wrong-head-source CI crossed zero.",
+      "7": "The source-minus-wrong-head-source CI crossed zero.",
+      "10": "The mean C-minus-P effect was below 0.01 and the wrong-head control was not beaten.",
+      "11": "The mean C-minus-P effect was below 0.01 and the source-minus-wrong-head-source CI crossed zero."
+    },
+    "onset": "No later-layer onset was localized because layer 0 passed every preregistered broad gate."
+  },
+  "head_diagnostics": {
+    "heads_passing_effect_coverage_bootstrap_both_controls_and_within_layer_holm": 22,
+    "head_ids": ["L0H2", "L0H7", "L0H8", "L1H4", "L2H0", "L2H1", "L2H3", "L2H8", "L3H2", "L3H5", "L4H1", "L4H2", "L4H6", "L4H8", "L4H10", "L5H3", "L6H6", "L8H3", "L8H5", "L8H6", "L9H9", "L11H2"],
+    "top_effects": [
+      {"head": "L0H8", "c_minus_p": 0.124, "c_minus_query": 0.06325, "c_minus_wrong_head_source": 0.10175},
+      {"head": "L0H2", "c_minus_p": 0.096, "c_minus_query": 0.0075, "c_minus_wrong_head_source": 0.00975},
+      {"head": "L3H2", "c_minus_p": 0.05375, "c_minus_query": 0.0485, "c_minus_wrong_head_source": 0.051}
+    ],
+    "heads_passing_modelwide_holm": 0,
+    "multiplicity_resolution": "With 999 draws, the minimum raw p-value is 0.001, so a 144-head Holm family has minimum attainable adjusted p-value 0.144. The empty model-wide list is therefore a resolution limit, not evidence that all head-level effects are null."
+  },
+  "scope": "This is a raw J=I lexical association experiment on one fixed generic corpus. It does not establish causal downstream transport, a trained readout, sparse J-space occupancy, or a final OV program basis."
+}

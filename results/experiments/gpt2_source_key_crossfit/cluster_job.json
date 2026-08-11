@@ -1,0 +1,19 @@
+{
+  "artifact_source": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_source_key_crossfit_20260811_001",
+  "attention_checkpoint_sha256": "1627699e4cea98b6325180fd88c2b1c21819e21ecad4e30904b3f7c1b2680d93",
+  "container_image": "ghcr.io/kubeflow/kubeflow/notebook-servers/jupyter-pytorch-cuda-full@sha256:526cd83a1e3e27ab061de49fe6752fa6e0602d13ea671c3b469bdd34230ea5bc",
+  "duration_seconds": 374,
+  "experiment_fingerprint": "97f3430fcef99e7a7bb592853707c845cf2bad49ed5dcbd31515ad9bf7ab11dd",
+  "experiment_runtime_seconds": 347.8893021349795,
+  "gpu_limit": 1,
+  "gpu_memory_mib": 143771,
+  "gpu_model": "NVIDIA H200",
+  "job_name": "ov-gpt2-source-key-crossfit-20260811-001",
+  "namespace": "sbg-mechanistic-interpretability",
+  "node": "alln01-dgx1-hgpu-012",
+  "null_fingerprint": "08e4218aa8a045b7a6b7082f57498f714e47038f6e9b315c2fe027599a1fd314",
+  "ov_source_commit": "413d268150f111e376aabb799ab917ee94b2bfcb",
+  "pod_duration_seconds": 368,
+  "resumed_attention_checkpoint": true,
+  "status": "Complete"
+}

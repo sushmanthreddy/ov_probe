@@ -1,0 +1,9 @@
+{
+  "attention_protocol_version": 2,
+  "checkpoint_unit": "complete sentence prefix",
+  "fingerprint": "97f3430fcef99e7a7bb592853707c845cf2bad49ed5dcbd31515ad9bf7ab11dd",
+  "model_id": "openai-community/gpt2",
+  "model_revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+  "records_per_sentence": 288,
+  "schema_version": 2
+}

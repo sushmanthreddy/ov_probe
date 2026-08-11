@@ -42,3 +42,8 @@ method choice, or design decision.
 [2026-08-11] Require exact local maps to pass layerwise median and casewise causal gates before interpreting position or context dependence | source: agent
 [2026-08-11] Run the two-call local-Jacobian protocol as Kubernetes Job ov-gpt2-local-jacobian-20260811-001 on the H200 from immutable source commit a7037e273bc46b99cb3882fc4f2a7c5cf498e4a0 | source: human
 [2026-08-11] Treat position/context averages as regularized coarse predictors and exact local maps as diagnostic upper bounds, not reusable programs without held-out routing | source: agent
+[2026-08-11] Condition cross-fitted signed raw-logit dictionaries on the attention-argmax source token and compare against position-only, query-token, and next-head-source controls | source: agent
+[2026-08-11] Use one coherent global donor-sentence permutation per position slot and draw, shared across folds, layers, and heads, for the source-conditioning null | source: agent
+[2026-08-11] Require Holm correction over all 144 heads for a model-wide head claim while retaining within-layer Holm only as an exploratory diagnostic | source: agent
+[2026-08-11] Resume the completed attention checkpoint after fixing conditional-dictionary backfill, preserving the original token and attention observations | source: repo
+[2026-08-11] Run the 999-draw source-key cross-fit as Kubernetes Job ov-gpt2-source-key-crossfit-20260811-001 on the H200 from immutable source commit 413d268150f111e376aabb799ab917ee94b2bfcb | source: human

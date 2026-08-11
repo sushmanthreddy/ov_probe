@@ -25,8 +25,8 @@ Lightweight workspace for testing symbolic hypothesis programs against attention
 
 The OV workstream has an isolated environment, an exact-source-site experiment
 on a tiny Hugging Face GPT-2, a capped pretrained GPT-2-small raw-logit-lens
-sweep, and exact-site average and position-local Jacobian experiments on the
-Kubernetes H200 path:
+sweep, exact-site average and position-local Jacobian experiments, and a
+source-conditioned lexical cross-fit on the Kubernetes H200 path:
 
 ```bash
 ./scripts/bootstrap_ov_env.sh
@@ -44,7 +44,7 @@ Kubernetes H200 path:
 The pretrained sweep measures a raw linear lexical baseline, not causal
 faithfulness, sparse J-space occupancy, or model quality. See
 `GPT2_OV_PROBE_DESIGN.md` for the distinctions, completed causal-site gates,
-and the remaining position-conditioned and trained-readout experiments.
+source-conditioning controls, and the remaining trained-readout experiment.
 
 ## Notes
 

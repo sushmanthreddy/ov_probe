@@ -1,11 +1,10 @@
 # GPT-2-small OV probe: causal-site-correct design
 
-Status: design contract plus completed CPU source-site and raw-logit-lens
-experiments. The exact causal site was checked on a randomly initialized tiny
-Hugging Face GPT-2, and a capped exploratory sweep was run on the pinned
-pretrained GPT-2-small checkpoint. No paid API was used. A pretrained
-`resid_mid` Jacobian pilot has now passed on a Kubernetes H200; a disjoint-prompt
-generalization run remains the next gate.
+Status: design contract plus completed exact-site, raw-logit, averaged/local
+Jacobian, and source-conditioned lexical experiments. The pretrained GPU runs
+used the pinned GPT-2-small checkpoint on the Kubernetes H200 path. No paid API
+was used. A bounded unsupervised trained readout is the remaining candidate in
+the requested three-way comparison.
 
 The probe's primary unit is an attention edge `(layer l, head h,
 destination/query q, source/key-value s)`. Keeping both `q` and `s` is
@@ -289,6 +288,19 @@ next basis must compress and route among local maps using held-out,
 unsupervised context features. Artifacts are in
 `results/experiments/gpt2_local_jacobian_gpu/`.
 
+The source-conditioned raw-logit follow-up used five sentence-held-out folds
+and keyed a ten-token-per-sign dictionary by each head's observed
+attention-argmax source token. It beat the position-slot baseline at all layer
+means under a coherent 999-draw sentence-permutation null; layers 0, 1, 2, 3,
+4, 6, 8, and 9 also cleared effect, coverage, query-token, wrong-head-source,
+bootstrap, and layer-Holm gates. Qualifying effects were small (`0.01000` to
+`0.03063`) and began at layer 0, so this is a refinement of the context-free
+lexical signature rather than a later-layer onset. Twenty-two heads passed
+the same substantive gates with within-layer Holm, but none can clear
+model-wide Holm because 999 draws make `0.144` the smallest attainable
+adjusted p-value across 144 heads. Artifacts are in
+`results/experiments/gpt2_source_key_crossfit/`.
+
 ## Final LayerNorm is not additive attribution
 
 The pinned Jacobian-Lens `HFLensModel.unembed` applies the model's final norm
@@ -320,11 +332,11 @@ shapes, reconstruction identities, deterministic tie-breaking, and the exact
 Jacobian estimator on tiny models. A tiny randomly initialized GPT-2 validates
 plumbing but cannot validate lexical rankings or model quality.
 
-A bounded forward-only GPT-2-small sweep is empirically feasible on this CPU
-runtime (the 28,800-observation run took 64.28 seconds), so raw logit-lens and
-discrete cross-fit experiments need not consume a GPU. Pretrained Jacobian
-fits and intervention sweeps run through the verified Kubernetes H200 path;
-the first bounded pilot took 20.62 experiment seconds and the 15-fit held-out
-follow-up took 74.79 seconds. Sparse J-space pursuit and training an
-InversionView-style decoder remain unattempted. The synthetic audit is recorded
-in `results/audit/ov_source_site_cpu.json`; its claims remain algebraic only.
+A bounded forward-only GPT-2-small sweep is empirically feasible on CPU (the
+28,800-observation raw sweep took 64.28 seconds). The controlled source-key
+cross-fit used the Kubernetes H200 because it also extracted eager attention
+and evaluated a 999-draw refitting null. Pretrained Jacobian fits,
+interventions, and trained readouts use the same verified H200 path. Sparse
+J-space pursuit and training an InversionView-style decoder remain
+unattempted. The synthetic audit is recorded in
+`results/audit/ov_source_site_cpu.json`; its claims remain algebraic only.

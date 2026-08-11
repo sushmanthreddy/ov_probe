@@ -669,3 +669,65 @@ low full-matrix cosine? Does a source-token-conditioned raw lexical target add
 information beyond query identity and correlated wrong-head sources? For a
 practical program target, should causal transport be restricted to late layers
 while earlier layers use an explicitly context-conditioned representation?
+
+## [2026-08-11] Attended-source conditioning adds a small lexical signal without a later-layer onset
+
+### OBSERVED
+
+Kubernetes Job `ov-gpt2-source-key-crossfit-20260811-001` completed on one
+NVIDIA H200 from immutable OV source commit
+`413d268150f111e376aabb799ab917ee94b2bfcb`. The successful resume phase took
+347.89 experiment seconds inside a 374-second Job and reused the complete
+attention checkpoint written by an earlier failed post-extraction attempt.
+The five-fold protocol held out 20 of 100 sentences per fold and scored 28,800
+head observations at two fixed interior position slots. It retained only
+token IDs, attention argmax metadata, dictionaries, and aggregate scores.
+
+The source-conditioned dictionary `C`, keyed by the observed attention-argmax
+source token, beat the position-slot dictionary `P` on all 12 layer means under
+the coherent sentence-permutation null (`p=0.001`, Holm `p=0.012`). Eight
+layers passed the full preregistered gate: 0, 1, 2, 3, 4, 6, 8, and 9. Their
+mean signed-overlap improvement was `0.01000` to `0.03063`, with held-out
+conditional coverage from `0.33625` to `0.65708`; each also beat both a
+query-token conditioning and the source token selected by head `(h+1) mod 12`
+with positive sentence-bootstrap lower bounds. Layer 0 had the largest layer
+effect (`0.03063`), so the experiment did not localize a later-layer onset.
+
+Layers 5 and 7 failed because their advantage over the wrong-head-source
+control was indistinguishable from zero. Layers 10 and 11 were below the
+`0.01` effect threshold and also failed that source-specific control. At head
+resolution, 22/144 heads passed the substantive, bootstrap, and within-layer
+Holm gates. The largest effects were L0H8 (`0.12400` over `P`, `0.10175` over
+the wrong-head-source control) and L3H2 (`0.05375` and `0.05100`). No head
+passed model-wide Holm correction, but 999 null draws impose a minimum raw
+`p=0.001` and therefore a minimum attainable 144-head Holm value of `0.144`.
+Compact artifacts are in
+`results/experiments/gpt2_source_key_crossfit/`; the 49 MB row-level metadata
+and attention checkpoints remain only in the canonical data-volume artifact.
+
+### INTERPRETATION
+
+Inference, moderate confidence on this fixed corpus: the token selected by a
+head's attention carries held-out information about that head's signed lexical
+target beyond head identity, position slot, query token, and a correlated
+wrong-head source. The absolute layer-average gain is small, and wrong-head
+conditioning captures nearly all of it in several late layers. Source
+conditioning therefore refines the fixed raw-logit dictionary but does not
+replace it with a clean, source-specific or late-emerging OV basis.
+
+The empty model-wide head list is statistically unresolved rather than a
+negative head-level result: the null budget cannot attain the required
+family-wise p-value. L0H8 and the other 21 within-layer candidates are useful
+exploratory targets, not model-wide discoveries. This experiment still uses
+the raw `J=I` lexical projection and attention argmax on one generic corpus;
+it establishes neither causal downstream-logit faithfulness nor compact
+learned decoding.
+
+### OPEN QUESTIONS
+
+Does a trained unsupervised readout recover held-out target variation beyond
+the raw projection and source-key lookup? Do the strongest exploratory heads,
+especially L0H8 and L3H2, retain their signed token targets under actual
+downstream-logit interventions? Would at least 2,880 coherent permutation
+draws, or a predeclared smaller head family, resolve head-level family-wise
+claims?
