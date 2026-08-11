@@ -1,12 +1,12 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: ov-gpt2-causal-logits-20260811-001
+  name: ov-gpt2-causal-logits-20260811-002
   namespace: sbg-mechanistic-interpretability
   labels:
     app.kubernetes.io/name: ov-probe
-    ov-probe.openai.com/experiment: gpt2-causal-logits
-    ov-probe.openai.com/source: 60d0e4d09684c21521be1679ee26cf4833d4e020
+    ov-probe.openai.com/experiment: gpt2-causal-logits-v2
+    ov-probe.openai.com/source: 81b8d45c8a5c9293c37566aad5c6a02ae90a5b60
 spec:
   backoffLimit: 0
   ttlSecondsAfterFinished: 86400
@@ -15,7 +15,7 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: ov-probe
-        ov-probe.openai.com/experiment: gpt2-causal-logits
+        ov-probe.openai.com/experiment: gpt2-causal-logits-v2
       annotations:
         sidecar.istio.io/inject: "false"
     spec:
@@ -39,7 +39,7 @@ spec:
             - |
               set -euo pipefail
               data=/home/jovyan/susmered-datavol-1/attention-head-program-synthesis
-              src="$data/source/ov_probe/60d0e4d09684c21521be1679ee26cf4833d4e020"
+              src="$data/source/ov_probe/81b8d45c8a5c9293c37566aad5c6a02ae90a5b60"
               venv="$data/gpu-venv"
               artifact="$data/artifacts/ov/gpt2_trained_local_j_mixture_20260811_001"
 
@@ -75,7 +75,7 @@ spec:
                 -m ovprobe.gpt2_trained_local_j_mixture_logit_analysis \
                 --artifact-dir "$artifact" \
                 --local-files-only \
-                --analysis-source-commit 60d0e4d09684c21521be1679ee26cf4833d4e020 \
+                --analysis-source-commit 81b8d45c8a5c9293c37566aad5c6a02ae90a5b60 \
                 --source-experiment-commit a7b2fab9d94c89e468f2ee02c39a2350cb40a687
           resources:
             requests:
