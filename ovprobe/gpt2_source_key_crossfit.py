@@ -444,7 +444,7 @@ def _fit_dictionary(
     for sign_index, field in enumerate(("promote_token_ids", "suppress_token_ids")):
         ranked = _ranked_ids(rows, field)[:TOP_K]
         before = len(ranked)
-        if fallback is not None:
+        if fallback is not None and len(ranked) < TOP_K:
             fallback_ids = (
                 fallback.promote_ids
                 if sign_index == 0
@@ -453,7 +453,7 @@ def _fit_dictionary(
             for token in fallback_ids:
                 if token not in ranked:
                     ranked.append(token)
-                if len(ranked) == TOP_K:
+                if len(ranked) >= TOP_K:
                     break
         if len(ranked) != TOP_K:
             raise ValueError(f"could not fit a {TOP_K}-token {field} dictionary")
