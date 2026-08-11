@@ -595,3 +595,77 @@ mixture of local Jacobians preserve the layer-10 result while covering early
 layers? Does source-token conditioning improve the fixed raw-logit dictionary
 on held-out sentences, and do either representation's signed lexical targets
 survive actual downstream-logit interventions?
+
+## [2026-08-11] Exact local Jacobians expose joint position and context dependence
+
+### OBSERVED
+
+Kubernetes Job `ov-gpt2-local-jacobian-20260811-001` completed on one NVIDIA
+H200 from immutable OV source commit
+`a7037e273bc46b99cb3882fc4f2a7c5cf498e4a0`. The experiment took 20.96 seconds
+inside a 47-second Job. Two joint multi-source backward graphs retained exact
+`ln_2`-input Jacobians at layers 2, 6, and 10 for positions 31 and 47 on both
+held-out prompts. The same graphs also reconstructed the all-valid-position
+mean matrices; all six reconstructed means were exactly equal to the cached
+prompt-average maps.
+
+The local oracle reused all 61 `epsilon=0.05` central-difference component
+interventions from the held-out generalization run. An exact matrix from the
+same prompt and source position passed every case gate, with median cosine
+`0.999996`, median relative L2 `0.002805`, and 61/61 cases above cosine `0.95`
+and below error `0.10`. Median relative L2 was `0.006044`, `0.001859`, and
+`0.002880` at layers 2, 6, and 10, respectively.
+
+Changing either local-map coordinate destroyed that match. The same-prompt
+wrong-position map had median cosine `0.28812` and relative L2 `1.05363`; the
+other-prompt same-position map had `0.24088` and `1.11577`; changing both had
+`0.35946` and `1.06059`. The prompt-position-average map retained `0.57544`
+and `0.83158`, while the two-fit-block average retained `0.45692` and
+`0.89566`. The prompt average had lower error than the same-prompt wrong-local
+map in 60/61 cases and lower error than the other-prompt same-local map in
+60/61; the train average likewise beat the other-prompt same-local map in
+60/61.
+
+Local matrix geometry showed the same depth trend. Within-prompt position-31
+versus position-47 matrix cosine was `0.06253` and `0.01685` at layer 2,
+`0.22349` and `0.18181` at layer 6, and `0.79417` and `0.80472` at layer 10.
+Across-prompt same-position cosine ranged from `0.04307` to `0.09605` at layer
+2, `0.18362` to `0.28255` at layer 6, and `0.76678` to `0.78648` at layer 10.
+Even at layer 10, mean component-level cosine was higher for the prompt-average
+map (`0.86645`) than for a same-prompt wrong-position (`0.73372`) or
+other-prompt same-position (`0.67087`) local map. Compact artifacts are in
+`results/experiments/gpt2_local_jacobian_gpu/`; matrices and raw prediction
+vectors remain in the canonical data-volume artifact.
+
+### INTERPRETATION
+
+Inference, high confidence for these prompts and positions: the causal effect
+of a residual write is locally linear, but its exact downstream transport map
+is jointly source-position- and context-dependent. The exact local oracle
+removes essentially all error, so the moderate accuracy of averaged maps is
+not caused by finite-difference nonlinearity, source-site mismatch, Jacobian
+orientation, or the chosen head/edge directions.
+
+Inference, moderate confidence: neither an absolute-position lookup nor a
+prompt-independent local map is a reusable early-layer OV basis. Averaging is
+acting as useful regularization: a broad prompt-average map is substantially
+better than applying a sharply local but mismatched map. Position and prompt
+mismatch are both large and are not cleanly separable with only two prompts.
+The depth trend remains real—layer-10 local maps are much more mutually aligned
+than layer-2 maps—but even there the position-average map is the stronger
+mismatched predictor.
+
+This reuses the prior run's two prompts and causal deltas rather than adding a
+new corpus sample, and it makes no semantic or sparsity claim. The local oracle
+is a diagnostic upper bound, not a deployable program basis: computing it
+requires the same prompt and exact query whose effect is being explained.
+
+### OPEN QUESTIONS
+
+Can local maps be compressed into a small unsupervised mixture keyed by
+activation or attention state, with held-out routing that beats the global
+average? Is the local-map variation low-rank in a shared residual basis despite
+low full-matrix cosine? Does a source-token-conditioned raw lexical target add
+information beyond query identity and correlated wrong-head sources? For a
+practical program target, should causal transport be restricted to late layers
+while earlier layers use an explicitly context-conditioned representation?

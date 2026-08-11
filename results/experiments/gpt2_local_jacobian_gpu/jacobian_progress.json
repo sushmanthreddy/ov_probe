@@ -1,0 +1,20 @@
+[
+  {
+    "call_id": "local_validation_a",
+    "cuda_peak_allocated_bytes": 3648306176,
+    "cuda_peak_reserved_bytes": 3695181824,
+    "n_valid_positions": 47,
+    "reused": false,
+    "seconds": 2.4326658686622977,
+    "seq_len": 64
+  },
+  {
+    "call_id": "local_validation_b",
+    "cuda_peak_allocated_bytes": 3648306176,
+    "cuda_peak_reserved_bytes": 3653238784,
+    "n_valid_positions": 47,
+    "reused": false,
+    "seconds": 1.9566702041774988,
+    "seq_len": 64
+  }
+]

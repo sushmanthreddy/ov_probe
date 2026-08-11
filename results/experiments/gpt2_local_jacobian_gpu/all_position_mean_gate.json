@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "rows": 6,
+  "thresholds": {
+    "max_abs_difference": 0.0005,
+    "max_relative_frobenius": 0.0001,
+    "min_cosine": 0.99999
+  }
+}

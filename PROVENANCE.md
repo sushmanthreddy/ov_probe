@@ -37,3 +37,8 @@ method choice, or design decision.
 [2026-08-11] Withhold individual head and edge interpretation unless direct source-site equivalence, uniform prediction, epsilon consistency, and live reconstruction gates all pass | source: agent
 [2026-08-11] Run the held-out 15-fit Jacobian protocol as Kubernetes Job ov-gpt2-jacobian-generalization-20260811-001 on the verified H200 image from immutable source commit 42cd0b9c2e61ab30b68141cede01d82d057f7400 | source: human
 [2026-08-11] Treat source-position/context averaging as the leading explanation for early-layer prediction failure and test a local position-conditioned Jacobian before scaling a global corpus map | source: agent
+[2026-08-11] Reuse the 61 held-out central-difference vectors and extract q31/q47 Jacobians for layers 2, 6, and 10 jointly in one backward graph per validation prompt | source: agent
+[2026-08-11] Compare same-prompt exact-q, same-prompt wrong-q, other-prompt same-q, other-prompt wrong-q, prompt-average, and train-average maps to separate local correctness from mismatch | source: agent
+[2026-08-11] Require exact local maps to pass layerwise median and casewise causal gates before interpreting position or context dependence | source: agent
+[2026-08-11] Run the two-call local-Jacobian protocol as Kubernetes Job ov-gpt2-local-jacobian-20260811-001 on the H200 from immutable source commit a7037e273bc46b99cb3882fc4f2a7c5cf498e4a0 | source: human
+[2026-08-11] Treat position/context averages as regularized coarse predictors and exact local maps as diagnostic upper bounds, not reusable programs without held-out routing | source: agent

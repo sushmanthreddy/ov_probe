@@ -1,0 +1,111 @@
+{
+  "all_position_mean_gate": {
+    "passed": true,
+    "rows": 6,
+    "thresholds": {
+      "max_abs_difference": 0.0005,
+      "max_relative_frobenius": 0.0001,
+      "min_cosine": 0.99999
+    }
+  },
+  "artifacts": {
+    "config": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_local_jacobian_gpu_20260811_001/config.json",
+    "jacobian_progress": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_local_jacobian_gpu_20260811_001/jacobian_progress.json",
+    "matrices": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_local_jacobian_gpu_20260811_001/local_jacobian_matrices.pt",
+    "matrix_metrics": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_local_jacobian_gpu_20260811_001/local_jacobian_matrix_metrics.csv",
+    "mean_gate": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_local_jacobian_gpu_20260811_001/all_position_mean_gate.json",
+    "oracle_gate": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_local_jacobian_gpu_20260811_001/oracle_gate.json",
+    "prediction_metrics": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_local_jacobian_gpu_20260811_001/local_jacobian_prediction_metrics.csv",
+    "prediction_vectors": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_local_jacobian_gpu_20260811_001/local_jacobian_prediction_vectors.pt"
+  },
+  "counts": {
+    "central_cases": 61,
+    "joint_jacobian_calls": 2,
+    "local_jacobian_matrices": 12,
+    "matrix_metric_rows": 42,
+    "prediction_rows": 366
+  },
+  "cuda": {
+    "device": "NVIDIA H200",
+    "max_peak_allocated_bytes": 3648306176
+  },
+  "oracle_gate": {
+    "case_pass_fraction": 1.0,
+    "passed": true,
+    "per_layer": {
+      "10": {
+        "cases": 19,
+        "median_cosine": 0.9999958872795105,
+        "median_relative_l2_error": 0.0028799360152333975,
+        "passed": true
+      },
+      "2": {
+        "cases": 22,
+        "median_cosine": 0.9999833405017853,
+        "median_relative_l2_error": 0.006043854868039489,
+        "passed": true
+      },
+      "6": {
+        "cases": 20,
+        "median_cosine": 0.9999982416629791,
+        "median_relative_l2_error": 0.0018592124106362462,
+        "passed": true
+      }
+    },
+    "thresholds": {
+      "case_max_relative_l2": 0.1,
+      "case_min_cosine": 0.95,
+      "max_layer_median_relative_l2": 0.05,
+      "min_case_pass_fraction": 0.9,
+      "min_layer_median_cosine": 0.99
+    }
+  },
+  "passed": true,
+  "predictors": {
+    "other_prompt_same_q": {
+      "case_pass_fraction_at_cosine_0.95_relative_l2_0.10": 0.0,
+      "cases": 61,
+      "median_cosine": 0.24088329076766968,
+      "median_relative_l2_error": 1.1157690286636353
+    },
+    "other_prompt_wrong_q": {
+      "case_pass_fraction_at_cosine_0.95_relative_l2_0.10": 0.0,
+      "cases": 61,
+      "median_cosine": 0.35945814847946167,
+      "median_relative_l2_error": 1.0605860948562622
+    },
+    "own_prompt_exact_q": {
+      "case_pass_fraction_at_cosine_0.95_relative_l2_0.10": 1.0,
+      "cases": 61,
+      "median_cosine": 0.9999961853027344,
+      "median_relative_l2_error": 0.002804569900035858
+    },
+    "own_prompt_wrong_q": {
+      "case_pass_fraction_at_cosine_0.95_relative_l2_0.10": 0.0,
+      "cases": 61,
+      "median_cosine": 0.28811511397361755,
+      "median_relative_l2_error": 1.0536288022994995
+    },
+    "prompt_average": {
+      "case_pass_fraction_at_cosine_0.95_relative_l2_0.10": 0.0,
+      "cases": 61,
+      "median_cosine": 0.5754361152648926,
+      "median_relative_l2_error": 0.8315827250480652
+    },
+    "train_average": {
+      "case_pass_fraction_at_cosine_0.95_relative_l2_0.10": 0.0,
+      "cases": 61,
+      "median_cosine": 0.4569161832332611,
+      "median_relative_l2_error": 0.895656406879425
+    }
+  },
+  "prior_protocol_fingerprint": "1fa5313a212e31a14c7309f4a2d9e4d522898527e01e5720ffc254b7fb107eb3",
+  "protocol_fingerprint": "65490fa179c71bbb47ca77b76bc32194a77710fac17648c18a9c6063a71d478b",
+  "runtime_seconds": 20.956335969269276,
+  "schema_version": 1,
+  "versions": {
+    "jlens": "0.1.0",
+    "torch": "2.5.1+cu124",
+    "transformers": "5.9.0"
+  }
+}

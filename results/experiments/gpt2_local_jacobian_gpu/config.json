@@ -1,0 +1,30 @@
+{
+  "central_epsilon": 0.05,
+  "dim_batch": 64,
+  "max_seq_len": 64,
+  "model_id": "openai-community/gpt2",
+  "model_revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+  "prior_artifact": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_jacobian_generalization_20260811_001",
+  "prior_protocol_fingerprint": "1fa5313a212e31a14c7309f4a2d9e4d522898527e01e5720ffc254b7fb107eb3",
+  "protocol_fingerprint": "65490fa179c71bbb47ca77b76bc32194a77710fac17648c18a9c6063a71d478b",
+  "q_rule": [
+    "valid[len(valid)//3]",
+    "valid[2*len(valid)//3]"
+  ],
+  "query_positions": [
+    31,
+    47
+  ],
+  "schema_version": 1,
+  "skip_first": 16,
+  "source_layers": [
+    2,
+    6,
+    10
+  ],
+  "target_layer": 11,
+  "validation_blocks": [
+    "validation_a",
+    "validation_b"
+  ]
+}

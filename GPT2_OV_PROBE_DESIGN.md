@@ -277,6 +277,18 @@ experiment must condition on source position before increasing the number of
 corpus prompts. Artifacts are in
 `results/experiments/gpt2_jacobian_generalization_gpu/`.
 
+The position-local follow-up retained q31/q47 maps for all three layers in two
+joint H200 fits and reused the 61 causal central differences. Same-prompt,
+same-position maps were essentially exact (median cosine `0.999996`, relative
+L2 `0.002805`), while same-prompt wrong-position and other-prompt same-position
+maps fell to median cosine `0.28812` and `0.24088`. A prompt-average map was
+better than either mismatched local map in 60/61 error comparisons. Thus local
+transport is jointly position- and context-dependent, and averaging is a
+regularized coarse predictor rather than an exact reusable basis. A useful
+next basis must compress and route among local maps using held-out,
+unsupervised context features. Artifacts are in
+`results/experiments/gpt2_local_jacobian_gpu/`.
+
 ## Final LayerNorm is not additive attribution
 
 The pinned Jacobian-Lens `HFLensModel.unembed` applies the model's final norm

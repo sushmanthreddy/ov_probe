@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "derivation": "Macro summaries and paired comparisons over local_jacobian_prediction_metrics.csv. Each predictor is scored on the same 61 retained epsilon-0.05 central-difference cases.",
+  "oracle": {
+    "cases": 61,
+    "case_gate_pass_fraction": 1.0,
+    "median_cosine": 0.9999961853027344,
+    "median_relative_l2_error": 0.002804569900035858,
+    "mean_relative_l2_error_by_layer": {
+      "2": 0.008570,
+      "6": 0.004156,
+      "10": 0.002634
+    }
+  },
+  "predictor_medians": {
+    "own_prompt_exact_q": {"cosine": 0.9999961853027344, "relative_l2": 0.002804569900035858},
+    "own_prompt_wrong_q": {"cosine": 0.28811511397361755, "relative_l2": 1.0536288022994995},
+    "other_prompt_same_q": {"cosine": 0.24088329076766968, "relative_l2": 1.1157690286636353},
+    "other_prompt_wrong_q": {"cosine": 0.35945814847946167, "relative_l2": 1.0605860948562622},
+    "prompt_average": {"cosine": 0.5754361152648926, "relative_l2": 0.8315827250480652},
+    "train_average": {"cosine": 0.4569161832332611, "relative_l2": 0.895656406879425}
+  },
+  "mean_cosine_by_layer": {
+    "2": {
+      "own_prompt_exact_q": 0.999926,
+      "own_prompt_wrong_q": 0.112766,
+      "other_prompt_same_q": 0.042133,
+      "prompt_average": 0.303924,
+      "train_average": 0.142521
+    },
+    "6": {
+      "own_prompt_exact_q": 0.999980,
+      "own_prompt_wrong_q": 0.344006,
+      "other_prompt_same_q": 0.297705,
+      "prompt_average": 0.626979,
+      "train_average": 0.491356
+    },
+    "10": {
+      "own_prompt_exact_q": 0.999996,
+      "own_prompt_wrong_q": 0.733718,
+      "other_prompt_same_q": 0.670874,
+      "prompt_average": 0.866451,
+      "train_average": 0.808799
+    }
+  },
+  "paired_relative_l2": {
+    "oracle_better_than_prompt_average": {"wins": 61, "n": 61, "mean_error_reduction": 0.7371218321390725},
+    "prompt_average_better_than_own_prompt_wrong_q": {"wins": 60, "n": 61, "mean_error_reduction": 0.6127473501885523},
+    "prompt_average_better_than_other_prompt_same_q": {"wins": 60, "n": 61, "mean_error_reduction": 0.7153058672537569},
+    "train_average_better_than_other_prompt_same_q": {"wins": 60, "n": 61, "mean_error_reduction": 0.6331484239609515}
+  },
+  "matrix_cosine": {
+    "within_prompt_q31_vs_q47": {
+      "layer_2": [0.06252796947956085, 0.01685480773448944],
+      "layer_6": [0.22348615527153015, 0.18181410431861877],
+      "layer_10": [0.7941697835922241, 0.8047186136245728]
+    },
+    "across_prompt_same_q": {
+      "layer_2": [0.09604638814926147, 0.04307146370410919],
+      "layer_6": [0.2825471758842468, 0.18362337350845337],
+      "layer_10": [0.7667752504348755, 0.7864816188812256]
+    }
+  }
+}
