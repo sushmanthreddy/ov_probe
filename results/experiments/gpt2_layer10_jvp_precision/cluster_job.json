@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "namespace": "sbg-mechanistic-interpretability",
+  "image": "ghcr.io/kubeflow/kubeflow/notebook-servers/jupyter-pytorch-cuda-full@sha256:526cd83a1e3e27ab061de49fe6752fa6e0602d13ea671c3b469bdd34230ea5bc",
+  "job": "ov-gpt2-layer10-jvp-precision-20260811-001",
+  "status": "Complete",
+  "job_started_at": "2026-08-11T04:32:52Z",
+  "job_completed_at": "2026-08-11T04:39:37Z",
+  "pod_node": "alln01-dgx1-hgpu-023",
+  "pod_started_at": "2026-08-11T04:32:55Z",
+  "pod_finished_at": "2026-08-11T04:39:34Z",
+  "exit_code": 0,
+  "analysis_source_commit": "f872604df2375598945925217704c3a80a6d5301",
+  "analysis_fingerprint": "801d926ef4bd25554298031b286811f25a40a76229a4e2159b21f88fe1b9a731",
+  "analysis_runtime_seconds": 377.2270293254405,
+  "gpu": "NVIDIA H200",
+  "peak_allocated_bytes": 3631498752,
+  "canonical_data_volume_artifact": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_layer10_jvp_precision_20260811_001",
+  "checkpoint_policy": "Exact JVP and finite-difference tensors remain on the canonical data volume; compact gates and audits are archived here."
+}

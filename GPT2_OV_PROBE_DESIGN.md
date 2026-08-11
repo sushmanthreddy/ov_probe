@@ -337,6 +337,22 @@ layer 10—but even direct layer-10 effects remained diffuse. Rare specialized
 rows exist and are not covered by this typical-case conclusion. Artifacts are
 in `results/experiments/gpt2_position_resolved_causal_logits/`.
 
+The probability-weighted follow-up first exposed numerical limitations in the
+float32 finite-difference and stored reverse-J audit paths. Exact FP32/FP64 JVPs
+agreed over all 43,200 position rows, and a separate c_proj-site Richardson and
+JVP/VJP adjudication classified the remaining stored-reference mismatch as
+numerical. The final readout therefore used exact FP64 JVPs with frozen
+canonical FP32 baseline probabilities and an exactly promoted tied
+unembedding. Its overall result was `ORDER_TENS_ADAPTIVE_ONLY`: adaptive top 20
+captured `56.29%` of Fisher energy (95% CI `53.55%`--`58.95%`) and 13.5 tokens
+were needed for 50%, but roughly 491 were needed for 90%. Baseline top 20
+captured only `46.17%`; matched probability context was enriched by `0.02447`
+against the exact 8! assignment null (`p=2/40320`). Layers 2 and 6 retained the
+order-tens label, while layer 10 was mixed. This supports a compact adaptive
+core plus a distributed residual as the next synthesis target, not a fixed
+token list or a claim of globally sparse causal logits. Artifacts are in
+`results/experiments/gpt2_exact_jvp_probability_weighted_causal_logits/`.
+
 ## Final LayerNorm is not additive attribution
 
 The pinned Jacobian-Lens `HFLensModel.unembed` applies the model's final norm

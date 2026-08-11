@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "namespace": "sbg-mechanistic-interpretability",
+  "image": "ghcr.io/kubeflow/kubeflow/notebook-servers/jupyter-pytorch-cuda-full@sha256:526cd83a1e3e27ab061de49fe6752fa6e0602d13ea671c3b469bdd34230ea5bc",
+  "job": "ov-gpt2-exact-jvp-probability-readout-20260811-001",
+  "status": "Complete",
+  "job_started_at": "2026-08-11T05:46:08Z",
+  "job_completed_at": "2026-08-11T05:47:07Z",
+  "pod_node": "alln01-dgx1-hgpu-012",
+  "pod_started_at": "2026-08-11T05:46:13Z",
+  "pod_finished_at": "2026-08-11T05:47:05Z",
+  "exit_code": 0,
+  "analysis_source_commit": "7e999bbfce75a4db8d79d4eac307ce5331451cbe",
+  "analysis_fingerprint": "445efeb2e4a3045aed1edeef1d3a03f271f4cd0e6f5ffc21069f91ba9845e96a",
+  "analysis_runtime_seconds": 32.54587610531598,
+  "gpu": "NVIDIA H200",
+  "peak_allocated_bytes": 5357439488,
+  "canonical_data_volume_artifact": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_exact_jvp_probability_weighted_causal_logits_20260811_001",
+  "checkpoint_policy": "The 48 exact JVP checkpoint inputs remain in their hash-bound upstream artifacts; the full final metric tables and manifests are archived here."
+}

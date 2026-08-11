@@ -1,0 +1,60 @@
+{
+  "analysis_fingerprint": "58593386e883f54a67be5df52e4cbffadbf11e1610b34cf262433021c2d1fe86",
+  "analysis_name": "gpt2-reverse-jacobian-precision-adjudication-v1",
+  "input_artifact_sha256": {
+    "all_layer_config.json": "83fa1fed042cfec3d69c26e15a2d62f6ee1dc230dd1f03e247e50ca664d75da4",
+    "all_layer_manifest.json": "af82aa79e943b7675f11a2027f07f8841b99c0f9a74fb1d266d4942b65bb70fe",
+    "all_layer_summary.json": "713909235de522c159d12e2e8703220f08e6074aa8d1578507324980e713c46b",
+    "layer10_config.json": "f559bb83037d738aac3980392c7939f6f15b363595275a2c8c3d737b03c26b93",
+    "layer10_manifest.json": "17203e57dbe2d6310a4a1ff706268603fa6491b19d79c2ad2fcd8164b69734ad",
+    "layer10_summary.json": "85d87412aa22a977faee4c0982768a0d09c2d76a34d8b62139ced965a0cdab92",
+    "source_config.json": "5c9b99905c3242f175297114325b7c5c0e140a59aaee251df6271f39b9cc4982",
+    "source_summary.json": "c924de96f34c49e2198cc127c8525e8af26d4eefc546632606e66761d7c75867"
+  },
+  "input_checkpoint_sha256": {
+    "components": {
+      "test_00.pt": "e30b407567c071a948b664d2e49a7d55530b06f94e8f3402d6f6162932db90e4",
+      "test_01.pt": "6224d54f66e7de98f95e4cec8655489d1e6db6d83e25c9e531981727ac318106",
+      "test_02.pt": "6e89344a8a757e022f88a3a8e49199277b13661aa7cfd228b912abbb8248ebfa",
+      "test_03.pt": "66949b244d91b9e2ec15cd95d641801382be2389f65e041a810dce8e3a92f891",
+      "test_04.pt": "4b643d6833d507ba42693123a844f1b6ed214d512c74222facd3c5ce6ef78500",
+      "test_05.pt": "ec30ea36839b842cad23ea3704054004c1f6447dae8c97d44fdaf31c164b7377",
+      "test_06.pt": "be762306a859450d478af0d5956211b2ce225f571fcbbf3d554acf39eaee3751",
+      "test_07.pt": "30ed87ec224eb502692170f486e8e78866dfaa2154e5813abf21cb82dfcd6d73"
+    },
+    "sentinel_exact_jvps": {
+      "float32/test_02/layer2/q47": "38cd991d209b01f69958f6c27f13baf7046e6e234014083a7b9998e2e049eb84",
+      "float32/test_05/layer2/q31": "95ac4ec8c4d2076583102579128596b5c1a064214c1ba945f150b3ca84cc36da",
+      "float32/test_05/layer6/q47": "c553dbf07888394331273602226d3ddf953323d6f000af0dfb6b0cf4d01a0835",
+      "float32/test_06/layer10/q47": "1a63372d4e9e90cf1c8bb5813ff778559190de4bc7c021511ff2ccf3385795fd",
+      "float64/test_02/layer2/q47": "fabb2a13d92969fbc6d381e088f75bd0008a2fb60dba306c55ed40cc0a36af68",
+      "float64/test_05/layer2/q31": "1b25cb38771239197385ef4092fc15b257c10d19b81013e5761d86dd1c119ba7",
+      "float64/test_05/layer6/q47": "32a9bd6bbf25abef1e36e216799809e87c4d8ca94a8ce18dd25dba24e667b9ba",
+      "float64/test_06/layer10/q47": "2d4e09ce7754cad8453ccd9a72c85802fd42312343953a9d8ff4e910ad945515"
+    },
+    "stored_reverse_jacobians": {
+      "test_00.pt": "c41f214f14c68f3803a06c70e67449d7fea0303aaf17378d54a398ce8b84018c",
+      "test_01.pt": "dc39a0a4b78aaf14e28255d50f7d12888e836d929d8406887c19bd304cb459ce",
+      "test_02.pt": "f2a99ebc85edba9c5c5909f8f23b6285bc4576ee18e0c98357dd1a3975e330d1",
+      "test_03.pt": "919ae56cdafb14c815b85b3acc4be006b7a682d2a089ac32730c60a7dc033394",
+      "test_04.pt": "2b25f3d5ca2e081fac62b423dca0d6cc7fac5d611cea364c88529cc0277ee8bd",
+      "test_05.pt": "d1c5687964d1b16e1e2402d8311ec4c718984ebc5e41e1706693b644a63d69ba",
+      "test_06.pt": "019a50116d6dbfba485377dba3f9c3feeb770a62d8e5135932e0b22988694b8b",
+      "test_07.pt": "70cc678cdb12fe99c443c0b15301d74c57ee887059178058ee7ea3d7dbcee7ae"
+    }
+  },
+  "outputs_sha256": {
+    "adjoint_duality.csv": "68c8d30cf56e295f677926dd932e90f5f5baab54738524b6990ccf2fc7921e67",
+    "config.json": "08d4590741f5f29c56c218b7ce28a59f7ed5a47c60045d03d2cb249a208b60ae",
+    "progress.json": "a5a0016ddb1b0f23e7f6e43a86c29acb7744f26e6d17097d405c863e299fde5e",
+    "summary.json": "90797bd1178d06c42fcdd38baf1f1bb7070b892173c31c9e5054c48a7fdeb4bc",
+    "witness_metrics.csv": "31e71b27aaaf6e01f5550d10b2ff11bc58822d19efb8adbb0348d15ee2d688a4"
+  },
+  "schema_version": 1,
+  "source_commits": {
+    "all_layer_exact_jvp": "23f5cfcceaa0ae7bda420ebad494dcc6a34b52d5",
+    "analysis": "5322a8b31161543f2f7608c92aff9f9d58c60049",
+    "layer10_adjudication": "f872604df2375598945925217704c3a80a6d5301",
+    "source_experiment": "a7b2fab9d94c89e468f2ee02c39a2350cb40a687"
+  }
+}

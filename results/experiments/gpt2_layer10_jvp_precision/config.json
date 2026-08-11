@@ -1,0 +1,159 @@
+{
+  "analysis_fingerprint": "801d926ef4bd25554298031b286811f25a40a76229a4e2159b21f88fe1b9a731",
+  "analysis_name": "gpt2-layer10-jvp-precision-v1",
+  "analysis_source_commit": "f872604df2375598945925217704c3a80a6d5301",
+  "analysis_source_sha256": "018020edae869fdc20e07628dffb26a18cd99bfecfcf700868952e8ec25a68b6",
+  "bootstrap_seed": 20260812,
+  "component_kinds": [
+    "whole_head",
+    "max_attention_edge",
+    "max_edge_norm_edge"
+  ],
+  "finite_difference_epsilons": [
+    0.05,
+    0.02
+  ],
+  "heads": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "input_checkpoint_sha256": {
+    "canonical_float32_derivatives": {
+      "position_resolved_test_intervention_test_00_layer10_q31_eps0.02.pt": "feff8523379439e06bc40bb3dcbdc6c8f10017d640c86a6ba7680b445d65f1bc",
+      "position_resolved_test_intervention_test_00_layer10_q31_eps0.05.pt": "9d41dd4f775b143d25b7545df2efc3eb82ea7b85cd8bf8b3f6cc786db1102d12",
+      "position_resolved_test_intervention_test_00_layer10_q47_eps0.02.pt": "3059b08ca57e1b6f39f17773e7bd2a0f565cf6906bf35d2f08969536a9da98a0",
+      "position_resolved_test_intervention_test_00_layer10_q47_eps0.05.pt": "1b76dad655e73a01aee0cc368fc120149252aceefe1c290a0fd531f9da7df8d9",
+      "position_resolved_test_intervention_test_01_layer10_q31_eps0.02.pt": "504502c6058a53038851d98c9d33473c449937f93750ba4e8a58b326d6120bdd",
+      "position_resolved_test_intervention_test_01_layer10_q31_eps0.05.pt": "d126e44a56c4954aec84849e28b2a7e9cbdc0762d21c97560426d9ceae340364",
+      "position_resolved_test_intervention_test_01_layer10_q47_eps0.02.pt": "dae1a54290f97f386e4f7e643d6d5f09d798b8ecc6e9b99aeed8664acb754812",
+      "position_resolved_test_intervention_test_01_layer10_q47_eps0.05.pt": "9ba4aeb283338d3b35e143becca37c7861a5b434ebca2ff397890042ac4f392c",
+      "position_resolved_test_intervention_test_02_layer10_q31_eps0.02.pt": "1e37cebefb39c705259c6041118d69b650cf878092e2144100d47d6f7c58d493",
+      "position_resolved_test_intervention_test_02_layer10_q31_eps0.05.pt": "392ac7dd51c7fb3eae64a485f4660c65fabd357cd3338465d8a3fc5c22f95b2a",
+      "position_resolved_test_intervention_test_02_layer10_q47_eps0.02.pt": "80e35ce4291cdf7a06b4db1e27189da2e4ee35211312b43c070c6938d03b634c",
+      "position_resolved_test_intervention_test_02_layer10_q47_eps0.05.pt": "6ea911d63e61ef1de34cca283706532bdf19076cc3b549fe451b66bedb0d3c7b",
+      "position_resolved_test_intervention_test_03_layer10_q31_eps0.02.pt": "aa3086503f852e931fd440e88465990a52682f8f53bc2cde83e2ad67a5c43296",
+      "position_resolved_test_intervention_test_03_layer10_q31_eps0.05.pt": "240e31a8b41a0546c1ed90ab6c7e9294c4727d7e3386d38fe2d0573843f63b56",
+      "position_resolved_test_intervention_test_03_layer10_q47_eps0.02.pt": "18a4419582be311af16eb0d618d2fe188a001011f551fbd26aa201d28fd199de",
+      "position_resolved_test_intervention_test_03_layer10_q47_eps0.05.pt": "1dc99273811304a73beffd1db353df8d5251d77e78a3ead88c059787ac1e3f4f",
+      "position_resolved_test_intervention_test_04_layer10_q31_eps0.02.pt": "d0398a9cab56353533a08abb17ed3a211848a70febd5d115d4f7885571ec71f5",
+      "position_resolved_test_intervention_test_04_layer10_q31_eps0.05.pt": "b53e701792c7bdf64bfb039381324b2d1388bbd92f4d95ff42f8803c10cb2a7d",
+      "position_resolved_test_intervention_test_04_layer10_q47_eps0.02.pt": "9472ff7ad67e8134bd2392c1d9942c514580574fb16e600d8bb694c259b5d1e8",
+      "position_resolved_test_intervention_test_04_layer10_q47_eps0.05.pt": "72e9a5e2cbbf7826f207b3a3602a4c6db5e209c6e3603668788afa7f042e4611",
+      "position_resolved_test_intervention_test_05_layer10_q31_eps0.02.pt": "bfc0801cd5f58b9964b75361148bacd67d709b514230b3b9c0fec56a2b74970b",
+      "position_resolved_test_intervention_test_05_layer10_q31_eps0.05.pt": "d3729695f451b83965141c2c6fd9f12f1bc623ff671e57f712464b86e272593b",
+      "position_resolved_test_intervention_test_05_layer10_q47_eps0.02.pt": "38a92a2da132e33f44760b8c04c8fe9b69ae6576fe7b18365e925c74b733af5d",
+      "position_resolved_test_intervention_test_05_layer10_q47_eps0.05.pt": "ee88cbdcf893745b2925b28f290d94ad8a9f43db8e19ed9eb67b7af33f8b5242",
+      "position_resolved_test_intervention_test_06_layer10_q31_eps0.02.pt": "7f6ca6f9fe40b8cce7921aa0e9c5fbb242b21a9d984d4a9920099b40534c3a0e",
+      "position_resolved_test_intervention_test_06_layer10_q31_eps0.05.pt": "ab9d446db1be7fe57333a69716ad3e9c5411a624464ff64e0c222465a2f87583",
+      "position_resolved_test_intervention_test_06_layer10_q47_eps0.02.pt": "99b525cd3e8e1aaee2a5ab345ec384af63c325e94f237182a69db5f3608c218a",
+      "position_resolved_test_intervention_test_06_layer10_q47_eps0.05.pt": "f04f1859d25b702cf0f66ef979cb4d9c7e9587f41a05ea48987bd4b30aae9ddf",
+      "position_resolved_test_intervention_test_07_layer10_q31_eps0.02.pt": "91e7bc26cec9bd5803e44e4f7328aa8bace84d6d844dd6dfeed32b65c68213cf",
+      "position_resolved_test_intervention_test_07_layer10_q31_eps0.05.pt": "1dd9c055867a61080fb37ae130ac4740da39f44356e684041886d52b2c4332bc",
+      "position_resolved_test_intervention_test_07_layer10_q47_eps0.02.pt": "c604035f521b1e9707a7754b5ba218d37da1eea69d5ad62b8ff7785e7f1543b0",
+      "position_resolved_test_intervention_test_07_layer10_q47_eps0.05.pt": "a70b92bcfccf040dde4bbac519bfd98ce60cc75f00965fc47db171504c720d95"
+    },
+    "components": {
+      "test_00.pt": "e30b407567c071a948b664d2e49a7d55530b06f94e8f3402d6f6162932db90e4",
+      "test_01.pt": "6224d54f66e7de98f95e4cec8655489d1e6db6d83e25c9e531981727ac318106",
+      "test_02.pt": "6e89344a8a757e022f88a3a8e49199277b13661aa7cfd228b912abbb8248ebfa",
+      "test_03.pt": "66949b244d91b9e2ec15cd95d641801382be2389f65e041a810dce8e3a92f891",
+      "test_04.pt": "4b643d6833d507ba42693123a844f1b6ed214d512c74222facd3c5ce6ef78500",
+      "test_05.pt": "ec30ea36839b842cad23ea3704054004c1f6447dae8c97d44fdaf31c164b7377",
+      "test_06.pt": "be762306a859450d478af0d5956211b2ce225f571fcbbf3d554acf39eaee3751",
+      "test_07.pt": "30ed87ec224eb502692170f486e8e78866dfaa2154e5813abf21cb82dfcd6d73"
+    },
+    "probability_v2_baselines": {
+      "test_00.pt": "5123f49617d9d7359b86cb02509568d5a8af5656dd453351c0da36fb2bc028a7",
+      "test_01.pt": "4b72f9370a8ca5134562fc1697c0411940e9f959cf4cd1e29fdfe916b27e7168",
+      "test_02.pt": "d802e8505b519227b9ac166d4b1aea3bbed278c2e69cf540a929b78fce1b1eaf",
+      "test_03.pt": "69327dbc202a8d6a134cb9abe96c032c482b95ac039647fb19c53869d987d7db",
+      "test_04.pt": "2f941810d160cd54816762800acccfe055d4e04c924ead2f55fc3fe6037db173",
+      "test_05.pt": "a363561340bdf4f3746c68df91518c74afd76e7653a609543978beefbcb287c2",
+      "test_06.pt": "2d90f4daff7207704b7009379eac530ba277a7b5e3d8b046aa6f6d8516fb6cf6",
+      "test_07.pt": "1a2731477ee25bf77dd21f521bdcb8874bb8c28a1446b67da1eff976ae5b5827"
+    },
+    "reverse_jacobians": {
+      "test_00.pt": "c41f214f14c68f3803a06c70e67449d7fea0303aaf17378d54a398ce8b84018c",
+      "test_01.pt": "dc39a0a4b78aaf14e28255d50f7d12888e836d929d8406887c19bd304cb459ce",
+      "test_02.pt": "f2a99ebc85edba9c5c5909f8f23b6285bc4576ee18e0c98357dd1a3975e330d1",
+      "test_03.pt": "919ae56cdafb14c815b85b3acc4be006b7a682d2a089ac32730c60a7dc033394",
+      "test_04.pt": "2b25f3d5ca2e081fac62b423dca0d6cc7fac5d611cea364c88529cc0277ee8bd",
+      "test_05.pt": "d1c5687964d1b16e1e2402d8311ec4c718984ebc5e41e1706693b644a63d69ba",
+      "test_06.pt": "019a50116d6dbfba485377dba3f9c3feeb770a62d8e5135932e0b22988694b8b",
+      "test_07.pt": "70cc678cdb12fe99c443c0b15301d74c57ee887059178058ee7ea3d7dbcee7ae"
+    }
+  },
+  "jvp_batch": "[V,-V] with scalar alpha=0 and tangent=1",
+  "jvp_source": "transformer.h[10].attn.c_proj output at q",
+  "jvp_target": "transformer.ln_f output at every position",
+  "model_id": "openai-community/gpt2",
+  "model_revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+  "numeric_environment": {
+    "cuda_runtime": "12.4",
+    "cudnn": 90100,
+    "device": "NVIDIA H200",
+    "device_capability": [
+      9,
+      0
+    ],
+    "torch": "2.5.1+cu124",
+    "transformers": "5.9.0"
+  },
+  "position_analysis_commit": "81612ec305b19f3698cb3654bd0672788c4af401",
+  "position_analysis_fingerprint": "34833663fd2cc438219b2cb148cc2da79ceb591a35a5eddd881067bc4a28368d",
+  "position_config_sha256": "de1e0f736bce6034a9f982090c28bd7a653697faaa0bcf5453a3929833332ae1",
+  "position_manifest_sha256": "5c3b2870640c816043a064211307be46d272479839e4b98da3e2b6a28b841f54",
+  "position_summary_sha256": "1145c116dbd50e2620a8bb20b1953ee04b863a98b80d2389fca69c147f624f69",
+  "precision_adjudication_readout": "Freeze the canonical v2 float32 baseline probabilities; project all common-readout comparisons with the tied weights promoted to float64.",
+  "precisions": [
+    "float32",
+    "float64"
+  ],
+  "previously_failed_strata": [
+    "query_31_head_0",
+    "query_31_head_5",
+    "query_31_head_8",
+    "query_31_head_9",
+    "query_31_head_11",
+    "query_47_head_5",
+    "query_47_head_9",
+    "query_47_head_10"
+  ],
+  "probability_accumulation_dtype": "float64",
+  "probability_analysis_fingerprint": "0bee5cc7893f67dbee54abd2925c17ee7a1c12c48e4e66bcddaf30eaeb23707a",
+  "probability_config_sha256": "6c660426c66bff156c46aa0cca2393be5d22fdd8439c49e2bf1bd288b492a20f",
+  "probability_manifest_sha256": "a952338d6d038936f8bc38318bfe0c499af72fbcffcc280dcffa786b11e6df13",
+  "probability_summary_sha256": "4b451b3669b08ec91ef72c370e76e74eb2471a047d6656a52f40909df49994a6",
+  "queries": [
+    31,
+    47
+  ],
+  "source_config_sha256": "5c9b99905c3242f175297114325b7c5c0e140a59aaee251df6271f39b9cc4982",
+  "source_experiment_commit": "a7b2fab9d94c89e468f2ee02c39a2350cb40a687",
+  "source_protocol_fingerprint": "18939f081433086f77ac6ffe10fda309886aa0043dc4c9df12961e378c0183c7",
+  "source_summary_sha256": "c924de96f34c49e2198cc127c8525e8af26d4eefc546632606e66761d7c75867",
+  "target_layer": 10,
+  "validity_thresholds": {
+    "epsilon_fisher_energy_ratio_interval": [
+      0.8,
+      1.2
+    ],
+    "epsilon_max_every_block_median_top20_difference": 0.02,
+    "epsilon_min_every_block_median_cosine": 0.99,
+    "jvp_max_relative_l2": 1e-05,
+    "jvp_min_cosine": 0.999999,
+    "maximum_low_energy_stability_fraction": 0.01,
+    "minimum_stability_fisher_energy": 1e-12,
+    "prefix_max_energy_fraction": 1e-08
+  }
+}

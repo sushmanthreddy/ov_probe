@@ -1,0 +1,58 @@
+[
+  {
+    "block_id": "test_00",
+    "cuda_peak_allocated_bytes": 536652800,
+    "cuda_peak_reserved_bytes": 593494016,
+    "reused": false,
+    "seconds": 0.26013304106891155
+  },
+  {
+    "block_id": "test_01",
+    "cuda_peak_allocated_bytes": 536652800,
+    "cuda_peak_reserved_bytes": 593494016,
+    "reused": false,
+    "seconds": 0.004298078827559948
+  },
+  {
+    "block_id": "test_02",
+    "cuda_peak_allocated_bytes": 536652800,
+    "cuda_peak_reserved_bytes": 593494016,
+    "reused": false,
+    "seconds": 0.004069154150784016
+  },
+  {
+    "block_id": "test_03",
+    "cuda_peak_allocated_bytes": 536652800,
+    "cuda_peak_reserved_bytes": 593494016,
+    "reused": false,
+    "seconds": 0.003961855545639992
+  },
+  {
+    "block_id": "test_04",
+    "cuda_peak_allocated_bytes": 536652800,
+    "cuda_peak_reserved_bytes": 593494016,
+    "reused": false,
+    "seconds": 0.0038550039753317833
+  },
+  {
+    "block_id": "test_05",
+    "cuda_peak_allocated_bytes": 536652800,
+    "cuda_peak_reserved_bytes": 593494016,
+    "reused": false,
+    "seconds": 0.0038860272616147995
+  },
+  {
+    "block_id": "test_06",
+    "cuda_peak_allocated_bytes": 536652800,
+    "cuda_peak_reserved_bytes": 593494016,
+    "reused": false,
+    "seconds": 0.0038524726405739784
+  },
+  {
+    "block_id": "test_07",
+    "cuda_peak_allocated_bytes": 536652800,
+    "cuda_peak_reserved_bytes": 593494016,
+    "reused": false,
+    "seconds": 0.0038780560716986656
+  }
+]

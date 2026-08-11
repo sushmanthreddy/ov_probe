@@ -1,0 +1,98 @@
+{
+  "adjudication_label": "JVP_INJECTION_VALID__STORED_REVERSE_J_NUMERICAL",
+  "analysis_fingerprint": "7a737f887e85b4a8ce4d56023be1b7b004db09b615a1a95621227500ec90cff0",
+  "analysis_name": "gpt2-reverse-jacobian-precision-adjudication-v2",
+  "artifacts": {
+    "adjoint_duality": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_reverse_jacobian_adjudication_20260811_002/adjoint_duality.csv",
+    "config": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_reverse_jacobian_adjudication_20260811_002/config.json",
+    "manifest": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_reverse_jacobian_adjudication_20260811_002/manifest.json",
+    "progress": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_reverse_jacobian_adjudication_20260811_002/progress.json",
+    "summary": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_reverse_jacobian_adjudication_20260811_002/summary.json",
+    "witness_metrics": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_reverse_jacobian_adjudication_20260811_002/witness_metrics.csv"
+  },
+  "counts": {
+    "adjoint_projections": 96,
+    "component_directions": 12,
+    "witnesses": 4
+  },
+  "cuda": {
+    "device": "NVIDIA H200",
+    "peak_allocated_bytes": 2516529664,
+    "peak_reserved_bytes": 2933915648
+  },
+  "diagnostic_outcome": "JVP_INJECTION_VALID__STORED_REVERSE_J_NUMERICAL",
+  "fp32_matched_batch_attribution": {
+    "by_witness": {
+      "fp32_worst": {
+        "median_improvement_ratio": 14.337660052766118,
+        "median_relative_l2_error": 1.6443353275421318e-06
+      },
+      "fp64_worst": {
+        "median_improvement_ratio": 10.839607134408109,
+        "median_relative_l2_error": 1.907982277437766e-06
+      },
+      "layer6_witness": {
+        "median_improvement_ratio": 2.651512191037807,
+        "median_relative_l2_error": 5.761566242078828e-06
+      }
+    },
+    "median_improvement_ratio": 7.15535205446891,
+    "median_matched_batch_relative_l2_error": 1.907982277437766e-06,
+    "passed": false
+  },
+  "gates": {
+    "checkpoint_replay": {
+      "maximum_fp64_relative_l2_error": 0.0,
+      "passed": true
+    },
+    "fp64_adjoint_duality": {
+      "maximum_normalized_error": 8.018240815092832e-16,
+      "passed": true,
+      "projections": 96
+    },
+    "fp64_batch_stability": {
+      "maximum_relative_l2_error": 1.9852010192246642e-14,
+      "passed": true
+    },
+    "fp64_richardson": {
+      "maximum_convergence_relative_l2_error": 2.5666252489401277e-09,
+      "maximum_jvp_relative_l2_error": 2.408136517707969e-09,
+      "passed": true
+    },
+    "ln2_pre_hook_non_equivalence_diagnostic": {
+      "applicable_to_validity": false,
+      "equivalence_observed": false,
+      "maximum_relative_l2_error": 2.3717828973108137,
+      "minimum_cosine": -0.1492590013693912,
+      "reason": "An ln_2 pre-hook perturbs only the LayerNorm/MLP branch; the recorded resid_mid tensor also feeds the already-bound identity residual branch."
+    },
+    "sentinel_failure_signature": {
+      "failure_reproduction": {
+        "fp32_worst": true,
+        "fp64_worst": true,
+        "layer6_witness": true
+      },
+      "negative_control_passed": true,
+      "passed": true
+    }
+  },
+  "inherited_all_layer_other_gates_passed": true,
+  "inherited_all_layer_validity_passed": false,
+  "inherited_failure_signature": "2102eaeecf233c84ec0dff00e1dd2bde22658cbe174c2be00eb41792a84d1646",
+  "inherited_passed_gate_signature": "0c713e24331a6b14ae568601cfd796088695a638abcc28188b38509c0c96346a",
+  "interpretation_status": "INTERPRETABLE_DIAGNOSTIC",
+  "runtime_seconds": 21.151842661667615,
+  "schema_version": 1,
+  "scope": "Predeclared three-failure plus negative-control sentinel panel for the isolated stored reverse-J mismatch.",
+  "source_commits": {
+    "all_layer_exact_jvp": "23f5cfcceaa0ae7bda420ebad494dcc6a34b52d5",
+    "analysis": "7e999bbfce75a4db8d79d4eac307ce5331451cbe",
+    "layer10_adjudication": "f872604df2375598945925217704c3a80a6d5301",
+    "source_experiment": "a7b2fab9d94c89e468f2ee02c39a2350cb40a687"
+  },
+  "validity_passed": true,
+  "versions": {
+    "torch": "2.5.1+cu124",
+    "transformers": "5.9.0"
+  }
+}

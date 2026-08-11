@@ -1,0 +1,156 @@
+{
+  "analysis_fingerprint": "9875a08253d0171411c9a349fb9500e017abd5b2fc3dd87557af0ee5e63356d1",
+  "analysis_name": "gpt2-all-layer-exact-jvp-v1",
+  "analysis_source_commit": "23f5cfcceaa0ae7bda420ebad494dcc6a34b52d5",
+  "analysis_source_sha256": "37851a6a3f5cfd68543d359b3b839f1b06d626935b8a4965b0e6128d01ce2252",
+  "component_kinds": [
+    "whole_head",
+    "max_attention_edge",
+    "max_edge_norm_edge"
+  ],
+  "generated_layers": [
+    2,
+    6
+  ],
+  "heads": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "input_checkpoint_sha256": {
+    "components": {
+      "test_00.pt": "e30b407567c071a948b664d2e49a7d55530b06f94e8f3402d6f6162932db90e4",
+      "test_01.pt": "6224d54f66e7de98f95e4cec8655489d1e6db6d83e25c9e531981727ac318106",
+      "test_02.pt": "6e89344a8a757e022f88a3a8e49199277b13661aa7cfd228b912abbb8248ebfa",
+      "test_03.pt": "66949b244d91b9e2ec15cd95d641801382be2389f65e041a810dce8e3a92f891",
+      "test_04.pt": "4b643d6833d507ba42693123a844f1b6ed214d512c74222facd3c5ce6ef78500",
+      "test_05.pt": "ec30ea36839b842cad23ea3704054004c1f6447dae8c97d44fdaf31c164b7377",
+      "test_06.pt": "be762306a859450d478af0d5956211b2ce225f571fcbbf3d554acf39eaee3751",
+      "test_07.pt": "30ed87ec224eb502692170f486e8e78866dfaa2154e5813abf21cb82dfcd6d73"
+    },
+    "probability_v2_baselines": {
+      "test_00.pt": "5123f49617d9d7359b86cb02509568d5a8af5656dd453351c0da36fb2bc028a7",
+      "test_01.pt": "4b72f9370a8ca5134562fc1697c0411940e9f959cf4cd1e29fdfe916b27e7168",
+      "test_02.pt": "d802e8505b519227b9ac166d4b1aea3bbed278c2e69cf540a929b78fce1b1eaf",
+      "test_03.pt": "69327dbc202a8d6a134cb9abe96c032c482b95ac039647fb19c53869d987d7db",
+      "test_04.pt": "2f941810d160cd54816762800acccfe055d4e04c924ead2f55fc3fe6037db173",
+      "test_05.pt": "a363561340bdf4f3746c68df91518c74afd76e7653a609543978beefbcb287c2",
+      "test_06.pt": "2d90f4daff7207704b7009379eac530ba277a7b5e3d8b046aa6f6d8516fb6cf6",
+      "test_07.pt": "1a2731477ee25bf77dd21f521bdcb8874bb8c28a1446b67da1eff976ae5b5827"
+    },
+    "reused_layer10_jvps": {
+      "checkpoints/jvp/float32/jvp_test_00_layer10_q31.pt": "52099e1a1bc21f5dfaf6a3bc6242217da48892bafaed79d58cc9a5b93354cd4c",
+      "checkpoints/jvp/float32/jvp_test_00_layer10_q47.pt": "a072fe2797677211930b4809958d568ea74f783d3fb75e76001e3ac8a0da4145",
+      "checkpoints/jvp/float32/jvp_test_01_layer10_q31.pt": "446822954183ce3f17064a9eb295f673a8fd5e5d57605bf8b84288768101d172",
+      "checkpoints/jvp/float32/jvp_test_01_layer10_q47.pt": "67b0fd5f08ce02f75f2801df0fd3273d4789e42d5a778ed61c14d6cdf8c01efa",
+      "checkpoints/jvp/float32/jvp_test_02_layer10_q31.pt": "54e7b9931c61bb3f5cf6b153b027576a533d4ef2f388d7d90f83bde16f54ac21",
+      "checkpoints/jvp/float32/jvp_test_02_layer10_q47.pt": "a090aab15f9f61644eae14cc1375d57adabfb5d380f4df637cf94fe62ff8629e",
+      "checkpoints/jvp/float32/jvp_test_03_layer10_q31.pt": "d5149ddf61e409940b769e49f6f6c038af5f462e4d45e69fd649ac50dc606fec",
+      "checkpoints/jvp/float32/jvp_test_03_layer10_q47.pt": "f91dcc0ad34170f82223aa370f9cd0e79d9e099b8d0886d4641653addfc2e384",
+      "checkpoints/jvp/float32/jvp_test_04_layer10_q31.pt": "bfe47b399a017bbfbfae51a3dbcc405400ebd07aee017c49abbcd900f5b67ee7",
+      "checkpoints/jvp/float32/jvp_test_04_layer10_q47.pt": "9718804ad665c21081f2e304b1feac0b7699905a070cf2a1a517b13e1c992ce3",
+      "checkpoints/jvp/float32/jvp_test_05_layer10_q31.pt": "c176be08583ef9f1bdfc83f49deeecae7e554369ba25ec8f22d5bd6afd9a8301",
+      "checkpoints/jvp/float32/jvp_test_05_layer10_q47.pt": "6bf98adcf266931202752c45af4c1cec1ec7ec75a13e159e8f2d3f67ad7a3eac",
+      "checkpoints/jvp/float32/jvp_test_06_layer10_q31.pt": "c334e2cc268208d2b864a630fe1fbbc18ebbe116225bcca966cc013e3c8128ae",
+      "checkpoints/jvp/float32/jvp_test_06_layer10_q47.pt": "1a63372d4e9e90cf1c8bb5813ff778559190de4bc7c021511ff2ccf3385795fd",
+      "checkpoints/jvp/float32/jvp_test_07_layer10_q31.pt": "ca4fe20d2c238e7210a3142a93a221b1063dd494f782dca724b1117d6a806a48",
+      "checkpoints/jvp/float32/jvp_test_07_layer10_q47.pt": "e5bea31a3d533b29cf4dcc12f3b31c751b196f4c0289f21c045d10fe312dcbe2",
+      "checkpoints/jvp/float64/jvp_test_00_layer10_q31.pt": "50e45cc2ac84bc55ff2e16f4e9fb5c0ae47d89e0bd4344ccc9e76c282901b461",
+      "checkpoints/jvp/float64/jvp_test_00_layer10_q47.pt": "f53e24091e695d2f29715b65a2e939f1d4dadc9de1a375a72c83182ef2deba48",
+      "checkpoints/jvp/float64/jvp_test_01_layer10_q31.pt": "bbd58d42b6f468e9dde908ed79f7591a161ec3e6acc74a0fffed3914ed27f302",
+      "checkpoints/jvp/float64/jvp_test_01_layer10_q47.pt": "4d054727e93e5e0e77e0807f83e8eea4dc02cf33555c5209c1b8e1c53660c0d9",
+      "checkpoints/jvp/float64/jvp_test_02_layer10_q31.pt": "cba255ec9a622da26eb5b67c5de8d3b07d33bd2f03e38babf29ef6b2a4bd5c93",
+      "checkpoints/jvp/float64/jvp_test_02_layer10_q47.pt": "c243be199208553b3acf456b0f2f8904262f1980123a0cb95e6769619d804bae",
+      "checkpoints/jvp/float64/jvp_test_03_layer10_q31.pt": "98ac62c47c14423fe5a8feaf4c3e62d9ac4fa9be4f9f6a2792b368452c914831",
+      "checkpoints/jvp/float64/jvp_test_03_layer10_q47.pt": "9a2b72952d85fcf1bb06072d57446101f77984c6b0c97cfa6b052d65fe976da7",
+      "checkpoints/jvp/float64/jvp_test_04_layer10_q31.pt": "34fe3fe28028db7e3de84a7cf5a76d363ee96b9e802cc12f61ed97f6588c916d",
+      "checkpoints/jvp/float64/jvp_test_04_layer10_q47.pt": "834b271fdc3e2c9264128fa27e9aeb1d490476d8b1c5d6e1d8775fabdba342b9",
+      "checkpoints/jvp/float64/jvp_test_05_layer10_q31.pt": "1e16eb6f01493838eef4df1529c0b022bf4d093a40931d09033de7abe50c9826",
+      "checkpoints/jvp/float64/jvp_test_05_layer10_q47.pt": "afa5a9105a740a48a5efcd5d220ca392411b370b3f6cdfc709f37aacce74b81d",
+      "checkpoints/jvp/float64/jvp_test_06_layer10_q31.pt": "882434598dc1b21075fdb68656716a7c53fa12e1aa1e4f7c3c0c710b24cae691",
+      "checkpoints/jvp/float64/jvp_test_06_layer10_q47.pt": "2d4e09ce7754cad8453ccd9a72c85802fd42312343953a9d8ff4e910ad945515",
+      "checkpoints/jvp/float64/jvp_test_07_layer10_q31.pt": "f054954c07e10d2568239009cfc2ccc20e7ec79c01c0e305f026ecc6fd12ab61",
+      "checkpoints/jvp/float64/jvp_test_07_layer10_q47.pt": "e24fec28d2123dd0de140212124fa821ff99a0dee2cc20395257b6af2a5950e4"
+    },
+    "reverse_jacobians": {
+      "test_00.pt": "c41f214f14c68f3803a06c70e67449d7fea0303aaf17378d54a398ce8b84018c",
+      "test_01.pt": "dc39a0a4b78aaf14e28255d50f7d12888e836d929d8406887c19bd304cb459ce",
+      "test_02.pt": "f2a99ebc85edba9c5c5909f8f23b6285bc4576ee18e0c98357dd1a3975e330d1",
+      "test_03.pt": "919ae56cdafb14c815b85b3acc4be006b7a682d2a089ac32730c60a7dc033394",
+      "test_04.pt": "2b25f3d5ca2e081fac62b423dca0d6cc7fac5d611cea364c88529cc0277ee8bd",
+      "test_05.pt": "d1c5687964d1b16e1e2402d8311ec4c718984ebc5e41e1706693b644a63d69ba",
+      "test_06.pt": "019a50116d6dbfba485377dba3f9c3feeb770a62d8e5135932e0b22988694b8b",
+      "test_07.pt": "70cc678cdb12fe99c443c0b15301d74c57ee887059178058ee7ea3d7dbcee7ae"
+    }
+  },
+  "jvp_batch": "[V,-V] with scalar alpha=0 and tangent=1",
+  "layer10_analysis_commit": "f872604df2375598945925217704c3a80a6d5301",
+  "layer10_analysis_fingerprint": "801d926ef4bd25554298031b286811f25a40a76229a4e2159b21f88fe1b9a731",
+  "layer10_config_sha256": "f559bb83037d738aac3980392c7939f6f15b363595275a2c8c3d737b03c26b93",
+  "layer10_manifest_sha256": "17203e57dbe2d6310a4a1ff706268603fa6491b19d79c2ad2fcd8164b69734ad",
+  "layer10_summary_sha256": "85d87412aa22a977faee4c0982768a0d09c2d76a34d8b62139ced965a0cdab92",
+  "layers": [
+    2,
+    6,
+    10
+  ],
+  "model_id": "openai-community/gpt2",
+  "model_revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+  "numeric_environment": {
+    "cuda_runtime": "12.4",
+    "cudnn": 90100,
+    "device": "NVIDIA H200",
+    "device_capability": [
+      9,
+      0
+    ],
+    "torch": "2.5.1+cu124",
+    "transformers": "5.9.0"
+  },
+  "precision_stability_readout": "Canonical v2 float32 probabilities with tied weights exactly promoted to float64; all probability reductions remain float64.",
+  "precisions": [
+    "float32",
+    "float64"
+  ],
+  "probability_analysis_fingerprint": "0bee5cc7893f67dbee54abd2925c17ee7a1c12c48e4e66bcddaf30eaeb23707a",
+  "probability_config_sha256": "6c660426c66bff156c46aa0cca2393be5d22fdd8439c49e2bf1bd288b492a20f",
+  "probability_manifest_sha256": "a952338d6d038936f8bc38318bfe0c499af72fbcffcc280dcffa786b11e6df13",
+  "probability_summary_sha256": "4b451b3669b08ec91ef72c370e76e74eb2471a047d6656a52f40909df49994a6",
+  "queries": [
+    31,
+    47
+  ],
+  "reused_layers": [
+    10
+  ],
+  "source_config_sha256": "5c9b99905c3242f175297114325b7c5c0e140a59aaee251df6271f39b9cc4982",
+  "source_experiment_commit": "a7b2fab9d94c89e468f2ee02c39a2350cb40a687",
+  "source_protocol_fingerprint": "18939f081433086f77ac6ffe10fda309886aa0043dc4c9df12961e378c0183c7",
+  "source_summary_sha256": "c924de96f34c49e2198cc127c8525e8af26d4eefc546632606e66761d7c75867",
+  "validity_thresholds": {
+    "inherited_probability_stability": {
+      "epsilon_fisher_energy_ratio_interval": [
+        0.8,
+        1.2
+      ],
+      "epsilon_max_every_block_median_top20_difference": 0.02,
+      "epsilon_min_every_block_median_cosine": 0.99,
+      "jvp_max_relative_l2": 1e-05,
+      "jvp_min_cosine": 0.999999,
+      "maximum_low_energy_stability_fraction": 0.01,
+      "minimum_stability_fisher_energy": 1e-12,
+      "prefix_max_energy_fraction": 1e-08
+    },
+    "jvp_max_relative_l2": 1e-05,
+    "jvp_min_cosine": 0.999999
+  }
+}

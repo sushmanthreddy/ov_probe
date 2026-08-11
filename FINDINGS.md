@@ -907,3 +907,144 @@ plausible next tokens? Do the rare layer-10 q47 head-4 cases replicate on new
 prompts? Can probability-weighted token effects or a low-rank semantic basis
 serve as a practical program target even though Euclidean vocabulary energy
 does not?
+
+## [2026-08-11] Exact derivatives supersede the invalid finite-difference probability readouts
+
+### OBSERVED
+
+The first probability-weighted run was invalid because float32 accumulation
+gave a maximum relative probability-flow zero-sum error of `0.3957`. The
+float64-accumulation rerun reduced that error to `1.356e-8` and passed its
+baseline, position-overlap, derivative-sum, unweighted-alignment, and
+probability-identity gates, but it still failed the all-head epsilon gate in
+exactly eight layer-10 strata: q31 heads 0, 5, 8, 9, and 11, and q47 heads 5,
+9, and 10. Its finite-difference outcome and assignment result therefore
+remain exploratory and invalid.
+
+The layer-10 precision experiment replaced finite differences with exact
+forward-mode JVPs in float32 and float64. All eight failed strata were
+classified as `FLOAT32_DERIVATIVE_NUMERICAL_PRECISION`; exact FP32 versus FP64
+JVP probability readouts passed, as did fresh float64 finite differences at
+both original step sizes. The smaller float32 step was less stable because of
+cancellation, not more accurate.
+
+The all-layer acquisition then retained 96 exact JVP calls across eight held-out
+blocks, layers 2/6/10, q31/q47, and both precisions. JVP primal/sign/prefix
+integrity, FP32/FP64 probability-weighted agreement over all 43,200 rows and
+all 84 aggregate/fine strata, sequence-sum reductions, baselines, and 96
+probability identities all passed. The artifact itself remains invalid because
+comparison to older stored float32 reverse Jacobians exceeded the `1e-5`
+relative-error threshold: the worst block/query/head median was `2.350e-5` in
+FP32 and `2.663e-5` after promoting that same stored reference for the FP64
+comparison, despite minimum cosines above `0.99999999969`.
+
+A separate, hash-bound causal-site adjudication preserved that failure rather
+than weakening its gate. The first diagnostic run was invalid because an
+`ln_2` pre-hook perturbed only the LayerNorm/MLP branch, not the already-bound
+identity-residual alias of `resid_mid`. The corrected H200 run checked three
+predeclared failure witnesses and one strong layer-10 negative control at the
+actual attention `c_proj` causal site. Exact checkpoint replay had zero error;
+batch-1 versus batch-72 FP64 JVP error was at most `1.985e-14`; JVP/VJP adjoint
+duality error was at most `8.018e-16`; JVP versus Richardson error was at most
+`2.408e-9`, with consecutive Richardson estimates within `2.567e-9`. It
+reproduced all three failures and the passing control and returned
+`JVP_INJECTION_VALID__STORED_REVERSE_J_NUMERICAL`. Matched float32 batch-64
+execution explained most, but not all, of the discrepancy, so the stronger
+batch-path label was not assigned.
+
+### INTERPRETATION
+
+Inference, high confidence for this fixed derivative corpus: the exact JVP
+sequence is valid for the probability-weighted readout, while the stored
+float32 reverse-J comparison is a numerically limited audit reference. The
+invalid all-layer artifact is not retroactively relabeled; its exact failure
+and every passing gate are instead bound to the separate valid adjudication.
+The finite-difference probability outcomes must not be used as confirmatory
+results.
+
+The `ln_2` pre-hook failure is also a reusable implementation warning. Recording
+the tensor passed to `ln_2` differentiates both its normalized branch and the
+identity residual branch because they share the same tensor. Replacing only
+the module argument later does not reproduce that causal intervention.
+
+### OPEN QUESTIONS
+
+Does the stored-reverse numerical gap grow for longer contexts, larger models,
+or lower-precision inference? Would regenerating full reverse Jacobians in
+float64 remove the remaining audit discrepancy over the complete corpus, and
+is that extra cost useful now that exact forward JVPs pass independent
+Richardson and adjoint checks?
+
+## [2026-08-11] Probability weighting reveals an order-tens causal core with a long tail
+
+### OBSERVED
+
+Kubernetes Job `ov-gpt2-exact-jvp-probability-readout-20260811-001`
+completed on one NVIDIA H200 from immutable analysis commit
+`7e999bbfce75a4db8d79d4eac307ce5331451cbe`. It used 48 hash-bound exact FP64
+JVP sequences as the primary derivatives, the passed FP32 corpus as an
+operational cross-precision control, canonical probabilities from eight frozen
+FP32 baseline checkpoints, and the tied FP32 unembedding exactly promoted to
+float64. The 32.55-second analysis produced 43,200 position rows, 1,728
+query-balanced component cases, 96 probability-identity audits, and all 64
+derivative-block/probability-block assignment pairs. Every input, ordering,
+overlap, identity, and effective exact-JVP validity gate passed.
+
+The preregistered overall result was `ORDER_TENS_ADAPTIVE_ONLY`. Across the
+eight held-out prompt blocks, an adaptively selected top 20 captured `56.29%`
+of categorical-Fisher energy (95% block-bootstrap CI `53.55%`--`58.95%`),
+while the adaptive top 100 captured `75.67%` (`73.44%`--`78.06%`). The median
+number of tokens needed for 50% of Fisher energy was `13.5`
+(`11.37`--`15.88`), but 90% required `490.88`
+(`416.13`--`569.25`). Fisher participation ratio was `22.90`
+(`20.33`--`25.82`). In contrast, the same exact centered logit derivatives
+retained only `0.646%` (`0.640%`--`0.652%`) of unweighted Euclidean energy in
+their top 20 coordinates, reproducing the earlier diffuse result.
+
+The model's baseline top 20 tokens captured `46.17%` of Fisher energy
+(`43.31%`--`49.23%`), and its baseline top 100 captured `67.46%`
+(`64.55%`--`70.27%`), so the compact adaptive core is not simply the most
+probable token list. Nevertheless, probability context mattered: the matched
+baseline score was `0.67457`, versus an all-assignment null mean of `0.65010`,
+a difference of `0.02447`. Exact enumeration of all `8!` assignments gave two
+assignments at least as large, one-sided `p=2/40320=4.960e-5`, classified as
+`MATCHED_BASELINE_ENRICHED`. The fixed cyclic mismatch difference was `0.02953`
+and is descriptive only.
+
+Layers 2 and 6 were also `ORDER_TENS_ADAPTIVE_ONLY`: adaptive top-20 Fisher
+capture was `60.59%` (`57.42%`--`63.72%`) and `57.58%`
+(`54.58%`--`60.70%`). Layer 10 was `MIXED_OR_INCONCLUSIVE`, with adaptive
+top-20 capture `48.72%` (`46.39%`--`50.88%`), adaptive top-100 capture `69.36%`
+(`67.63%`--`71.33%`), and `22.94` (`19.00`--`26.81`) tokens needed for 50%.
+Both q31 and q47 retained the overall order-tens-adaptive label.
+
+### INTERPRETATION
+
+Inference, moderate-to-high confidence on these held-out blocks: probability
+weighting changes the typical causal vocabulary picture substantially. Raw
+logit effects are spread almost uniformly across the vocabulary, but the
+locally relevant categorical-Fisher effect has a compact high-impact core.
+That core is genuinely order tens for half of the energy, especially in early
+and middle layers, while a long tail of hundreds of tokens is still required
+for 90%. The result therefore supports a hybrid program target—a compact
+context-conditioned core plus a distributed residual—rather than either a
+fixed top-token list or a claim that the entire causal effect is sparse.
+
+Matched-context enrichment shows that the baseline next-token distribution is
+part of the causal readout, but baseline rank alone is insufficient: even its
+top 20 does not reliably contain half the Fisher energy. A synthesis method
+would need to predict which plausible tokens receive high derivative energy,
+not merely copy GPT-2's highest-probability vocabulary entries.
+
+These are exact local derivatives and local quadratic KL coefficients on eight
+fixed 64-token prompt blocks, not measured finite-epsilon KL, generation
+effects, a fresh corpus replication, or a completed QK+OV program-synthesis
+method.
+
+### OPEN QUESTIONS
+
+Can an unsupervised or learned rule predict the adaptive Fisher top-20 support
+from prompt/head features on completely new prompt blocks? Is the long tail
+better represented by a low-rank semantic basis than by hundreds of token
+rules? Does the layer-10 transition replicate across prompts and model scales,
+and do finite interventions preserve the exact-JVP support ordering?

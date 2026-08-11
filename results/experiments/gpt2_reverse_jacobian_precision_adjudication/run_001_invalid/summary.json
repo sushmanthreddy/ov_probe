@@ -1,0 +1,96 @@
+{
+  "adjudication_label": null,
+  "analysis_fingerprint": "58593386e883f54a67be5df52e4cbffadbf11e1610b34cf262433021c2d1fe86",
+  "analysis_name": "gpt2-reverse-jacobian-precision-adjudication-v1",
+  "artifacts": {
+    "adjoint_duality": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_reverse_jacobian_adjudication_20260811_001/adjoint_duality.csv",
+    "config": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_reverse_jacobian_adjudication_20260811_001/config.json",
+    "manifest": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_reverse_jacobian_adjudication_20260811_001/manifest.json",
+    "progress": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_reverse_jacobian_adjudication_20260811_001/progress.json",
+    "summary": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_reverse_jacobian_adjudication_20260811_001/summary.json",
+    "witness_metrics": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_reverse_jacobian_adjudication_20260811_001/witness_metrics.csv"
+  },
+  "counts": {
+    "adjoint_projections": 96,
+    "component_directions": 12,
+    "witnesses": 4
+  },
+  "cuda": {
+    "device": "NVIDIA H200",
+    "peak_allocated_bytes": 2516529664,
+    "peak_reserved_bytes": 2933915648
+  },
+  "diagnostic_outcome": "JVP_OR_INJECTION_INVALID",
+  "fp32_matched_batch_attribution": {
+    "by_witness": {
+      "fp32_worst": {
+        "median_improvement_ratio": 1.0480745536929914e-05,
+        "median_relative_l2_error": 2.249450752905019
+      },
+      "fp64_worst": {
+        "median_improvement_ratio": 2.9087964985912633e-05,
+        "median_relative_l2_error": 0.7110080858820778
+      },
+      "layer6_witness": {
+        "median_improvement_ratio": 5.998021975453494e-06,
+        "median_relative_l2_error": 2.5469835210446785
+      }
+    },
+    "median_improvement_ratio": 1.0480745536929914e-05,
+    "median_matched_batch_relative_l2_error": 2.249450752905019,
+    "passed": false
+  },
+  "gates": {
+    "checkpoint_replay": {
+      "maximum_fp64_relative_l2_error": 0.0,
+      "passed": true
+    },
+    "fp64_adjoint_duality": {
+      "maximum_normalized_error": 8.239755821896355e-16,
+      "passed": true,
+      "projections": 96
+    },
+    "fp64_batch_stability": {
+      "maximum_relative_l2_error": 1.9852010192246642e-14,
+      "passed": true
+    },
+    "fp64_intervention_site_equivalence": {
+      "maximum_relative_l2_error": 2.3717828973108137,
+      "minimum_cosine": -0.1492590013693912,
+      "passed": false
+    },
+    "fp64_richardson": {
+      "maximum_convergence_relative_l2_error": 2.5666252489401277e-09,
+      "maximum_jvp_relative_l2_error": 2.408136517707969e-09,
+      "passed": true
+    },
+    "sentinel_failure_signature": {
+      "failure_reproduction": {
+        "fp32_worst": true,
+        "fp64_worst": true,
+        "layer6_witness": true
+      },
+      "negative_control_passed": true,
+      "passed": true
+    }
+  },
+  "inherited_all_layer_other_gates_passed": true,
+  "inherited_all_layer_validity_passed": false,
+  "inherited_failure_signature": "2102eaeecf233c84ec0dff00e1dd2bde22658cbe174c2be00eb41792a84d1646",
+  "inherited_passed_gate_signature": "0c713e24331a6b14ae568601cfd796088695a638abcc28188b38509c0c96346a",
+  "interpretation_status": "INVALID_OR_INCONCLUSIVE",
+  "runtime_seconds": 21.628656482789665,
+  "schema_version": 1,
+  "scope": "Predeclared three-failure plus negative-control sentinel panel for the isolated stored reverse-J mismatch.",
+  "source_commits": {
+    "all_layer_exact_jvp": "23f5cfcceaa0ae7bda420ebad494dcc6a34b52d5",
+    "analysis": "5322a8b31161543f2f7608c92aff9f9d58c60049",
+    "layer10_adjudication": "f872604df2375598945925217704c3a80a6d5301",
+    "source_experiment": "a7b2fab9d94c89e468f2ee02c39a2350cb40a687"
+  },
+  "validity_passed": false,
+  "versions": {
+    "torch": "2.5.1+cu124",
+    "transformers": "5.9.0"
+  }
+}

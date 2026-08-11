@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "namespace": "sbg-mechanistic-interpretability",
+  "image": "ghcr.io/kubeflow/kubeflow/notebook-servers/jupyter-pytorch-cuda-full@sha256:526cd83a1e3e27ab061de49fe6752fa6e0602d13ea671c3b469bdd34230ea5bc",
+  "job": "ov-gpt2-all-layer-exact-jvp-20260811-001",
+  "status": "FailedByValidityGate",
+  "job_started_at": "2026-08-11T04:50:25Z",
+  "pod_node": "alln01-dgx1-hgpu-023",
+  "pod_started_at": "2026-08-11T04:50:28Z",
+  "pod_finished_at": "2026-08-11T05:01:45Z",
+  "exit_code": 2,
+  "analysis_source_commit": "23f5cfcceaa0ae7bda420ebad494dcc6a34b52d5",
+  "analysis_fingerprint": "9875a08253d0171411c9a349fb9500e017abd5b2fc3dd87557af0ee5e63356d1",
+  "analysis_runtime_seconds": 660.1434603175148,
+  "gpu": "NVIDIA H200",
+  "peak_allocated_bytes": 3392423424,
+  "canonical_data_volume_artifact": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_all_layer_exact_jvp_20260811_001",
+  "validity_note": "All exact-JVP, cross-precision, sequence-sum, baseline, and probability gates passed; only comparison to the stored float32 reverse-J reference exceeded the relative-error threshold. This artifact remains invalid and is used only with the separate hash-bound adjudication."
+}

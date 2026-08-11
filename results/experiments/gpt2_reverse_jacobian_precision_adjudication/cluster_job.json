@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "namespace": "sbg-mechanistic-interpretability",
+  "image": "ghcr.io/kubeflow/kubeflow/notebook-servers/jupyter-pytorch-cuda-full@sha256:526cd83a1e3e27ab061de49fe6752fa6e0602d13ea671c3b469bdd34230ea5bc",
+  "run_001_invalid": {
+    "job": "ov-gpt2-reverse-jacobian-adjudication-20260811-001",
+    "status": "FailedByValidityGate",
+    "job_started_at": "2026-08-11T05:36:28Z",
+    "pod_node": "alln01-dgx1-hgpu-012",
+    "pod_started_at": "2026-08-11T05:36:32Z",
+    "pod_finished_at": "2026-08-11T05:37:09Z",
+    "exit_code": 2,
+    "analysis_source_commit": "5322a8b31161543f2f7608c92aff9f9d58c60049",
+    "analysis_fingerprint": "58593386e883f54a67be5df52e4cbffadbf11e1610b34cf262433021c2d1fe86",
+    "analysis_runtime_seconds": 21.628656482789665,
+    "reason": "An ln_2 pre-hook omitted the already-bound identity-residual branch and therefore was not equivalent to a resid_mid intervention."
+  },
+  "run_002_canonical": {
+    "job": "ov-gpt2-reverse-jacobian-adjudication-20260811-002",
+    "status": "Complete",
+    "job_started_at": "2026-08-11T05:43:44Z",
+    "job_completed_at": "2026-08-11T05:44:31Z",
+    "pod_node": "alln01-dgx1-hgpu-012",
+    "pod_started_at": "2026-08-11T05:43:49Z",
+    "pod_finished_at": "2026-08-11T05:44:28Z",
+    "exit_code": 0,
+    "analysis_source_commit": "7e999bbfce75a4db8d79d4eac307ce5331451cbe",
+    "analysis_fingerprint": "7a737f887e85b4a8ce4d56023be1b7b004db09b615a1a95621227500ec90cff0",
+    "analysis_runtime_seconds": 21.151842661667615,
+    "adjudication_label": "JVP_INJECTION_VALID__STORED_REVERSE_J_NUMERICAL"
+  },
+  "gpu": "NVIDIA H200",
+  "peak_allocated_bytes": 2516529664,
+  "canonical_data_volume_artifacts": [
+    "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_reverse_jacobian_adjudication_20260811_001",
+    "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_reverse_jacobian_adjudication_20260811_002"
+  ]
+}

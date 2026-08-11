@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "namespace": "sbg-mechanistic-interpretability",
+  "image": "ghcr.io/kubeflow/kubeflow/notebook-servers/jupyter-pytorch-cuda-full@sha256:526cd83a1e3e27ab061de49fe6752fa6e0602d13ea671c3b469bdd34230ea5bc",
+  "run_001_invalid": {
+    "job": "ov-gpt2-probability-causal-logits-20260811-001",
+    "status": "CompleteButInvalid",
+    "job_started_at": "2026-08-11T03:48:31Z",
+    "job_completed_at": "2026-08-11T03:49:38Z",
+    "pod_node": "alln01-dgx1-hgpu-023",
+    "exit_code": 0,
+    "analysis_fingerprint": "dd7c6adb9bb978524619e8948790232635612b7ade7726399534f1f894da33bc",
+    "reason": "Float32 probability-flow identity failed."
+  },
+  "run_002_invalid": {
+    "job": "ov-gpt2-probability-causal-logits-20260811-002",
+    "status": "CompleteButInvalid",
+    "job_started_at": "2026-08-11T03:53:49Z",
+    "job_completed_at": "2026-08-11T03:54:56Z",
+    "pod_node": "alln01-dgx1-hgpu-023",
+    "exit_code": 0,
+    "analysis_source_commit": "8736dd4cea8001907dc1e5931e403ac22f33fc76",
+    "analysis_fingerprint": "0bee5cc7893f67dbee54abd2925c17ee7a1c12c48e4e66bcddaf30eaeb23707a",
+    "reason": "Probability identities passed, but eight layer-10 finite-difference epsilon strata failed."
+  },
+  "canonical_data_volume_artifacts": [
+    "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_probability_weighted_causal_logits_20260811_001",
+    "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_probability_weighted_causal_logits_20260811_002"
+  ]
+}

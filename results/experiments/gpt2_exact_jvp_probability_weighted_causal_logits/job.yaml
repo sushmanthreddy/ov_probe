@@ -1,0 +1,122 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ov-gpt2-exact-jvp-probability-readout-20260811-001
+  namespace: sbg-mechanistic-interpretability
+  labels:
+    app.kubernetes.io/name: ov-probe
+    ov-probe.openai.com/experiment: gpt2-exact-jvp-probability-readout
+    ov-probe.openai.com/source: 7e999bbfce75a4db8d79d4eac307ce5331451cbe
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  activeDeadlineSeconds: 1500
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ov-probe
+        ov-probe.openai.com/experiment: gpt2-exact-jvp-probability-readout
+      annotations:
+        sidecar.istio.io/inject: "false"
+    spec:
+      serviceAccountName: default
+      restartPolicy: Never
+      nodeSelector:
+        cisco.aiaas/workload: gpuaas
+      tolerations:
+        - key: cisco.aiaas/workload
+          operator: Equal
+          value: gpuaas
+          effect: NoSchedule
+      containers:
+        - name: experiment
+          image: ghcr.io/kubeflow/kubeflow/notebook-servers/jupyter-pytorch-cuda-full@sha256:526cd83a1e3e27ab061de49fe6752fa6e0602d13ea671c3b469bdd34230ea5bc
+          imagePullPolicy: IfNotPresent
+          command:
+            - bash
+            - -lc
+          args:
+            - |
+              set -euo pipefail
+              data=/home/jovyan/susmered-datavol-1/attention-head-program-synthesis
+              src="$data/source/ov_probe/7e999bbfce75a4db8d79d4eac307ce5331451cbe"
+              venv="$data/gpu-venv"
+              source_artifact="$data/artifacts/ov/gpt2_trained_local_j_mixture_20260811_001"
+              position_artifact="$data/artifacts/ov/gpt2_position_resolved_causal_logits_20260811_002"
+              probability_artifact="$data/artifacts/ov/gpt2_probability_weighted_causal_logits_20260811_002"
+              all_layer_artifact="$data/artifacts/ov/gpt2_all_layer_exact_jvp_20260811_001"
+              layer10_artifact="$data/artifacts/ov/gpt2_layer10_jvp_precision_20260811_001"
+              reverse_adjudication="$data/artifacts/ov/gpt2_reverse_jacobian_adjudication_20260811_002"
+              output="$data/artifacts/ov/gpt2_exact_jvp_probability_weighted_causal_logits_20260811_001"
+
+              export PIP_USER=false
+              export PYTHONNOUSERSITE=1
+              export PYTHONUNBUFFERED=1
+              export PYTHONPATH="$src"
+              export OV_PROBE_DATA_ROOT="$data"
+              export HF_HOME="$data/cache/huggingface"
+              export HF_HUB_CACHE="$HF_HOME/hub"
+              export HF_DATASETS_CACHE="$HF_HOME/datasets"
+              export HF_ASSETS_CACHE="$HF_HOME/assets"
+              export TRANSFORMERS_CACHE="$HF_HOME/transformers"
+              export TORCH_HOME="$data/cache/torch"
+              export PYTORCH_KERNEL_CACHE_PATH="$TORCH_HOME/kernels"
+              export XDG_CACHE_HOME="$data/cache/xdg"
+              export TRITON_CACHE_DIR="$data/cache/triton"
+              export NUMBA_CACHE_DIR="$data/cache/numba"
+              export OV_PROBE_ARTIFACTS="$data/artifacts/ov"
+              export HF_HUB_OFFLINE=1
+              export TRANSFORMERS_OFFLINE=1
+              export TOKENIZERS_PARALLELISM=false
+
+              cd "$src"
+              test -x "$venv/bin/python"
+              test -f ovprobe/gpt2_exact_jvp_probability_weighted_causal_logits_gpu_experiment.py
+              test -f "$source_artifact/config.json"
+              test -f "$position_artifact/manifest.json"
+              test -f "$probability_artifact/manifest.json"
+              test -f "$all_layer_artifact/manifest.json"
+              test -f "$layer10_artifact/manifest.json"
+              test -f "$reverse_adjudication/manifest.json"
+              nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader
+              exec timeout --signal=TERM --kill-after=30s 20m \
+                "$venv/bin/python" \
+                -m ovprobe.gpt2_exact_jvp_probability_weighted_causal_logits_gpu_experiment \
+                --source-artifact-dir "$source_artifact" \
+                --position-artifact-dir "$position_artifact" \
+                --probability-artifact-dir "$probability_artifact" \
+                --all-layer-jvp-artifact-dir "$all_layer_artifact" \
+                --layer10-jvp-artifact-dir "$layer10_artifact" \
+                --reverse-adjudication-artifact-dir "$reverse_adjudication" \
+                --output-dir "$output" \
+                --cache-dir "$HF_HUB_CACHE" \
+                --local-files-only \
+                --analysis-source-commit 7e999bbfce75a4db8d79d4eac307ce5331451cbe \
+                --source-experiment-commit a7b2fab9d94c89e468f2ee02c39a2350cb40a687 \
+                --position-analysis-commit 81612ec305b19f3698cb3654bd0672788c4af401 \
+                --probability-analysis-commit 8736dd4cea8001907dc1e5931e403ac22f33fc76 \
+                --all-layer-analysis-commit 23f5cfcceaa0ae7bda420ebad494dcc6a34b52d5 \
+                --layer10-analysis-commit f872604df2375598945925217704c3a80a6d5301 \
+                --reverse-adjudication-analysis-commit 7e999bbfce75a4db8d79d4eac307ce5331451cbe
+          resources:
+            requests:
+              cpu: "4"
+              memory: 48Gi
+              nvidia.com/gpu: "1"
+            limits:
+              cpu: "4"
+              memory: 48Gi
+              nvidia.com/gpu: "1"
+          volumeMounts:
+            - name: data-volume
+              mountPath: /home/jovyan/susmered-datavol-1
+            - name: dshm
+              mountPath: /dev/shm
+      volumes:
+        - name: data-volume
+          persistentVolumeClaim:
+            claimName: susmered-datavol-1
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Gi

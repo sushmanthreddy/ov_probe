@@ -1,0 +1,10 @@
+{
+  "completed_sites": 48,
+  "last_site": {
+    "block_id": "test_07",
+    "layer": 10,
+    "query_position": 47
+  },
+  "position_rows": 43200,
+  "stability_rows": 43200
+}
