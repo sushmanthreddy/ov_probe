@@ -47,3 +47,5 @@ method choice, or design decision.
 [2026-08-11] Require Holm correction over all 144 heads for a model-wide head claim while retaining within-layer Holm only as an exploratory diagnostic | source: agent
 [2026-08-11] Resume the completed attention checkpoint after fixing conditional-dictionary backfill, preserving the original token and attention observations | source: repo
 [2026-08-11] Run the 999-draw source-key cross-fit as Kubernetes Job ov-gpt2-source-key-crossfit-20260811-001 on the H200 from immutable source commit 413d268150f111e376aabb799ab917ee94b2bfcb | source: human
+[2026-08-11] Measure shared two-sided low-rank energy in the four completed local Jacobians before choosing trained-readout correction capacity | source: agent
+[2026-08-11] Treat shared-subspace energy fit and measured on the same four maps as descriptive geometry, never held-out routing evidence | source: agent

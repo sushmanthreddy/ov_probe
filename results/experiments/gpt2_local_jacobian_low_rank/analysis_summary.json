@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "scope": "Descriptive shared-subspace analysis of the four exact block-11-residual local Jacobians per layer from the completed position-local experiment.",
+  "source": {
+    "path": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_local_jacobian_gpu_20260811_001/local_jacobian_matrices.pt",
+    "sha256": "04b79964fc8220a8a597b26f136a6065e25d793b0444a92ad68a2082c01849ed",
+    "prompts": ["validation_a", "validation_b"],
+    "query_positions": [31, 47],
+    "maps_per_layer": 4
+  },
+  "method": "For each layer, form shared input and output eigenspaces from the summed Gram matrices of all four maps. Report the Frobenius energy retained after projecting every map, or every mean-centered map, into the same rank-r input/output spaces. Mean-map energy fraction is 4*||mean(K)||_F^2/sum_i||K_i||_F^2.",
+  "layers": {
+    "2": {
+      "mean_map_energy_fraction": 0.2665518148249417,
+      "two_sided_map_energy": {"4": 0.45716549256424915, "16": 0.6944289376236771, "64": 0.8756598052863943, "128": 0.9310251851136204},
+      "two_sided_variation_energy": {"4": 0.47296316980250186, "16": 0.7132736456046815, "64": 0.888521075438434, "128": 0.9406801056788031}
+    },
+    "6": {
+      "mean_map_energy_fraction": 0.38517039942828124,
+      "two_sided_map_energy": {"4": 0.2831615478036851, "16": 0.4789825058321202, "64": 0.6815979652976351, "128": 0.7853928100297571},
+      "two_sided_variation_energy": {"4": 0.33907960588476505, "16": 0.5474679134072135, "64": 0.7440275316928491, "128": 0.8386519537957197}
+    },
+    "10": {
+      "mean_map_energy_fraction": 0.8409283189279881,
+      "two_sided_map_energy": {"4": 0.30832051370189634, "16": 0.3607267591770899, "64": 0.4527933554073251, "128": 0.547242115655237},
+      "two_sided_variation_energy": {"4": 0.22662814527843483, "16": 0.3603606240334308, "64": 0.4915903187145497, "128": 0.6059747486758128}
+    }
+  },
+  "interpretation": "Early-layer local-map variation is substantially concentrated in a shared two-sided subspace: rank 16 retains 71.3% at layer 2 and 54.7% at layer 6. At layer 10 the mean map already accounts for 84.1% of total map energy, while its smaller residual variation is more broadly distributed. This supports testing low-rank context-conditioned corrections around a fixed map, but does not itself show held-out routing or prediction.",
+  "limitations": "The shared bases were fit and measured on the same four maps, so these are descriptive compression values, not held-out reconstruction scores. The maps target summed block-11 residuals; the next trained-readout experiment targets summed final-LayerNorm residuals and must re-establish the geometry."
+}

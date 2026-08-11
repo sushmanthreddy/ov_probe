@@ -731,3 +731,48 @@ especially L0H8 and L3H2, retain their signed token targets under actual
 downstream-logit interventions? Would at least 2,880 coherent permutation
 draws, or a predeclared smaller head family, resolve head-level family-wise
 claims?
+
+## [2026-08-11] Early local-Jacobian variation has a shared low-rank component
+
+### OBSERVED
+
+A descriptive compression experiment reused the four exact local Jacobians at
+the Cartesian product of two validation prompts and q31/q47 from the completed
+position-local run. For each layer, common input and output eigenspaces were
+fit jointly to all four `768 x 768` matrices. The reported energy is the
+Frobenius energy retained after projecting every full map, or every map after
+subtracting their mean, into the same rank-r input/output spaces.
+
+At layer 2, a shared two-sided rank-16 space retained `69.44%` of full-map
+energy and `71.33%` of local variation; rank 64 retained `87.57%` and
+`88.85%`. At layer 6, rank 16 retained `47.90%` and `54.75%`, while rank 64
+retained `68.16%` and `74.40%`. Layer 10 differed: its mean map accounted for
+`84.09%` of total map energy, but common rank-16 spaces retained only `36.07%`
+of full-map energy and `36.04%` of the smaller centered variation; rank 64
+retained `45.28%` and `49.16%`. The mean-map fractions at layers 2 and 6 were
+only `26.66%` and `38.52%`. Exact values and the source artifact hash are in
+`results/experiments/gpt2_local_jacobian_low_rank/analysis_summary.json`.
+
+### INTERPRETATION
+
+Inference, moderate confidence as an in-sample geometry description: low
+matrix cosine in early layers does not mean the variation is unstructured. A
+rank-16 correction can represent most of the measured layer-2 variation and
+roughly half at layer 6, supporting a context-routed low-rank correction around
+a fixed map as a plausible trained readout. At layer 10, the global mean is
+already dominant and the residual is less compressible, so routing capacity
+should be spent primarily on earlier layers.
+
+These bases were fitted and scored on the same four maps, making the result
+descriptive rather than a held-out prediction. Four maps also bound the
+observed context/position sample, and these matrices target summed block-11
+residuals rather than summed final-LayerNorm residuals. The causal trained
+readout must therefore refit on a larger prompt split and pass actual
+held-out-intervention gates.
+
+### OPEN QUESTIONS
+
+Does the early shared variation subspace replicate across 12 training and 8
+untouched test prompts? Can a router based only on unperturbed source-layer
+context select useful corrections, or does the fixed average remain better
+once routing is held out?
