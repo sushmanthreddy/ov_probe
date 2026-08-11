@@ -1,0 +1,9 @@
+{
+  "analysis_fingerprint": "447711e6dcb284e340bc40c57eb673734f609a6cff58c30194e0f266960c3dfe",
+  "outputs_sha256": {
+    "causal_logit_metrics.csv": "35de5d9a0a8db37c6827b511c80c7b4308f1acd58a57e0035807726b79579d66",
+    "causal_logit_summary.json": "97883faed00ca78369f2692ee21e3ffc78b94d7401e7df69326d51bdadc2c874"
+  },
+  "schema_version": 1,
+  "source_protocol_fingerprint": "18939f081433086f77ac6ffe10fda309886aa0043dc4c9df12961e378c0183c7"
+}

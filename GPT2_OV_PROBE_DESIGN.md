@@ -1,10 +1,11 @@
 # GPT-2-small OV probe: causal-site-correct design
 
 Status: design contract plus completed exact-site, raw-logit, averaged/local
-Jacobian, and source-conditioned lexical experiments. The pretrained GPU runs
-used the pinned GPT-2-small checkpoint on the Kubernetes H200 path. No paid API
-was used. A bounded unsupervised trained readout is the remaining candidate in
-the requested three-way comparison.
+Jacobian, source-conditioned lexical, trained-router, causal-vocabulary, and
+position-resolved experiments. The pretrained GPU runs used the pinned
+GPT-2-small checkpoint on the Kubernetes H200 path. No paid API was used. The
+requested raw/Jacobian/trained comparison is complete for this bounded corpus;
+full QK+OV program synthesis remains unresolved.
 
 The probe's primary unit is an attention edge `(layer l, head h,
 destination/query q, source/key-value s)`. Keeping both `q` and `s` is
@@ -301,6 +302,41 @@ model-wide Holm because 999 draws make `0.144` the smallest attainable
 adjusted p-value across 144 heads. Artifacts are in
 `results/experiments/gpt2_source_key_crossfit/`.
 
+The bounded trained-readout experiment fit exact local `resid_mid` to summed
+final-LayerNorm Jacobians on 12 training prompt blocks, selected an unsupervised
+cosine-softmax router on four validation blocks, and evaluated it on eight
+untouched test blocks. It retained 36 natural whole-head/source-edge components
+at layers 2, 6, and 10 and q31/q47. The selected query-suffix router had nearly
+maximum entropy (11.99 effective experts out of 12) and did not materially beat
+the uniform train-query average under block-paired inference. The exact local
+oracle remained essentially perfect, while the router's held-out residual
+prediction rose strongly with depth. This is a no-go for the current router,
+not for context-conditioned transport in general. Artifacts are in
+`results/experiments/gpt2_trained_local_j_mixture/`.
+
+Projecting those empirical and predicted central differences through the tied
+unembedding preserved an exact residual reconstruction gate. The router's
+mean centered-logit cosine was `0.40330`, versus `0.40100` for the uniform
+average and `0.26414` for raw `J=I`; the local oracle was `0.99997`. Although
+the router beat the uniform control in all eight prompt blocks on several
+metrics, the effects were tiny and none of the 15 predeclared overall metrics
+survived Holm correction across the three context controls. The empirical
+target itself was dense: median participation ratio was about 15,978, and its
+top 20 signed coordinates contained about `0.63%` of centered-logit energy.
+
+The position-resolved follow-up then retained every final-LayerNorm derivative
+at `t>=q` for all 1,728 held-out components. It showed that suffix summation is
+not the main source of this density. Under the tied unembedding, the
+equal-block median positionwise top-20 energy fraction was `0.646%` (95% CI
+`0.640%`--`0.652%`) and the sign-insensitive suffix energy envelope placed
+`0.517%` (`0.477%`--`0.560%`) in its top 20 coordinates. Every layer and query
+stratum met the preregistered `DIFFUSE_PER_POSITION` criterion, as did the
+row-normalized-unembedding control. Later layers were much more coherent
+across positions—L1 cancellation fell from `0.482` at layer 2 to `0.139` at
+layer 10—but even direct layer-10 effects remained diffuse. Rare specialized
+rows exist and are not covered by this typical-case conclusion. Artifacts are
+in `results/experiments/gpt2_position_resolved_causal_logits/`.
+
 ## Final LayerNorm is not additive attribution
 
 The pinned Jacobian-Lens `HFLensModel.unembed` applies the model's final norm
@@ -336,7 +372,7 @@ A bounded forward-only GPT-2-small sweep is empirically feasible on CPU (the
 28,800-observation raw sweep took 64.28 seconds). The controlled source-key
 cross-fit used the Kubernetes H200 because it also extracted eager attention
 and evaluated a 999-draw refitting null. Pretrained Jacobian fits,
-interventions, and trained readouts use the same verified H200 path. Sparse
-J-space pursuit and training an InversionView-style decoder remain
-unattempted. The synthetic audit is recorded in
+interventions, trained routing, and position-resolved causal projections use
+the same verified H200 path. Sparse J-space pursuit and training an
+InversionView-style decoder remain unattempted. The synthetic audit is recorded in
 `results/audit/ov_source_site_cpu.json`; its claims remain algebraic only.

@@ -1,0 +1,218 @@
+[
+  {
+    "block_id": "train_00",
+    "call_id": "suffix_local_jacobian_train_00",
+    "cuda_peak_allocated_bytes": 3661721600,
+    "cuda_peak_reserved_bytes": 3758096384,
+    "reused": false,
+    "seconds": 4.3122264361009,
+    "split": "train"
+  },
+  {
+    "block_id": "train_01",
+    "call_id": "suffix_local_jacobian_train_01",
+    "cuda_peak_allocated_bytes": 3661721600,
+    "cuda_peak_reserved_bytes": 3758096384,
+    "reused": false,
+    "seconds": 3.796981018036604,
+    "split": "train"
+  },
+  {
+    "block_id": "train_02",
+    "call_id": "suffix_local_jacobian_train_02",
+    "cuda_peak_allocated_bytes": 3661721600,
+    "cuda_peak_reserved_bytes": 3758096384,
+    "reused": false,
+    "seconds": 4.131463628727943,
+    "split": "train"
+  },
+  {
+    "block_id": "train_03",
+    "call_id": "suffix_local_jacobian_train_03",
+    "cuda_peak_allocated_bytes": 3661721600,
+    "cuda_peak_reserved_bytes": 3758096384,
+    "reused": false,
+    "seconds": 3.661128325853497,
+    "split": "train"
+  },
+  {
+    "block_id": "train_04",
+    "call_id": "suffix_local_jacobian_train_04",
+    "cuda_peak_allocated_bytes": 3661721600,
+    "cuda_peak_reserved_bytes": 3758096384,
+    "reused": false,
+    "seconds": 3.158237263094634,
+    "split": "train"
+  },
+  {
+    "block_id": "train_05",
+    "call_id": "suffix_local_jacobian_train_05",
+    "cuda_peak_allocated_bytes": 3661721600,
+    "cuda_peak_reserved_bytes": 3758096384,
+    "reused": false,
+    "seconds": 3.3144132145680487,
+    "split": "train"
+  },
+  {
+    "block_id": "train_06",
+    "call_id": "suffix_local_jacobian_train_06",
+    "cuda_peak_allocated_bytes": 3661721600,
+    "cuda_peak_reserved_bytes": 3758096384,
+    "reused": false,
+    "seconds": 3.4457205310463905,
+    "split": "train"
+  },
+  {
+    "block_id": "train_07",
+    "call_id": "suffix_local_jacobian_train_07",
+    "cuda_peak_allocated_bytes": 3661721600,
+    "cuda_peak_reserved_bytes": 3758096384,
+    "reused": false,
+    "seconds": 3.842249482870102,
+    "split": "train"
+  },
+  {
+    "block_id": "train_08",
+    "call_id": "suffix_local_jacobian_train_08",
+    "cuda_peak_allocated_bytes": 3661721600,
+    "cuda_peak_reserved_bytes": 3758096384,
+    "reused": false,
+    "seconds": 3.6165784262120724,
+    "split": "train"
+  },
+  {
+    "block_id": "train_09",
+    "call_id": "suffix_local_jacobian_train_09",
+    "cuda_peak_allocated_bytes": 3661721600,
+    "cuda_peak_reserved_bytes": 3758096384,
+    "reused": false,
+    "seconds": 3.9464572318829596,
+    "split": "train"
+  },
+  {
+    "block_id": "train_10",
+    "call_id": "suffix_local_jacobian_train_10",
+    "cuda_peak_allocated_bytes": 3661721600,
+    "cuda_peak_reserved_bytes": 3758096384,
+    "reused": false,
+    "seconds": 3.9409844847396016,
+    "split": "train"
+  },
+  {
+    "block_id": "train_11",
+    "call_id": "suffix_local_jacobian_train_11",
+    "cuda_peak_allocated_bytes": 3661721600,
+    "cuda_peak_reserved_bytes": 3758096384,
+    "reused": false,
+    "seconds": 3.151907591149211,
+    "split": "train"
+  },
+  {
+    "block_id": "validation_00",
+    "call_id": "suffix_local_jacobian_validation_00",
+    "cuda_peak_allocated_bytes": 3661721600,
+    "cuda_peak_reserved_bytes": 3758096384,
+    "reused": false,
+    "seconds": 3.603201574180275,
+    "split": "validation"
+  },
+  {
+    "block_id": "validation_01",
+    "call_id": "suffix_local_jacobian_validation_01",
+    "cuda_peak_allocated_bytes": 3661721600,
+    "cuda_peak_reserved_bytes": 3758096384,
+    "reused": false,
+    "seconds": 3.235184313263744,
+    "split": "validation"
+  },
+  {
+    "block_id": "validation_02",
+    "call_id": "suffix_local_jacobian_validation_02",
+    "cuda_peak_allocated_bytes": 3661721600,
+    "cuda_peak_reserved_bytes": 3758096384,
+    "reused": false,
+    "seconds": 3.352934058755636,
+    "split": "validation"
+  },
+  {
+    "block_id": "validation_03",
+    "call_id": "suffix_local_jacobian_validation_03",
+    "cuda_peak_allocated_bytes": 3661721600,
+    "cuda_peak_reserved_bytes": 3758096384,
+    "reused": false,
+    "seconds": 3.437219858635217,
+    "split": "validation"
+  },
+  {
+    "block_id": "test_00",
+    "call_id": "suffix_local_jacobian_test_00",
+    "cuda_peak_allocated_bytes": 3661721600,
+    "cuda_peak_reserved_bytes": 3758096384,
+    "reused": false,
+    "seconds": 3.3952450430952013,
+    "split": "test"
+  },
+  {
+    "block_id": "test_01",
+    "call_id": "suffix_local_jacobian_test_01",
+    "cuda_peak_allocated_bytes": 3661721600,
+    "cuda_peak_reserved_bytes": 3758096384,
+    "reused": false,
+    "seconds": 3.6435329993255436,
+    "split": "test"
+  },
+  {
+    "block_id": "test_02",
+    "call_id": "suffix_local_jacobian_test_02",
+    "cuda_peak_allocated_bytes": 3661721600,
+    "cuda_peak_reserved_bytes": 3758096384,
+    "reused": false,
+    "seconds": 3.5918456721119583,
+    "split": "test"
+  },
+  {
+    "block_id": "test_03",
+    "call_id": "suffix_local_jacobian_test_03",
+    "cuda_peak_allocated_bytes": 3661721600,
+    "cuda_peak_reserved_bytes": 3758096384,
+    "reused": false,
+    "seconds": 3.617840996943414,
+    "split": "test"
+  },
+  {
+    "block_id": "test_04",
+    "call_id": "suffix_local_jacobian_test_04",
+    "cuda_peak_allocated_bytes": 3661721600,
+    "cuda_peak_reserved_bytes": 3758096384,
+    "reused": false,
+    "seconds": 3.4230389492586255,
+    "split": "test"
+  },
+  {
+    "block_id": "test_05",
+    "call_id": "suffix_local_jacobian_test_05",
+    "cuda_peak_allocated_bytes": 3661721600,
+    "cuda_peak_reserved_bytes": 3758096384,
+    "reused": false,
+    "seconds": 3.6012638062238693,
+    "split": "test"
+  },
+  {
+    "block_id": "test_06",
+    "call_id": "suffix_local_jacobian_test_06",
+    "cuda_peak_allocated_bytes": 3661721600,
+    "cuda_peak_reserved_bytes": 3758096384,
+    "reused": false,
+    "seconds": 3.61427063588053,
+    "split": "test"
+  },
+  {
+    "block_id": "test_07",
+    "call_id": "suffix_local_jacobian_test_07",
+    "cuda_peak_allocated_bytes": 3661721600,
+    "cuda_peak_reserved_bytes": 3758096384,
+    "reused": false,
+    "seconds": 3.2197038447484374,
+    "split": "test"
+  }
+]

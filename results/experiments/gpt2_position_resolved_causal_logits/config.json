@@ -1,0 +1,37 @@
+{
+  "analysis_fingerprint": "34833663fd2cc438219b2cb148cc2da79ceb591a35a5eddd881067bc4a28368d",
+  "analysis_name": "gpt2-position-resolved-causal-logits-v2",
+  "analysis_source_commit": "81612ec305b19f3698cb3654bd0672788c4af401",
+  "analysis_source_sha256": "228761f141b103fb5967f2d6ba699bdd3853953cad822a1ea10370653e3bd7dc",
+  "bootstrap_draws": 2000,
+  "bootstrap_seed": 20260810,
+  "classification_thresholds": {
+    "cancellation_min_l1": 0.5,
+    "cancellation_min_ratio": 4.0,
+    "compact_min_lower": 0.05,
+    "diffuse_max_upper": 0.02,
+    "dispersion_max_envelope": 0.02,
+    "dispersion_max_l1": 0.2
+  },
+  "control_epsilon": 0.02,
+  "control_heads": [
+    0,
+    6,
+    11
+  ],
+  "layers": [
+    2,
+    6,
+    10
+  ],
+  "primary_epsilon": 0.05,
+  "queries": [
+    31,
+    47
+  ],
+  "source_config_sha256": "5c9b99905c3242f175297114325b7c5c0e140a59aaee251df6271f39b9cc4982",
+  "source_experiment_commit": "a7b2fab9d94c89e468f2ee02c39a2350cb40a687",
+  "source_protocol_fingerprint": "18939f081433086f77ac6ffe10fda309886aa0043dc4c9df12961e378c0183c7",
+  "source_summary_sha256": "c924de96f34c49e2198cc127c8525e8af26d4eefc546632606e66761d7c75867",
+  "top_k_per_sign": 10
+}

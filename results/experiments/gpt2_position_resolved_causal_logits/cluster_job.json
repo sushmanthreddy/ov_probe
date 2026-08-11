@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "namespace": "sbg-mechanistic-interpretability",
+  "image": "ghcr.io/kubeflow/kubeflow/notebook-servers/jupyter-pytorch-cuda-full@sha256:526cd83a1e3e27ab061de49fe6752fa6e0602d13ea671c3b469bdd34230ea5bc",
+  "position_resolved_causal_logits": {
+    "job": "ov-gpt2-position-causal-logits-20260811-002",
+    "status": "Complete",
+    "job_started_at": "2026-08-11T03:09:35Z",
+    "job_completed_at": "2026-08-11T03:10:59Z",
+    "pod_node": "alln01-dgx1-hgpu-023",
+    "pod_started_at": "2026-08-11T03:09:39Z",
+    "pod_finished_at": "2026-08-11T03:10:57Z",
+    "exit_code": 0,
+    "analysis_source_commit": "81612ec305b19f3698cb3654bd0672788c4af401",
+    "source_experiment_commit": "a7b2fab9d94c89e468f2ee02c39a2350cb40a687",
+    "analysis_fingerprint": "34833663fd2cc438219b2cb148cc2da79ceb591a35a5eddd881067bc4a28368d",
+    "analysis_runtime_seconds": 62.08360291644931,
+    "gpu": "NVIDIA H200",
+    "peak_allocated_bytes": 1244690944
+  },
+  "canonical_data_volume_artifact": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_position_resolved_causal_logits_20260811_002",
+  "checkpoint_policy": "The approximately 256 MB of position-resolved derivative checkpoints remain only in the canonical data-volume artifact; compact metrics, gates, manifests, and the exact Job specification are archived here.",
+  "supersession_note": "Canonical v2 supersedes the v1 summary-schema collision; the metric CSVs are byte-identical and v2 preserves both structured classification intervals and pooled position medians under distinct keys."
+}

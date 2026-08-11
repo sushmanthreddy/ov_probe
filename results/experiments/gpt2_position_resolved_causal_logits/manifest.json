@@ -1,0 +1,13 @@
+{
+  "analysis_fingerprint": "34833663fd2cc438219b2cb148cc2da79ceb591a35a5eddd881067bc4a28368d",
+  "outputs_sha256": {
+    "case_cancellation_metrics.csv": "dde9c66b55c71feb097017a6bd3b3a82d53f60093da368bbb72486da0d6e7a21",
+    "config.json": "de1e0f736bce6034a9f982090c28bd7a653697faaa0bcf5453a3929833332ae1",
+    "epsilon_stability.csv": "1aea3e380ecab735e999997e903d2b5aa7c301b68e7c0f88eca85d6a29c364d5",
+    "position_metrics.csv": "98544650a6e79361614fd9fe36cc87862b8f2602f859af9dc33df4ec5b01c11b",
+    "progress.json": "4f9d7d9f5368904f7077ea2bce5067746d8969c1292c84f628c439b43180ec6e",
+    "summary.json": "1145c116dbd50e2620a8bb20b1953ee04b863a98b80d2389fca69c147f624f69"
+  },
+  "schema_version": 1,
+  "source_protocol_fingerprint": "18939f081433086f77ac6ffe10fda309886aa0043dc4c9df12961e378c0183c7"
+}

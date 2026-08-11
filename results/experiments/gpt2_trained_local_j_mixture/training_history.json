@@ -1,0 +1,189 @@
+{
+  "candidates": [
+    {
+      "context_mode": "query",
+      "temperature": 0.03,
+      "train_leave_one_prompt_out": {
+        "components": 2592,
+        "groups": 72,
+        "mean_normalized_squared_error": 1.528853467355172,
+        "mean_router_entropy": 1.4638992766332295,
+        "median_component_cosine": 0.5324723720550537,
+        "median_normalized_squared_error": 0.9266496300697327
+      },
+      "validation": {
+        "components": 864,
+        "groups": 24,
+        "mean_normalized_squared_error": 2.096219291910529,
+        "mean_router_entropy": 1.3266761535778642,
+        "median_component_cosine": 0.5478713810443878,
+        "median_normalized_squared_error": 1.0159069299697876
+      }
+    },
+    {
+      "context_mode": "query",
+      "temperature": 0.1,
+      "train_leave_one_prompt_out": {
+        "components": 2592,
+        "groups": 72,
+        "mean_normalized_squared_error": 1.1252954647772841,
+        "mean_router_entropy": 2.2451292077700296,
+        "median_component_cosine": 0.5363214015960693,
+        "median_normalized_squared_error": 0.8931795358657837
+      },
+      "validation": {
+        "components": 864,
+        "groups": 24,
+        "mean_normalized_squared_error": 1.1960399275024731,
+        "mean_router_entropy": 2.2151012867689133,
+        "median_component_cosine": 0.5427979230880737,
+        "median_normalized_squared_error": 0.8751856088638306
+      }
+    },
+    {
+      "context_mode": "query",
+      "temperature": 0.3,
+      "train_leave_one_prompt_out": {
+        "components": 2592,
+        "groups": 72,
+        "mean_normalized_squared_error": 1.0175761704643567,
+        "mean_router_entropy": 2.3803512619601355,
+        "median_component_cosine": 0.524002194404602,
+        "median_normalized_squared_error": 0.8796520531177521
+      },
+      "validation": {
+        "components": 864,
+        "groups": 24,
+        "mean_normalized_squared_error": 1.0154466268916924,
+        "mean_router_entropy": 2.453710595766703,
+        "median_component_cosine": 0.5370473265647888,
+        "median_normalized_squared_error": 0.8883836567401886
+      }
+    },
+    {
+      "context_mode": "query",
+      "temperature": 1.0,
+      "train_leave_one_prompt_out": {
+        "components": 2592,
+        "groups": 72,
+        "mean_normalized_squared_error": 0.9944780435827043,
+        "mean_router_entropy": 2.396340651644601,
+        "median_component_cosine": 0.5216822028160095,
+        "median_normalized_squared_error": 0.8907409906387329
+      },
+      "validation": {
+        "components": 864,
+        "groups": 24,
+        "mean_normalized_squared_error": 0.9842716033260027,
+        "mean_router_entropy": 2.4821944336096444,
+        "median_component_cosine": 0.5143083930015564,
+        "median_normalized_squared_error": 0.8899659216403961
+      }
+    },
+    {
+      "context_mode": "query_suffix",
+      "temperature": 0.03,
+      "train_leave_one_prompt_out": {
+        "components": 2592,
+        "groups": 72,
+        "mean_normalized_squared_error": 1.3415301527000136,
+        "mean_router_entropy": 1.8611642743150394,
+        "median_component_cosine": 0.5432350933551788,
+        "median_normalized_squared_error": 0.8811525106430054
+      },
+      "validation": {
+        "components": 864,
+        "groups": 24,
+        "mean_normalized_squared_error": 1.6339695621281862,
+        "mean_router_entropy": 1.7132952529937029,
+        "median_component_cosine": 0.5626461207866669,
+        "median_normalized_squared_error": 0.8825851380825043
+      }
+    },
+    {
+      "context_mode": "query_suffix",
+      "temperature": 0.1,
+      "train_leave_one_prompt_out": {
+        "components": 2592,
+        "groups": 72,
+        "mean_normalized_squared_error": 1.0554268010374572,
+        "mean_router_entropy": 2.336173567507002,
+        "median_component_cosine": 0.5308797359466553,
+        "median_normalized_squared_error": 0.8847912549972534
+      },
+      "validation": {
+        "components": 864,
+        "groups": 24,
+        "mean_normalized_squared_error": 1.0777402594685555,
+        "mean_router_entropy": 2.371495803197225,
+        "median_component_cosine": 0.5361277461051941,
+        "median_normalized_squared_error": 0.8533294498920441
+      }
+    },
+    {
+      "context_mode": "query_suffix",
+      "temperature": 0.3,
+      "train_leave_one_prompt_out": {
+        "components": 2592,
+        "groups": 72,
+        "mean_normalized_squared_error": 1.0030016762514908,
+        "mean_router_entropy": 2.3911183310879602,
+        "median_component_cosine": 0.5218764543533325,
+        "median_normalized_squared_error": 0.8827123641967773
+      },
+      "validation": {
+        "components": 864,
+        "groups": 24,
+        "mean_normalized_squared_error": 0.9958848282694817,
+        "mean_router_entropy": 2.472611208756765,
+        "median_component_cosine": 0.521719753742218,
+        "median_normalized_squared_error": 0.9213975071907043
+      }
+    },
+    {
+      "context_mode": "query_suffix",
+      "temperature": 1.0,
+      "train_leave_one_prompt_out": {
+        "components": 2592,
+        "groups": 72,
+        "mean_normalized_squared_error": 0.9913027671476206,
+        "mean_router_entropy": 2.397293816010157,
+        "median_component_cosine": 0.5218091011047363,
+        "median_normalized_squared_error": 0.8903806805610657
+      },
+      "validation": {
+        "components": 864,
+        "groups": 24,
+        "mean_normalized_squared_error": 0.9806960100928942,
+        "mean_router_entropy": 2.4838267167409263,
+        "median_component_cosine": 0.5105314552783966,
+        "median_normalized_squared_error": 0.8841496109962463
+      }
+    }
+  ],
+  "leakage_control": "Each train prompt excludes its own J from the expert bank; validation selects context mode and temperature; test contexts never select settings.",
+  "protocol_fingerprint": "18939f081433086f77ac6ffe10fda309886aa0043dc4c9df12961e378c0183c7",
+  "schema_version": 1,
+  "selected": {
+    "context_mode": "query_suffix",
+    "temperature": 1.0,
+    "train_leave_one_prompt_out": {
+      "components": 2592,
+      "groups": 72,
+      "mean_normalized_squared_error": 0.9913027671476206,
+      "mean_router_entropy": 2.397293816010157,
+      "median_component_cosine": 0.5218091011047363,
+      "median_normalized_squared_error": 0.8903806805610657
+    },
+    "validation": {
+      "components": 864,
+      "groups": 24,
+      "mean_normalized_squared_error": 0.9806960100928942,
+      "mean_router_entropy": 2.4838267167409263,
+      "median_component_cosine": 0.5105314552783966,
+      "median_normalized_squared_error": 0.8841496109962463
+    }
+  },
+  "selection_metric": "validation.mean_normalized_squared_error",
+  "weight_granularity": "one convex weight vector per prompt/layer/query, shared across all heads and component kinds"
+}

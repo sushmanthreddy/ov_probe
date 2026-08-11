@@ -776,3 +776,134 @@ Does the early shared variation subspace replicate across 12 training and 8
 untouched test prompts? Can a router based only on unperturbed source-layer
 context select useful corrections, or does the fixed average remain better
 once routing is held out?
+
+## [2026-08-11] A trained cosine router collapses toward the average causal map
+
+### OBSERVED
+
+Kubernetes Job `ov-gpt2-trained-local-j-mixture-20260811-001` completed on one
+NVIDIA H200 from immutable source commit
+`a7b2fab9d94c89e468f2ee02c39a2350cb40a687`. The fixed protocol used 12 train,
+four validation, and eight untouched test prompt blocks; layers 2, 6, and 10;
+q31/q47; and 36 natural whole-head or source-edge components per site. It fit
+12 exact local-Jacobian experts per layer/query, selected the router without
+labels on validation data, and evaluated central interventions at epsilons
+`0.05` and `0.02`. The 596.09-second experiment retained 27,648 held-out
+metric rows. The exact local oracle gate passed with median residual cosine
+`0.999992` and relative L2 error `0.00509`.
+
+The selected query-suffix cosine-softmax router at temperature 1 was nearly
+uniform: its mean held-out entropy was `2.48399` versus `log(12)=2.48491`, or
+11.99 effective experts, with mean maximum weight `0.08984`. Its residual
+median cosine was `0.54121`, compared with `0.53827` for the uniform
+train-query average; layer medians were `0.08659`, `0.42230`, and `0.85067`.
+The router did not materially improve on the uniform average under paired
+prompt-block inference.
+
+Kubernetes Job `ov-gpt2-causal-logits-20260811-002` projected the same held-out
+central differences through the tied, vocabulary-centered unembedding. All
+55,296 residual reconstruction comparisons were exact. The logit local-oracle
+gate passed with median cosine `0.999998` and relative L2 error `0.00199`.
+Across components, the router's mean/median centered-logit cosine was
+`0.40330`/`0.35893`, compared with `0.40100`/`0.35450` for the uniform average
+and `0.26414`/`0.18169` for raw `J=I`. Its mean signed-top-10 overlap was
+`0.12017`, versus `0.11930` for uniform. Router-minus-uniform improvements were
+positive in all eight blocks for cosine (`+0.00230`, two-sided sign-flip
+`p=0.0078125`) and normalized squared-error reduction (`+0.00769`,
+`p=0.0078125`), but these effects were scientifically small. Across the 15
+predeclared overall metrics and three context controls, no comparison survived
+Holm correction; the smallest adjusted two-sided p-value was `0.11719`.
+
+The empirical causal vocabulary target was itself dense. Its median
+participation ratio was about 15,978 of 50,257 tokens, and the signed top 20
+held only `0.629%` of centered-logit energy. The router's predicted signed set
+captured `0.246%` of empirical energy, while the local oracle captured
+`0.663%`. Compact artifacts and block-auditable inference are in
+`results/experiments/gpt2_trained_local_j_mixture/`; the 376 MB checkpoints
+remain in the canonical data-volume artifact.
+
+### INTERPRETATION
+
+Inference, moderate confidence on this fixed corpus: the current cosine router
+is a no-go. It learned almost no prompt-specific expert selection and its tiny
+paired advantage over an average map does not survive the confirmatory family.
+The depth trend and near-perfect local oracle show that the causal target and
+plumbing are valid; they do not rescue this context representation as a
+reusable readout. Average local transport is substantially more causal than
+raw `J=I`, especially late, but neither supplies an order-tens lexical program.
+
+These are local central derivatives of suffix-summed final-LayerNorm outputs,
+not generation effects or probability mass. The failure is specific to 12
+cosine-routed prompt experts, two query positions, three layers, eight held-out
+blocks, and GPT-2 small. It does not rule out learned low-rank corrections,
+nonlinear routing, a semantic rather than vocabulary basis, or larger models.
+
+### OPEN QUESTIONS
+
+Does a router trained to predict the rank-16 early-layer correction outperform
+the nearly uniform expert mixture? Are the dense Euclidean vocabulary effects
+concentrated after weighting tokens by the model's baseline probability? Does
+a non-vocabulary semantic basis yield a compact causal program target?
+
+## [2026-08-11] Causal vocabulary effects are typically diffuse at each position
+
+### OBSERVED
+
+Kubernetes Job `ov-gpt2-position-causal-logits-20260811-002` completed on one
+NVIDIA H200 from immutable analysis commit
+`81612ec305b19f3698cb3654bd0672788c4af401`. It reused all eight held-out
+blocks and 1,728 natural components without refitting a Jacobian or router,
+reran the interventions, and retained each final-LayerNorm central derivative
+at every position `t>=q`. The 62.08-second analysis produced 43,200 tied and
+43,200 row-normalized position rows, 3,456 suffix-case rows, 21,600 retained
+epsilon-stability rows, and 96 derivative checkpoints. The GPU-summed
+reconstruction error was exactly zero. Every overall, layer, and query
+block-median epsilon gate passed; the worst cosine was `0.995855` against a
+`0.99` threshold and the largest top-20 energy difference was below
+`0.00007` against `0.002`.
+
+The preregistered result was `DIFFUSE_PER_POSITION` for every layer and query
+under the tied unembedding. The equal-block mean of block medians for
+positionwise top-20 energy was `0.646%` (95% block-bootstrap CI
+`0.640%`--`0.652%`), with participation ratio 15,943
+(`15,871`--`16,010`). The sign-insensitive suffix energy envelope put only
+`0.517%` (`0.477%`--`0.560%`) in its top 20 coordinates. These upper bounds
+are far below the preregistered `2%` diffuse ceiling. Row normalization changed
+the continuous values—position top-20 rose to `0.756%` and envelope top-20 to
+`0.738%`—but every label remained diffuse.
+
+Cross-position coherence increased sharply with depth without becoming
+lexically compact. Tied L1 cancellation fell from `0.482` at layer 2 to
+`0.365` at layer 6 and `0.139` at layer 10; L2 coherence rose from `0.518` to
+`0.635` and `0.862`. Yet layer-10 position top-20 energy was still only
+`0.683%` (`0.671%`--`0.697%`). Concentration was nearly flat over downstream
+distance, and even direct layer-10 effects were only about `0.74%` top-20.
+Nineteen of 43,200 tied rows exceeded `5%`, mostly at layer 10, q47, head 4,
+test block 03, so the conclusion describes the typical case rather than every
+component. Auditable v2 artifacts are in
+`results/experiments/gpt2_position_resolved_causal_logits/`; approximately
+256 MB of derivative checkpoints remain on the canonical data volume.
+
+### INTERPRETATION
+
+Inference, moderate-to-high confidence for the measured held-out blocks:
+suffix summation is not the main reason the causal vocabulary target appears
+dense. Individual position effects remain diffuse, and the sum-of-squares
+envelope remains diffuse even when sign cancellation cannot hide compact
+supports. Earlier layers propagate more and cancel more; later layers reuse
+their vocabulary directions more coherently and act mostly at the query
+position, but neither regime yields a typical order-tens token program.
+
+This result weights all vocabulary coordinates equally. It does not rule out
+concentration among tokens to which GPT-2 assigns meaningful baseline
+probability, rare specialized components, distributed low-rank semantic
+directions, larger interventions, generation effects, or generalization beyond
+the eight prompt blocks.
+
+### OPEN QUESTIONS
+
+Does categorical-Fisher weighting reveal compact causal support among GPT-2's
+plausible next tokens? Do the rare layer-10 q47 head-4 cases replicate on new
+prompts? Can probability-weighted token effects or a low-rank semantic basis
+serve as a practical program target even though Euclidean vocabulary energy
+does not?

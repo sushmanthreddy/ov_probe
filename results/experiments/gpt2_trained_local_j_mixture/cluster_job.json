@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "namespace": "sbg-mechanistic-interpretability",
+  "image": "ghcr.io/kubeflow/kubeflow/notebook-servers/jupyter-pytorch-cuda-full@sha256:526cd83a1e3e27ab061de49fe6752fa6e0602d13ea671c3b469bdd34230ea5bc",
+  "trained_router": {
+    "job": "ov-gpt2-trained-local-j-mixture-20260811-001",
+    "status": "Complete",
+    "job_created_at": "2026-08-11T02:10:10Z",
+    "job_started_at": "2026-08-11T02:10:11Z",
+    "job_completed_at": "2026-08-11T02:20:39Z",
+    "pod_node": "alln01-dgx1-hgpu-019",
+    "pod_started_at": "2026-08-11T02:10:16Z",
+    "pod_finished_at": "2026-08-11T02:20:36Z",
+    "exit_code": 0,
+    "source_commit": "a7b2fab9d94c89e468f2ee02c39a2350cb40a687",
+    "experiment_runtime_seconds": 596.0930393841118
+  },
+  "causal_logit_projection": {
+    "job": "ov-gpt2-causal-logits-20260811-002",
+    "status": "Complete",
+    "job_started_at": "2026-08-11T02:47:32Z",
+    "job_completed_at": "2026-08-11T02:49:03Z",
+    "pod_node": "alln01-dgx1-hgpu-023",
+    "pod_started_at": "2026-08-11T02:47:46Z",
+    "pod_finished_at": "2026-08-11T02:49:00Z",
+    "exit_code": 0,
+    "analysis_source_commit": "81b8d45c8a5c9293c37566aad5c6a02ae90a5b60",
+    "source_experiment_commit": "a7b2fab9d94c89e468f2ee02c39a2350cb40a687",
+    "analysis_runtime_seconds": 63.68656355701387
+  },
+  "canonical_data_volume_artifact": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_trained_local_j_mixture_20260811_001",
+  "checkpoint_policy": "The 376 MB exact Jacobian/component/intervention checkpoints remain only in the canonical data-volume artifact; compact metrics and manifests are archived here."
+}

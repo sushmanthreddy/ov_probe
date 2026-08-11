@@ -49,3 +49,12 @@ method choice, or design decision.
 [2026-08-11] Run the 999-draw source-key cross-fit as Kubernetes Job ov-gpt2-source-key-crossfit-20260811-001 on the H200 from immutable source commit 413d268150f111e376aabb799ab917ee94b2bfcb | source: human
 [2026-08-11] Measure shared two-sided low-rank energy in the four completed local Jacobians before choosing trained-readout correction capacity | source: agent
 [2026-08-11] Treat shared-subspace energy fit and measured on the same four maps as descriptive geometry, never held-out routing evidence | source: agent
+[2026-08-11] Fit 12 prompt-local Jacobian experts and select a bounded cosine-softmax router on four validation blocks before evaluating eight untouched prompt blocks | source: agent
+[2026-08-11] Run the trained local-J mixture as Kubernetes Job ov-gpt2-trained-local-j-mixture-20260811-001 on the H200 from immutable source commit a7b2fab9d94c89e468f2ee02c39a2350cb40a687 | source: human
+[2026-08-11] Project empirical and predicted central differences through the tied centered unembedding while preserving an exact residual reconstruction gate | source: agent
+[2026-08-11] Use prompt blocks as the paired inference unit and Holm-correct the 15 predeclared overall causal-logit metrics across three context controls | source: agent
+[2026-08-11] Run causal vocabulary projection as Kubernetes Job ov-gpt2-causal-logits-20260811-002 on the H200 from immutable analysis commit 81b8d45c8a5c9293c37566aad5c6a02ae90a5b60 | source: human
+[2026-08-11] Separate every downstream-position derivative and use a sum-of-squares vocabulary envelope to distinguish intrinsic density from sign cancellation or moving compact support | source: agent
+[2026-08-11] Predeclare block-bootstrap thresholds for diffuse, cancellation-dominant, support-dispersion, and mixed position-resolved classifications | source: agent
+[2026-08-11] Run position-resolved causal logits as Kubernetes Job ov-gpt2-position-causal-logits-20260811-002 on the H200 from immutable analysis commit 81612ec305b19f3698cb3654bd0672788c4af401 | source: human
+[2026-08-11] Retain the canonical v2 summary because it separates pooled medians from structured classification intervals; treat v1 as superseded | source: repo

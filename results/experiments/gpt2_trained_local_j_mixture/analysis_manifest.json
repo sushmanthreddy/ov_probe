@@ -1,0 +1,16 @@
+{
+  "algorithm": "sha256",
+  "analysis_fingerprint": "88ba1fc213fb7d16c3c05ca9c3ff36676a21513d6c94d55ee4f4d43d6214d3ab",
+  "analysis_name": "gpt2-trained-local-j-mixture-block-analysis-v2",
+  "outputs_bytes": {
+    "analysis_summary.json": 1827631
+  },
+  "outputs_sha256": {
+    "analysis_summary.json": "4402a5b68fba6eebb70223115b836938571431704a2672070bbd773586ef1c27"
+  },
+  "schema_version": 1,
+  "source_files_sha256": {
+    "causal_logit_metrics.csv": "35de5d9a0a8db37c6827b511c80c7b4308f1acd58a57e0035807726b79579d66",
+    "heldout_metrics.csv": "a02a9c6b053295d08f58f211150609492125c25337faa70194eb2c77a1e780ca"
+  }
+}
