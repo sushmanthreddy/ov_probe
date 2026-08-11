@@ -49,7 +49,7 @@ from ovprobe.gpt2_trained_local_j_mixture_gpu_experiment import (
 )
 
 
-ANALYSIS_NAME = "gpt2-position-resolved-causal-logits-v1"
+ANALYSIS_NAME = "gpt2-position-resolved-causal-logits-v2"
 PRIMARY_EPSILON = 0.05
 CONTROL_EPSILON = 0.02
 CONTROL_HEADS = (0, 6, 11)
@@ -559,15 +559,15 @@ def _summary_strata(
                 **classification,
                 "case_count": len(selected_cases),
                 "position_count": len(selected_positions),
-                "median_position_vocabulary_participation_ratio": statistics.median(
+                "pooled_position_median_vocabulary_participation_ratio": statistics.median(
                     float(row["vocabulary_participation_ratio"])
                     for row in selected_positions
                 ),
-                "median_position_top_20_energy_fraction": statistics.median(
+                "pooled_position_median_top_20_energy_fraction": statistics.median(
                     float(row["top_20_energy_fraction"])
                     for row in selected_positions
                 ),
-                "median_position_signed_20_energy_fraction": statistics.median(
+                "pooled_position_median_signed_20_energy_fraction": statistics.median(
                     float(row["signed_20_energy_fraction"])
                     for row in selected_positions
                 ),
