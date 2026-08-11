@@ -44,7 +44,7 @@ from ovprobe.gpt2_trained_local_j_mixture_gpu_experiment import (
 from ovprobe.source_site import transport_residual
 
 
-ANALYSIS_NAME = "gpt2-trained-local-j-mixture-causal-logits-v1"
+ANALYSIS_NAME = "gpt2-trained-local-j-mixture-causal-logits-v2"
 EPSILON = 0.05
 TOP_K = 10
 RECONSTRUCTION_MAX_ABS_TOLERANCE = 3e-5
@@ -296,6 +296,16 @@ def _vocabulary_metrics(
             empirical_scores.gather(1, top).square().sum(dim=1)
             + empirical_scores.gather(1, bottom).square().sum(dim=1)
         )
+        empirical_at_predicted_top = empirical_scores.gather(1, top)
+        empirical_at_predicted_bottom = empirical_scores.gather(1, bottom)
+        sign_correct_empirical_energy = (
+            empirical_at_predicted_top.clamp_min(0).square().sum(dim=1)
+            + empirical_at_predicted_bottom.clamp_max(0).square().sum(dim=1)
+        )
+        wrong_sign_empirical_energy = (
+            empirical_at_predicted_top.clamp_max(0).square().sum(dim=1)
+            + empirical_at_predicted_bottom.clamp_min(0).square().sum(dim=1)
+        )
         top_jaccard = top_intersection / (2 * TOP_K - top_intersection)
         bottom_jaccard = bottom_intersection / (2 * TOP_K - bottom_intersection)
         metrics[name] = {
@@ -316,6 +326,12 @@ def _vocabulary_metrics(
             ),
             "predicted_signed20_empirical_energy_capture": (
                 predicted_set_empirical_energy / empirical_energy
+            ),
+            "predicted_sign_correct_empirical_energy_capture": (
+                sign_correct_empirical_energy / empirical_energy
+            ),
+            "predicted_wrong_sign_empirical_energy_capture": (
+                wrong_sign_empirical_energy / empirical_energy
             ),
             "predicted_signed20_energy_capture_fraction_of_oracle": (
                 predicted_set_empirical_energy
@@ -340,6 +356,8 @@ def _aggregate(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "predicted_vocabulary_participation_ratio",
         "predicted_top_20_energy_fraction",
         "predicted_signed20_empirical_energy_capture",
+        "predicted_sign_correct_empirical_energy_capture",
+        "predicted_wrong_sign_empirical_energy_capture",
         "predicted_signed20_energy_capture_fraction_of_oracle",
     )
 
@@ -697,7 +715,9 @@ def run_analysis(
         ),
         "scope_note": (
             "Scores sum sensitivities over suffix positions t >= q; they are not "
-            "a single next-token distribution or a generated continuation."
+            "a single next-token distribution or a generated continuation. "
+            "Energy-capture fields are squared centered-logit derivative energy, "
+            "not probability mass or behavior explained."
         ),
         "selected_router": {"context_mode": mode, "temperature": temperature},
         "counts": {"metric_rows": len(rows), "cases_per_predictor": len(actual_rows)},
