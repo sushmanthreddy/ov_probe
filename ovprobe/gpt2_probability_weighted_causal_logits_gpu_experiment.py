@@ -167,10 +167,21 @@ def _checkpointed_baseline(
             raise RuntimeError(f"baseline token mismatch at {path}")
         sequence = payload["sequence"]
         gpu_suffix_sums = payload["gpu_suffix_sums"]
-        if sequence.shape != (MAX_SEQ_LEN, D_MODEL):
+        if (
+            sequence.shape != (MAX_SEQ_LEN, D_MODEL)
+            or sequence.dtype != torch.float32
+            or not bool(torch.isfinite(sequence).all())
+        ):
             raise RuntimeError(f"baseline checkpoint shape changed at {path}")
         if set(gpu_suffix_sums) != set(QUERY_POSITIONS):
             raise RuntimeError(f"baseline suffix sums changed at {path}")
+        if any(
+            value.shape != (D_MODEL,)
+            or value.dtype != torch.float32
+            or not bool(torch.isfinite(value).all())
+            for value in gpu_suffix_sums.values()
+        ):
+            raise RuntimeError(f"invalid baseline suffix sum at {path}")
         return sequence, gpu_suffix_sums, {**payload["runtime"], "reused": True}
 
     torch.cuda.synchronize()
@@ -771,6 +782,23 @@ def _epsilon_stratum_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
     )
     eligible = [row for row in rows if bool(row["stability_eligible"])]
     excluded_fraction = 1.0 - len(eligible) / len(rows)
+    empty_eligible_blocks = [
+        block
+        for block in blocks
+        if not any(row["block_id"] == block for row in eligible)
+    ]
+    if empty_eligible_blocks:
+        return {
+            "rows": len(rows),
+            "eligible_rows": len(eligible),
+            "low_energy_excluded_fraction": excluded_fraction,
+            "empty_eligible_blocks": empty_eligible_blocks,
+            "passed": False,
+            "reason": (
+                "At least one prompt block had no row above the predeclared "
+                "minimum Fisher-energy threshold."
+            ),
+        }
     block_medians = {
         metric: {
             block: statistics.median(
@@ -807,6 +835,7 @@ def _epsilon_stratum_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "rows": len(rows),
         "eligible_rows": len(eligible),
         "low_energy_excluded_fraction": excluded_fraction,
+        "empty_eligible_blocks": [],
         "passed": passed,
         "minimum_block_median_probability_centered_logit_cosine": min(
             block_medians["probability_centered_logit_cosine"].values()
@@ -921,6 +950,49 @@ def run_experiment(
         block: test_ids[(index + 1) % len(test_ids)]
         for index, block in enumerate(test_ids)
     }
+    source_checkpoints = source_artifact_dir / "checkpoints"
+    derivative_checkpoints = position_artifact_dir / "checkpoints" / "position_derivatives"
+    derivative_paths: list[Path] = []
+    intervention_paths: list[Path] = []
+    for block_id in test_ids:
+        for layer in SOURCE_LAYERS:
+            for query in QUERY_POSITIONS:
+                for epsilon in (PRIMARY_EPSILON, CONTROL_EPSILON):
+                    source_call_id = (
+                        f"test_intervention_{block_id}_layer{layer}_q{query}_"
+                        f"eps{epsilon:g}"
+                    )
+                    intervention_paths.append(
+                        source_checkpoints / "interventions" / f"{source_call_id}.pt"
+                    )
+                    derivative_paths.append(
+                        derivative_checkpoints
+                        / f"position_resolved_{source_call_id}.pt"
+                    )
+    component_paths = [
+        source_checkpoints / "components" / f"{block_id}.pt"
+        for block_id in test_ids
+    ]
+    if (
+        len(derivative_paths) != 96
+        or len(intervention_paths) != 96
+        or len(component_paths) != 8
+        or any(not path.is_file() for path in derivative_paths)
+        or any(not path.is_file() for path in intervention_paths)
+        or any(not path.is_file() for path in component_paths)
+    ):
+        raise RuntimeError("canonical input checkpoint set is incomplete")
+    input_checkpoint_sha256 = {
+        "position_derivatives": {
+            path.name: _sha256(path) for path in derivative_paths
+        },
+        "source_interventions": {
+            path.name: _sha256(path) for path in intervention_paths
+        },
+        "source_components": {
+            path.name: _sha256(path) for path in component_paths
+        },
+    }
 
     analysis_source_sha256 = _sha256(Path(__file__))
     protocol = {
@@ -934,6 +1006,7 @@ def run_experiment(
         "position_config_sha256": _sha256(position_config_path),
         "position_summary_sha256": _sha256(position_summary_path),
         "position_manifest_sha256": _sha256(position_manifest_path),
+        "input_checkpoint_sha256": input_checkpoint_sha256,
         "analysis_source_sha256": analysis_source_sha256,
         "analysis_source_commit": analysis_source_commit,
         "source_experiment_commit": source_experiment_commit,
@@ -1008,8 +1081,6 @@ def run_experiment(
         raise RuntimeError("experiment is fixed to tied-unembedding GPT-2-small")
     unembedding = model.lm_head.weight.detach()
 
-    source_checkpoints = source_artifact_dir / "checkpoints"
-    derivative_checkpoints = position_artifact_dir / "checkpoints" / "position_derivatives"
     if len(list(derivative_checkpoints.glob("*.pt"))) != 96:
         raise RuntimeError("position derivative checkpoint count changed")
     baseline_checkpoint_dir = output_dir / "checkpoints" / "baselines"
@@ -1179,6 +1250,28 @@ def run_experiment(
                 records = components[layer][query]
                 if len(records) != N_COMPONENTS_PER_SITE:
                     raise RuntimeError("component count changed")
+                expected_record_order = [
+                    (head, kind)
+                    for head in range(12)
+                    for kind in (
+                        "whole_head",
+                        "max_attention_edge",
+                        "max_edge_norm_edge",
+                    )
+                ]
+                observed_record_order = [
+                    (int(record["head"]), str(record["component_kind"]))
+                    for record in records
+                ]
+                if observed_record_order != expected_record_order or any(
+                    record["block_id"] != block_id
+                    or int(record["layer"]) != layer
+                    or int(record["query_position"]) != query
+                    for record in records
+                ):
+                    raise RuntimeError(
+                        f"component metadata/order changed for {block_id}/{layer}/{query}"
+                    )
                 derivatives: dict[float, torch.Tensor] = {}
                 for epsilon in (PRIMARY_EPSILON, CONTROL_EPSILON):
                     source_call_id = (
@@ -1205,8 +1298,10 @@ def run_experiment(
                         MAX_SEQ_LEN - query,
                         D_MODEL,
                     )
-                    if derivative.shape != expected_shape or not bool(
-                        torch.isfinite(derivative).all()
+                    if (
+                        derivative.shape != expected_shape
+                        or derivative.dtype != torch.float32
+                        or not bool(torch.isfinite(derivative).all())
                     ):
                         raise RuntimeError(f"invalid derivative at {call_id}")
                     source_payload = _checkpoint(
@@ -1535,12 +1630,6 @@ def run_experiment(
             "on group medians because relative error is unstable for weak cases."
         ),
     }
-    if not unweighted_alignment_gate["passed"] or not derivative_sum_gate["passed"]:
-        raise RuntimeError(
-            "position alignment gate failed: "
-            f"unweighted={unweighted_alignment_gate['passed']} "
-            f"derivative_sum={derivative_sum_gate['passed']}"
-        )
     if len(identity_rows) != 8 * len(SOURCE_LAYERS) * len(QUERY_POSITIONS) * 3:
         raise RuntimeError("identity audit row count changed")
 
@@ -1776,11 +1865,16 @@ def run_experiment(
         name: _support_outcome(case_strata[name])
         for name in ("overall", "layer_2", "layer_6", "layer_10", "query_31", "query_47")
     }
-    if not identity_gate["passed"] or not epsilon_gate["passed"]:
-        raise RuntimeError(
-            f"probability validity gate failed: identity={identity_gate['passed']} "
-            f"epsilon={epsilon_gate['passed']}"
+    validity_passed = all(
+        (
+            baseline_gate["passed"],
+            position_overlap_gate["passed"],
+            derivative_sum_gate["passed"],
+            unweighted_alignment_gate["passed"],
+            identity_gate["passed"],
+            epsilon_gate["passed"],
         )
+    )
 
     torch.cuda.synchronize()
     summary_path = output_dir / "summary.json"
@@ -1840,6 +1934,10 @@ def run_experiment(
         "unweighted_metric_alignment_gate": unweighted_alignment_gate,
         "probability_identity_gate": identity_gate,
         "all_head_epsilon_stability_gate": epsilon_gate,
+        "validity_passed": validity_passed,
+        "interpretation_status": (
+            "INTERPRETABLE" if validity_passed else "INVALID_OR_INCONCLUSIVE"
+        ),
         "outcomes": outcomes,
         "matched_context_assignment_test": assignment_test,
         "case_strata": case_strata,
@@ -1914,6 +2012,7 @@ def run_experiment(
         "analysis_fingerprint": analysis_fingerprint,
         "source_protocol_fingerprint": source_fingerprint,
         "position_analysis_fingerprint": position_fingerprint,
+        "input_checkpoint_sha256": input_checkpoint_sha256,
         "outputs_sha256": {name: _sha256(path) for name, path in outputs.items()},
         "baseline_checkpoint_sha256": {
             path.name: _sha256(path)
