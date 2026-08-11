@@ -576,6 +576,60 @@ def _summary_strata(
     return output
 
 
+def _epsilon_stability_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    blocks = sorted({str(row["block_id"]) for row in rows})
+    if len(blocks) != 8:
+        raise RuntimeError("epsilon stability requires eight prompt blocks")
+    block_cosines = {
+        block: statistics.median(
+            float(row["epsilon_0_02_vs_0_05_cosine"])
+            for row in rows
+            if row["block_id"] == block
+        )
+        for block in blocks
+    }
+    block_top20_differences = {
+        block: statistics.median(
+            float(row["absolute_top_20_energy_fraction_difference"])
+            for row in rows
+            if row["block_id"] == block
+        )
+        for block in blocks
+    }
+    block_overlaps = {
+        block: statistics.median(
+            float(row["signed_top10_overlap"])
+            for row in rows
+            if row["block_id"] == block
+        )
+        for block in blocks
+    }
+    return {
+        "cases": len(rows),
+        "passed": bool(
+            min(block_cosines.values()) >= EPSILON_MIN_MEDIAN_COSINE
+            and max(block_top20_differences.values())
+            <= EPSILON_MAX_MEDIAN_TOP20_ABS_DIFFERENCE
+        ),
+        "equal_block_mean_of_block_median_cosine": statistics.fmean(
+            block_cosines.values()
+        ),
+        "minimum_block_median_cosine": min(block_cosines.values()),
+        "equal_block_mean_of_block_median_absolute_top20_difference": (
+            statistics.fmean(block_top20_differences.values())
+        ),
+        "maximum_block_median_absolute_top20_difference": max(
+            block_top20_differences.values()
+        ),
+        "equal_block_mean_of_block_median_signed_top10_overlap": statistics.fmean(
+            block_overlaps.values()
+        ),
+        "block_median_cosine": block_cosines,
+        "block_median_absolute_top20_difference": block_top20_differences,
+        "block_median_signed_top10_overlap": block_overlaps,
+    }
+
+
 def run_experiment(
     *,
     source_artifact_dir: Path,
@@ -843,35 +897,41 @@ def run_experiment(
     tied_stability = [
         row for row in stability_rows if row["view"] == "tied_unembedding"
     ]
+    epsilon_strata = {
+        "overall": _epsilon_stability_summary(tied_stability),
+        **{
+            f"layer_{layer}": _epsilon_stability_summary(
+                [row for row in tied_stability if int(row["layer"]) == layer]
+            )
+            for layer in SOURCE_LAYERS
+        },
+        **{
+            f"query_{query}": _epsilon_stability_summary(
+                [
+                    row
+                    for row in tied_stability
+                    if int(row["query_position"]) == query
+                ]
+            )
+            for query in QUERY_POSITIONS
+        },
+    }
     epsilon_gate = {
-        "passed": bool(
-            statistics.median(
-                row["epsilon_0_02_vs_0_05_cosine"] for row in tied_stability
-            )
-            >= EPSILON_MIN_MEDIAN_COSINE
-            and statistics.median(
-                row["absolute_top_20_energy_fraction_difference"]
-                for row in tied_stability
-            )
-            <= EPSILON_MAX_MEDIAN_TOP20_ABS_DIFFERENCE
-        ),
+        "passed": all(value["passed"] for value in epsilon_strata.values()),
         "thresholds": {
-            "min_median_centered_logit_cosine": EPSILON_MIN_MEDIAN_COSINE,
-            "max_median_absolute_top20_energy_difference": (
+            "min_every_block_median_centered_logit_cosine": (
+                EPSILON_MIN_MEDIAN_COSINE
+            ),
+            "max_every_block_median_absolute_top20_energy_difference": (
                 EPSILON_MAX_MEDIAN_TOP20_ABS_DIFFERENCE
             ),
         },
         "cases": len(tied_stability),
-        "median_centered_logit_cosine": statistics.median(
-            row["epsilon_0_02_vs_0_05_cosine"] for row in tied_stability
+        "independent_unit": (
+            "Eight held-out prompt blocks; gates require every block median to pass "
+            "within overall, layer, and query strata."
         ),
-        "median_absolute_top20_energy_difference": statistics.median(
-            row["absolute_top_20_energy_fraction_difference"]
-            for row in tied_stability
-        ),
-        "median_signed_top10_overlap": statistics.median(
-            row["signed_top10_overlap"] for row in tied_stability
-        ),
+        "strata": epsilon_strata,
     }
     strata = _summary_strata(case_rows, position_rows)
     tied_layer_classes = [
