@@ -50,7 +50,8 @@ from ovprobe.gpt2_position_resolved_causal_logits_gpu_experiment import (
 )
 
 
-ANALYSIS_NAME = "gpt2-probability-weighted-causal-logits-v1"
+ANALYSIS_NAME = "gpt2-probability-weighted-causal-logits-v2"
+PROBABILITY_ACCUMULATION_DTYPE = torch.float64
 TOP_K_SMALL = 20
 TOP_K_LARGE = 100
 FLOW_TOP_K_PER_SIGN = 10
@@ -429,12 +430,17 @@ def _probability_metrics(
         raise RuntimeError("score/probability vocabulary shape mismatch")
     if probabilities.shape[0] != scores.shape[1]:
         raise RuntimeError("score/probability position shape mismatch")
-    tiny = torch.finfo(scores.dtype).tiny
+    probability_scores = scores.to(PROBABILITY_ACCUMULATION_DTYPE)
+    if probabilities.dtype != PROBABILITY_ACCUMULATION_DTYPE:
+        raise RuntimeError("probability tensor is not float64")
+    tiny = torch.finfo(PROBABILITY_ACCUMULATION_DTYPE).tiny
     probability_sum_error = float(
         (probabilities.sum(dim=1) - 1.0).abs().max().item()
     )
-    probability_mean = torch.einsum("cpv,pv->cp", scores, probabilities)
-    centered = scores - probability_mean[:, :, None]
+    probability_mean = torch.einsum(
+        "cpv,pv->cp", probability_scores, probabilities
+    )
+    centered = probability_scores - probability_mean[:, :, None]
     flow = centered * probabilities[None, :, :]
     fisher_contribution = centered.square() * probabilities[None, :, :]
     fisher = fisher_contribution.sum(dim=2).clamp_min(tiny)
@@ -484,7 +490,9 @@ def _probability_metrics(
     negative_capture = negative_top10.clamp_min(0).sum(dim=2) / negative_total
 
     uniform_centered = scores - scores.mean(dim=2, keepdim=True)
-    raw_energy = uniform_centered.square().sum(dim=2).clamp_min(tiny)
+    raw_energy = uniform_centered.square().sum(dim=2).clamp_min(
+        torch.finfo(scores.dtype).tiny
+    )
     raw_top20 = torch.topk(
         uniform_centered.abs(), TOP_K_SMALL, dim=2
     ).values.square().sum(dim=2) / raw_energy
@@ -604,9 +612,12 @@ def _epsilon_stability(
 def _stability_state(
     scores: torch.Tensor, probabilities: torch.Tensor
 ) -> tuple[dict[str, torch.Tensor], dict[str, float]]:
-    tiny = torch.finfo(scores.dtype).tiny
-    mean = torch.einsum("cpv,pv->cp", scores, probabilities)
-    centered = scores - mean[:, :, None]
+    probability_scores = scores.to(PROBABILITY_ACCUMULATION_DTYPE)
+    if probabilities.dtype != PROBABILITY_ACCUMULATION_DTYPE:
+        raise RuntimeError("probability tensor is not float64")
+    tiny = torch.finfo(PROBABILITY_ACCUMULATION_DTYPE).tiny
+    mean = torch.einsum("cpv,pv->cp", probability_scores, probabilities)
+    centered = probability_scores - mean[:, :, None]
     flow = centered * probabilities[None, :, :]
     contribution = centered.square() * probabilities[None, :, :]
     fisher = contribution.sum(dim=2).clamp_min(tiny)
@@ -634,9 +645,12 @@ def _stability_state(
 def _mismatch_metrics(
     scores: torch.Tensor, probabilities: torch.Tensor
 ) -> tuple[dict[str, torch.Tensor], dict[str, float]]:
-    tiny = torch.finfo(scores.dtype).tiny
-    mean = torch.einsum("cpv,pv->cp", scores, probabilities)
-    centered = scores - mean[:, :, None]
+    probability_scores = scores.to(PROBABILITY_ACCUMULATION_DTYPE)
+    if probabilities.dtype != PROBABILITY_ACCUMULATION_DTYPE:
+        raise RuntimeError("probability tensor is not float64")
+    tiny = torch.finfo(PROBABILITY_ACCUMULATION_DTYPE).tiny
+    mean = torch.einsum("cpv,pv->cp", probability_scores, probabilities)
+    centered = probability_scores - mean[:, :, None]
     flow = centered * probabilities[None, :, :]
     contribution = centered.square() * probabilities[None, :, :]
     fisher = contribution.sum(dim=2).clamp_min(tiny)
@@ -678,9 +692,12 @@ def _alignment_endpoint(
     scores: torch.Tensor, probabilities: torch.Tensor
 ) -> torch.Tensor:
     """Return Fisher capture by the baseline top-100 set for one assignment."""
-    tiny = torch.finfo(scores.dtype).tiny
-    mean = torch.einsum("cpv,pv->cp", scores, probabilities)
-    centered = scores - mean[:, :, None]
+    probability_scores = scores.to(PROBABILITY_ACCUMULATION_DTYPE)
+    if probabilities.dtype != PROBABILITY_ACCUMULATION_DTYPE:
+        raise RuntimeError("probability tensor is not float64")
+    tiny = torch.finfo(PROBABILITY_ACCUMULATION_DTYPE).tiny
+    mean = torch.einsum("cpv,pv->cp", probability_scores, probabilities)
+    centered = probability_scores - mean[:, :, None]
     contribution = centered.square() * probabilities[None, :, :]
     fisher = contribution.sum(dim=2).clamp_min(tiny)
     top100 = torch.topk(probabilities, TOP_K_LARGE, dim=1).indices
@@ -1016,6 +1033,7 @@ def run_experiment(
         "layers": list(SOURCE_LAYERS),
         "queries": list(QUERY_POSITIONS),
         "components_per_site": N_COMPONENTS_PER_SITE,
+        "probability_accumulation_dtype": "float64",
         "mismatch_control": mismatch_map,
         "top_k": {
             "small": TOP_K_SMALL,
@@ -1153,7 +1171,12 @@ def run_experiment(
         raise RuntimeError(f"baseline reconstruction gate failed: {baseline_gate}")
 
     baseline_probabilities = {
-        block_id: torch.softmax(baseline.to("cuda") @ unembedding.T, dim=1)
+        block_id: torch.softmax(
+            (baseline.to("cuda") @ unembedding.T).to(
+                PROBABILITY_ACCUMULATION_DTYPE
+            ),
+            dim=1,
+        )
         for block_id, baseline in baselines.items()
     }
     overlap_rows = [
@@ -1636,8 +1659,10 @@ def run_experiment(
     position_path = output_dir / "position_metrics.csv"
     stability_path = output_dir / "epsilon_stability.csv"
     case_path = output_dir / "case_metrics.csv"
+    identity_path = output_dir / "probability_identity_audit.csv"
     _atomic_csv(position_path, position_rows)
     _atomic_csv(stability_path, stability_rows)
+    _atomic_csv(identity_path, identity_rows)
 
     case_rows: list[dict[str, Any]] = []
     case_groups: dict[tuple[Any, ...], list[dict[str, Any]]] = {}
@@ -1893,6 +1918,7 @@ def run_experiment(
             "unperturbed next-token distribution p, use s=g-E_p[g], probability "
             "flow p*s, and categorical-Fisher energy sum_v p_v*s_v^2."
         ),
+        "probability_accumulation_dtype": "float64",
         "scope_note": (
             "These are teacher-forced local finite-difference sensitivities and "
             "quadratic KL predictions, not measured finite-epsilon KL or generation effects."
@@ -1977,6 +2003,7 @@ def run_experiment(
             "device": torch.cuda.get_device_name(),
             "peak_allocated_bytes": torch.cuda.max_memory_allocated(),
             "tf32_matmul": torch.backends.cuda.matmul.allow_tf32,
+            "probability_accumulation_dtype": "float64",
         },
         "runtime_seconds": time.monotonic() - started,
         "versions": {
@@ -1990,6 +2017,7 @@ def run_experiment(
             "position_metrics": str(position_path),
             "case_metrics": str(case_path),
             "epsilon_stability": str(stability_path),
+            "probability_identity_audit": str(identity_path),
             "assignment_control": str(assignment_path),
             "summary": str(summary_path),
             "manifest": str(manifest_path),
@@ -2004,6 +2032,7 @@ def run_experiment(
         "position_metrics.csv": position_path,
         "case_metrics.csv": case_path,
         "epsilon_stability.csv": stability_path,
+        "probability_identity_audit.csv": identity_path,
         "assignment_control.csv": assignment_path,
         "summary.json": summary_path,
     }

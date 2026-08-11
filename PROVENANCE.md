@@ -63,3 +63,4 @@ method choice, or design decision.
 [2026-08-11] Treat adaptive Fisher top-k as probability-concentration-sensitive and separately measure capture by baseline top-20/top-100 plausible-token sets | source: agent
 [2026-08-11] Use a fixed cyclic block mismatch descriptively and exact enumeration of all 8! block-to-probability assignments for the primary matched-context endpoint | source: agent
 [2026-08-11] Gate epsilon stability for every block-by-layer-by-query-by-head stratum using all 36 components in both derivative checkpoint sets | source: agent
+[2026-08-11] Supersede the first probability-weighted pass after its float32 probability-flow zero-sum audit failed; recompute probability centering, flow, and Fisher accumulation in float64 and persist every identity audit before interpreting outcomes | source: agent
