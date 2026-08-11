@@ -58,3 +58,8 @@ method choice, or design decision.
 [2026-08-11] Predeclare block-bootstrap thresholds for diffuse, cancellation-dominant, support-dispersion, and mixed position-resolved classifications | source: agent
 [2026-08-11] Run position-resolved causal logits as Kubernetes Job ov-gpt2-position-causal-logits-20260811-002 on the H200 from immutable analysis commit 81612ec305b19f3698cb3654bd0672788c4af401 | source: human
 [2026-08-11] Retain the canonical v2 summary because it separates pooled medians from structured classification intervals; treat v1 as superseded | source: repo
+[2026-08-11] Reweight each position-resolved causal logit derivative by its unperturbed GPT-2 next-token distribution and measure categorical-Fisher energy and probability flow | source: agent
+[2026-08-11] Reuse all 96 canonical derivative checkpoints and run only eight fresh unperturbed baseline forwards for the probability-weighted core | source: agent
+[2026-08-11] Treat adaptive Fisher top-k as probability-concentration-sensitive and separately measure capture by baseline top-20/top-100 plausible-token sets | source: agent
+[2026-08-11] Use a fixed cyclic block mismatch descriptively and exact enumeration of all 8! block-to-probability assignments for the primary matched-context endpoint | source: agent
+[2026-08-11] Gate epsilon stability for every block-by-layer-by-query-by-head stratum using all 36 components in both derivative checkpoint sets | source: agent
