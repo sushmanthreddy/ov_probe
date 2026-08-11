@@ -66,7 +66,7 @@ ANALYSIS_NAME = "gpt2-exact-jvp-probability-weighted-causal-logits-v1"
 ALL_LAYER_ANALYSIS_NAME = "gpt2-all-layer-exact-jvp-v1"
 LAYER10_ANALYSIS_NAME = "gpt2-layer10-jvp-precision-v1"
 REVERSE_ADJUDICATION_ANALYSIS_NAME = (
-    "gpt2-reverse-jacobian-precision-adjudication-v1"
+    "gpt2-reverse-jacobian-precision-adjudication-v2"
 )
 LAYER10_ADJUDICATION = "FLOAT32_DERIVATIVE_NUMERICAL_PRECISION_DOMINANT"
 REVERSE_ADJUDICATION_LABELS = {

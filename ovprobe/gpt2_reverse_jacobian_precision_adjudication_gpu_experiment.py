@@ -2,9 +2,11 @@
 
 This diagnostic keeps the invalid all-layer run immutable and uses independent
 float64 derivative constructions on a predeclared sentinel panel.  It checks
-the c_proj-output and ln_2-input intervention sites, central-difference
-Richardson convergence, forward/reverse adjoint duality, batch-size stability,
-checkpoint replay, and the original float32 batch-64 reverse-J path.
+central-difference Richardson convergence, forward/reverse adjoint duality at
+the c_proj causal site, batch-size stability, checkpoint replay, and the
+original float32 batch-64 reverse-J path.  An ln_2 pre-hook is retained only as
+a non-equivalence diagnostic because it cannot perturb the already-bound
+identity-residual alias of resid_mid.
 """
 
 from __future__ import annotations
@@ -47,7 +49,7 @@ from ovprobe.gpt2_position_resolved_causal_logits_gpu_experiment import (
 )
 
 
-ANALYSIS_NAME = "gpt2-reverse-jacobian-precision-adjudication-v1"
+ANALYSIS_NAME = "gpt2-reverse-jacobian-precision-adjudication-v2"
 INTERPRETABLE_STATUS = "INTERPRETABLE_DIAGNOSTIC"
 INVALID_STATUS = "INVALID_OR_INCONCLUSIVE"
 LABEL_BATCH_PATH = "JVP_INJECTION_VALID__STORED_REVERSE_J_BATCH_PATH"
@@ -291,11 +293,13 @@ def _adjoint_rows(
         torch.tensor(query, device="cuda"), num_classes=MAX_SEQ_LEN
     ).to(dtype=dtype)[None, :, None]
 
-    def pre_hook(module: nn.Module, inputs: Any) -> tuple[Any, ...]:
-        del module
-        return (inputs[0] + delta[None, None, :] * mask, *inputs[1:])
+    def hook(
+        module: nn.Module, inputs: Any, output: torch.Tensor
+    ) -> torch.Tensor:
+        del module, inputs
+        return output + delta[None, None, :] * mask
 
-    handle = model.transformer.h[layer].ln_2.register_forward_pre_hook(pre_hook)
+    handle = model.transformer.h[layer].attn.c_proj.register_forward_hook(hook)
     try:
         target = model.transformer(
             input_ids=input_ids,
@@ -371,7 +375,7 @@ def _batch64_stitched_jvp(
                 query=query,
                 vector=vector,
                 alpha=scale,
-                site="ln_2_input",
+                site="c_proj_output",
             ),
             (alpha,),
             (torch.ones_like(alpha),),
@@ -682,7 +686,6 @@ def run_experiment(
         "adjoint_probes": N_ADJOINT_PROBES,
         "adjoint_seed": ADJOINT_SEED,
         "validity_thresholds": {
-            "fp64_site_max_relative_l2": FP64_SITE_MAX_RELATIVE_L2,
             "fp64_richardson_max_relative_l2": FP64_RICHARDSON_MAX_RELATIVE_L2,
             "fp64_richardson_convergence_max_relative_l2": FP64_RICHARDSON_CONVERGENCE_MAX_RELATIVE_L2,
             "fp64_adjoint_max_normalized_error": FP64_ADJOINT_MAX_NORMALIZED_ERROR,
@@ -885,7 +888,7 @@ def run_experiment(
                 layer=layer,
                 query=query,
                 vectors=selected_vectors,
-                jvps=jvp_ln2,
+                jvps=jvp_cproj,
                 witness_id=witness_id,
                 seed=ADJOINT_SEED + witness_index,
             )
@@ -1006,7 +1009,7 @@ def run_experiment(
 
     if len(witness_rows) != 12 or len(adjoint_rows) != 96:
         raise RuntimeError("sentinel output count changed")
-    site_gate = bool(
+    ln2_pre_hook_equivalence_observed = bool(
         max(row["fp64_site_relative_l2_error"] for row in witness_rows)
         <= FP64_SITE_MAX_RELATIVE_L2
         and min(row["fp64_site_cosine"] for row in witness_rows)
@@ -1080,8 +1083,7 @@ def run_experiment(
         all(failure_reproduction.values()) and negative_control_pass
     )
     independent_gate = bool(
-        site_gate
-        and richardson_gate
+        richardson_gate
         and adjoint_gate
         and batch_gate
         and replay_gate
@@ -1118,7 +1120,7 @@ def run_experiment(
     elif independent_gate:
         diagnostic_outcome = LABEL_NUMERICAL
         validity_passed = True
-    elif not (site_gate and richardson_gate and adjoint_gate and replay_gate):
+    elif not (richardson_gate and adjoint_gate and replay_gate):
         diagnostic_outcome = LABEL_INVALID
         validity_passed = False
     else:
@@ -1155,13 +1157,19 @@ def run_experiment(
         ],
         "inherited_all_layer_other_gates_passed": inherited_other_gates_pass,
         "gates": {
-            "fp64_intervention_site_equivalence": {
-                "passed": site_gate,
+            "ln2_pre_hook_non_equivalence_diagnostic": {
+                "applicable_to_validity": False,
+                "equivalence_observed": ln2_pre_hook_equivalence_observed,
                 "maximum_relative_l2_error": max(
                     row["fp64_site_relative_l2_error"] for row in witness_rows
                 ),
                 "minimum_cosine": min(
                     row["fp64_site_cosine"] for row in witness_rows
+                ),
+                "reason": (
+                    "An ln_2 pre-hook perturbs only the LayerNorm/MLP branch; "
+                    "the recorded resid_mid tensor also feeds the already-bound "
+                    "identity residual branch."
                 ),
             },
             "fp64_richardson": {
