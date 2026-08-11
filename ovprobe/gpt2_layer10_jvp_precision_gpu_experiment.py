@@ -184,12 +184,13 @@ def _component_records(
     block_id: str,
     query: int,
     source_fingerprint: str,
+    layer: int = TARGET_LAYER,
 ) -> tuple[list[dict[str, Any]], torch.Tensor]:
     if payload.get("call_id") != f"natural_components_{block_id}":
         raise RuntimeError(f"component call mismatch for {block_id}")
     if payload.get("protocol_fingerprint") != source_fingerprint:
         raise RuntimeError(f"component fingerprint mismatch for {block_id}")
-    records = payload["components"][TARGET_LAYER][query]
+    records = payload["components"][layer][query]
     expected = [
         (head, kind)
         for head in range(12)
@@ -200,14 +201,18 @@ def _component_records(
         for record in records
     ]
     if observed != expected or len(records) != N_COMPONENTS_PER_SITE:
-        raise RuntimeError(f"component order changed for {block_id}/q{query}")
+        raise RuntimeError(
+            f"component order changed for {block_id}/layer{layer}/q{query}"
+        )
     vectors = torch.stack([record["tensor"] for record in records])
     if (
         vectors.shape != (N_COMPONENTS_PER_SITE, D_MODEL)
         or vectors.dtype != torch.float32
         or not bool(torch.isfinite(vectors).all())
     ):
-        raise RuntimeError(f"invalid component vectors for {block_id}/q{query}")
+        raise RuntimeError(
+            f"invalid component vectors for {block_id}/layer{layer}/q{query}"
+        )
     return records, vectors
 
 
@@ -284,6 +289,7 @@ def _run_jvp(
     *,
     query: int,
     vectors: torch.Tensor,
+    layer: int = TARGET_LAYER,
 ) -> tuple[
     torch.Tensor,
     torch.Tensor,
@@ -299,7 +305,7 @@ def _run_jvp(
     position_mask = torch.nn.functional.one_hot(
         torch.tensor(query, device="cuda"), num_classes=MAX_SEQ_LEN
     ).to(dtype=model_dtype)[None, :, None]
-    source_module = model.transformer.h[TARGET_LAYER].attn.c_proj
+    source_module = model.transformer.h[layer].attn.c_proj
 
     def forward(alpha: torch.Tensor) -> torch.Tensor:
         def perturb(module: nn.Module, inputs: Any, output: torch.Tensor) -> torch.Tensor:
@@ -353,6 +359,7 @@ def _checkpointed_jvp(
     vectors: torch.Tensor,
     reverse_jacobian: torch.Tensor,
     compute: Any,
+    layer: int = TARGET_LAYER,
 ) -> tuple[
     torch.Tensor,
     list[dict[str, Any]],
@@ -360,7 +367,7 @@ def _checkpointed_jvp(
     list[dict[str, Any]],
     dict[str, Any],
 ]:
-    call_id = f"exact_jvp_{precision}_{block_id}_layer{TARGET_LAYER}_q{query}"
+    call_id = f"exact_jvp_{precision}_{block_id}_layer{layer}_q{query}"
     input_hash = hashlib.sha256(input_ids.detach().cpu().numpy().tobytes()).hexdigest()
     expected_dtype = getattr(torch, precision)
     if path.exists():
@@ -639,6 +646,7 @@ def _comparison_rows(
     records: list[dict[str, Any]],
     block_id: str,
     query: int,
+    layer: int = TARGET_LAYER,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     suffix_len = MAX_SEQ_LEN - query
 
@@ -679,7 +687,7 @@ def _comparison_rows(
             "comparison": comparison,
             "side": side,
             "block_id": block_id,
-            "layer": TARGET_LAYER,
+            "layer": layer,
             "query_position": query,
             **identity,
         }
@@ -781,31 +789,36 @@ def _baseline_gate(rows: list[dict[str, Any]], *, precision: str) -> dict[str, A
 def _reverse_gate(rows: list[dict[str, Any]], *, precision: str) -> dict[str, Any]:
     selected = [row for row in rows if row["precision"] == precision]
     block_query_head_medians: list[dict[str, Any]] = []
-    for block_id in sorted({str(row["block_id"]) for row in selected}):
-        for query in QUERY_POSITIONS:
-            for head in range(12):
-                group = [
-                    row
-                    for row in selected
-                    if row["block_id"] == block_id
-                    and int(row["query_position"]) == query
-                    and int(row["head"]) == head
-                ]
-                if len(group) != len(COMPONENT_KINDS):
-                    raise RuntimeError("reverse-J block/query/head group changed")
-                block_query_head_medians.append(
-                    {
-                        "block_id": block_id,
-                        "query_position": query,
-                        "head": head,
-                        "median_cosine": statistics.median(
-                            float(row["cosine"]) for row in group
-                        ),
-                        "median_relative_l2_error": statistics.median(
-                            float(row["relative_l2_error"]) for row in group
-                        ),
-                    }
-                )
+    for layer in sorted({int(row["layer"]) for row in selected}):
+        for block_id in sorted({str(row["block_id"]) for row in selected}):
+            for query in QUERY_POSITIONS:
+                for head in range(12):
+                    group = [
+                        row
+                        for row in selected
+                        if int(row["layer"]) == layer
+                        and row["block_id"] == block_id
+                        and int(row["query_position"]) == query
+                        and int(row["head"]) == head
+                    ]
+                    if len(group) != len(COMPONENT_KINDS):
+                        raise RuntimeError(
+                            "reverse-J layer/block/query/head group changed"
+                        )
+                    block_query_head_medians.append(
+                        {
+                            "layer": layer,
+                            "block_id": block_id,
+                            "query_position": query,
+                            "head": head,
+                            "median_cosine": statistics.median(
+                                float(row["cosine"]) for row in group
+                            ),
+                            "median_relative_l2_error": statistics.median(
+                                float(row["relative_l2_error"]) for row in group
+                            ),
+                        }
+                    )
     return {
         "passed": bool(
             min(row["median_cosine"] for row in block_query_head_medians)
