@@ -1,12 +1,12 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: ov-gpt2-position-causal-logits-20260811-001
+  name: ov-gpt2-position-causal-logits-20260811-002
   namespace: sbg-mechanistic-interpretability
   labels:
     app.kubernetes.io/name: ov-probe
     ov-probe.openai.com/experiment: gpt2-position-causal-logits
-    ov-probe.openai.com/source: a917d5eb59a2b6e4e90ea6183b519707ce19872d
+    ov-probe.openai.com/source: 81612ec305b19f3698cb3654bd0672788c4af401
 spec:
   backoffLimit: 0
   ttlSecondsAfterFinished: 86400
@@ -39,10 +39,10 @@ spec:
             - |
               set -euo pipefail
               data=/home/jovyan/susmered-datavol-1/attention-head-program-synthesis
-              src="$data/source/ov_probe/a917d5eb59a2b6e4e90ea6183b519707ce19872d"
+              src="$data/source/ov_probe/81612ec305b19f3698cb3654bd0672788c4af401"
               venv="$data/gpu-venv"
               source_artifact="$data/artifacts/ov/gpt2_trained_local_j_mixture_20260811_001"
-              output="$data/artifacts/ov/gpt2_position_resolved_causal_logits_20260811_001"
+              output="$data/artifacts/ov/gpt2_position_resolved_causal_logits_20260811_002"
 
               export PIP_USER=false
               export PYTHONNOUSERSITE=1
@@ -77,7 +77,7 @@ spec:
                 --source-artifact-dir "$source_artifact" \
                 --output-dir "$output" \
                 --local-files-only \
-                --analysis-source-commit a917d5eb59a2b6e4e90ea6183b519707ce19872d \
+                --analysis-source-commit 81612ec305b19f3698cb3654bd0672788c4af401 \
                 --source-experiment-commit a7b2fab9d94c89e468f2ee02c39a2350cb40a687
           resources:
             requests:
