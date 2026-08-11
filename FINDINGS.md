@@ -342,3 +342,256 @@ check resolving into another worktree or the shared user site.
 TransformerLens remains intentionally uninstalled until a version is selected
 by hook-name and reconstruction-identity tests. A GPU-visible runtime is still
 required before fitting a real GPT-2 lens or sweeping heads.
+
+## [2026-08-10] Hugging Face GPT-2 `resid_mid` is the `ln_2` input
+
+### OBSERVED
+
+On a two-layer, two-head, width-16 randomly initialized Hugging Face GPT-2 in
+float64 evaluation mode, the input to block 0 `ln_2` equaled the block input
+plus `attn.c_proj` output with zero measured error. Reconstructed source-edge
+writes summed to each head result with maximum absolute errors
+`1.30e-18` and `8.67e-19`; the head sum plus shared projection bias equaled
+the live projection output with maximum absolute error `1.73e-18`.
+
+The Jacobian fitted at the `ln_2` input was exactly equal to the one fitted at
+the evaluation-mode `c_proj` output. It differed from the post-block Jacobian
+by relative L2 `0.19566` and cosine `0.98075`. For a central-difference
+intervention of scale `1e-4`, the exact-site prediction had relative L2 error
+`1.28e-7`, while the post-block-site prediction had relative L2 error
+`0.19877`. The complete measurements and fixed random seed are in
+`results/experiments/tiny_gpt2_ov_source_site.json`.
+
+### INTERPRETATION
+
+Inference, high confidence for Hugging Face GPT-2 plumbing: the input to
+`transformer.h[l].ln_2` is the exact pre-MLP residual source at which the
+attention write has been added. The `c_proj` output is an equivalent recording
+site only when subsequent residual dropout is inactive. A block-output
+Jacobian is a quantitatively mismatched transport map for that write. This
+would be falsified by a live GPT-2 configuration in which the `ln_2` input does
+not equal residual input plus the attention branch, or by a post-block map
+matching exact-site interventions across independent seeds and prompts.
+
+### OPEN QUESTIONS
+
+How large is the exact-site versus post-block mismatch in pretrained
+GPT-2-small, and how does it vary by layer, context, intervention scale, and
+target position once a GPU-visible runtime permits corpus Jacobian fitting?
+
+## [2026-08-10] An ambient residual-space null is invalid for a head write
+
+### OBSERVED
+
+The first pretrained GPT-2-small pilot compared post-`W_O` head results against
+isotropic random vectors in all 768 residual dimensions. A single head result
+instead lies in the row space of that head's `64 x 768` output matrix, of rank
+at most 64. Norm matching did not repair this geometry mismatch because the
+reported cosine, standardized-score, rank, participation-ratio, and token-set
+metrics are scale invariant. The pilot artifacts are retained under
+`results/experiments/gpt2_logit_lens_100/` as a failed-control record.
+
+### INTERPRETATION
+
+Inference, high confidence: the ambient isotropic comparison cannot identify a
+layer onset or learned lexical structure. A valid coefficient null must pass
+random 64-dimensional coefficients through the same head's `W_O`; context
+alignment needs a separate position- or sentence-shuffle control. This
+conclusion would be falsified if the empirical head-output covariance had full
+ambient support or if a subspace-matched null reproduced the claimed gap.
+
+### OPEN QUESTIONS
+
+Does a covariance-matched coefficient null materially change the
+same-`W_O` control, and does a fixed Haar rotation reveal additional
+unembedding-axis anisotropy beyond the head-subspace effect?
+
+## [2026-08-10] Fixed signed lexical signatures are detectable in every GPT-2-small layer
+
+### OBSERVED
+
+A pinned pretrained `openai-community/gpt2` raw logit-lens experiment projected
+every post-`W_O` head result through the tied unembedding, centered vocabulary
+scores, and retained top-10 promote and bottom-10 suppress token IDs. The run
+used two evenly spaced interior next-token positions in each of 100 fixed
+generic sentences: 200 positions and 28,800 observations across all 144 heads.
+It completed on CPU in `64.28` seconds and retained no raw activation tensors.
+
+Symmetric 50/50 sentence cross-fitting formed fixed signed dictionaries per
+head. With 10 entries per sign, held-out mean signed stability was `0.22121` to
+`0.56479` by layer, and same-layer head specificity was `0.21988` to `0.52937`.
+A same-head `W_O`-subspace coefficient control had layer stability between
+`-0.00233` and `0.00233`. Real within-layer dictionary retrieval accuracy was
+`0.75042` to `0.96958`, versus `0.09042` to `0.20208` for the control and
+chance `0.08333`. Every layer's specificity difference was positive under a
+sentence-cluster sign-flip analysis after Holm correction at every evaluated
+dictionary size (10, 20, and 50 entries per sign); the adjusted value
+`0.005997` is the resolution induced by 2,000 randomization draws.
+
+The vocabulary-coordinate participation ratio remained `12,133.87` to
+`15,921.14` of 50,257, and the largest 20 centered coordinates contained only
+`0.6695%` to `1.1061%` of score energy. Cross-fitted head/full-logit polarity
+flipped on `7.04%` to `18.88%` of observations by layer. Artifacts, dictionaries,
+and discrete target IDs are in
+`results/experiments/gpt2_logit_lens_dictionary_sweep/`.
+
+### INTERPRETATION
+
+Inference, moderate confidence on this fixed corpus: GPT-2-small heads have
+stable, polarity-specific vocabulary signatures that are not explained by
+their `W_O` subspace alone. Because every layer qualifies, this experiment
+localizes no onset; “already detectable at layer 0” is the supported statement.
+The result is compatible with a context-free head-identity shortcut and does
+not establish source-conditioned computation, causal faithfulness, a compact
+program target, or the paper's sparse J-space representation. Those claims
+would be supported only if held-out source/context conditioning and actual
+interventions improve over the fixed dictionary; they would be weakened by
+replication failure on a less templated corpus.
+
+### OPEN QUESTIONS
+
+Does conditioning on the observed attention-argmax source token improve signed
+target prediction beyond the fixed head dictionary on held-out sentences? How
+much of the signature survives a row-normalized unembedding, a Haar-rotated
+vocabulary alignment control, and a broader natural-text corpus?
+
+## [2026-08-11] Pretrained GPT-2 exact-site Jacobians pass matched interventions
+
+### OBSERVED
+
+Kubernetes Job `ov-gpt2-jacobian-20260811-001` completed on one NVIDIA H200
+from immutable OV source commit `035fc43dc6e32422f84a96ea8fe16bb5d560a003`.
+The Job duration was 43 seconds and the experiment runtime was 20.62 seconds.
+It loaded the pinned GPT-2-small revision in float32 with TF32 disabled and fit
+prompt-matched Jacobians from layers 0, 5, and 10 to block 11 on two fixed
+prompts (22 and 24 tokens; 13 and 15 valid positions).
+
+All live reconstruction gates passed. The exact `ln_2`-input residual equaled
+`resid_pre + c_proj_output` with zero measured error. The worst maximum
+absolute error was `5.72e-6` for both head-sum-plus-shared-bias reconstruction
+and source-edge summation; source-edge relative L2 error was at most
+`2.10e-7`.
+
+The mean exact-site versus post-block Jacobian matrix cosine was `0.33442` at
+layer 0, `0.91416` at layer 5, and `0.93079` at layer 10. Relative Frobenius
+differences, measured against the exact-site matrices, were `0.95832`,
+`0.46607`, and `0.39710`, respectively.
+
+For estimator-matched central differences, a unit head-derived or edge-derived
+direction was added uniformly at every valid source position and the block-11
+output was averaged over the same valid target positions. At epsilon `0.01`,
+the exact-site predictions had mean cosine `0.999996` and mean relative L2
+error `0.002773`. The post-block baseline had mean cosine `0.61879` and mean
+relative L2 error `0.87057`. The exact-site map had lower relative error in all
+12 matched direction/prompt/layer cases. Measurements are in
+`results/experiments/gpt2_jacobian_gpu_pilot/` and the canonical copy is under
+the data-volume OV artifact directory.
+
+### INTERPRETATION
+
+Inference, high confidence for this estimator-matched setting: the pretrained
+GPT-2 `resid_mid` Jacobian implementation is numerically correct, and applying
+a post-block Jacobian directly to an attention write is a large causal-site
+error. The particularly large layer-0 separation shows that the same-block MLP
+cannot be ignored even though later-layer matrix cosines appear superficially
+high. This conclusion would be falsified by independent prompt-matched runs in
+which exact-site calibration fails or a correctly aligned post-block
+intervention matches the attention-write insertion site.
+
+This run does not test out-of-prompt generalization or literal single-position
+head/source-edge ablations: its directions came from heads and edges, but each
+direction was deliberately applied at every valid position to match the
+Jacobian estimator's reduction. It therefore validates the lens plumbing, not
+yet a reusable OV program basis.
+
+### OPEN QUESTIONS
+
+How well does a Jacobian averaged over disjoint fit prompts predict held-out
+single-position whole-head and source-edge interventions? Does its transported
+raw-unembedding target improve over both the raw logit lens and the post-block
+baseline without relying on final-LayerNorm misattribution?
+
+## [2026-08-11] Position averaging, not lens plumbing, limits early-layer single-edge transport
+
+### OBSERVED
+
+Kubernetes Job `ov-gpt2-jacobian-generalization-20260811-001` completed on one
+NVIDIA H200 from immutable OV source commit
+`42cd0b9c2e61ab30b68141cede01d82d057f7400`. The experiment took 74.79 seconds
+inside a 99-second Job. It made 15 checkpointed float32 Jacobian fits with TF32
+disabled: two disjoint fit blocks, two disjoint validation blocks, exact
+`resid_mid` maps at layers 2, 6, and 10, a joint post-block baseline, and one
+direct `c_proj` calibration. Each joined block was truncated to 64 tokens with
+47 valid positions; single-position interventions used fixed valid positions
+31 and 47.
+
+All reconstruction and calibration gates passed. The layer-6 `c_proj`-output
+and `ln_2`-input matrices were numerically identical. Across 24 held-out
+uniform-direction checks, prompt-matched exact-site predictions had mean
+cosine `0.9999997`, minimum cosine `0.9999956`, mean relative L2 `0.000473`,
+and maximum relative L2 `0.003057`. The `epsilon=0.01` versus `0.05`
+derivatives had maximum relative difference `0.003021`. The worst head-sum
+and source-edge reconstruction errors were `7.63e-6` and `1.07e-6` maximum
+absolute error.
+
+The matrices themselves varied most in early layers. Train-versus-validation
+matrix cosine was `0.68493` and `0.69200` at layer 2, `0.87187` and `0.84901`
+at layer 6, and `0.97835` and `0.97404` at layer 10. Corresponding relative
+Frobenius differences were `0.84832`--`0.87474`, `0.51415`--`0.58742`, and
+`0.20730`--`0.23052`.
+
+For 61 held-out whole-head or deduplicated source-edge components patched at a
+single query position, the empirical outcome was the summed block-11 residual
+change over all valid target positions. On local central derivatives, the
+two-fit-block exact-site matrix achieved mean cosine `0.46442` and relative L2
+`0.82455`; the prompt-matched position-averaged matrix achieved `0.58506` and
+`0.74240`; the fit-block post-site baseline achieved `0.43448` and `0.85638`;
+and identity achieved `0.27420` and `0.93773`. Prompt matching improved cosine
+over the fit-block exact-site map in 55/61 paired cases and reduced error in
+54/61. The fit-block exact-site map beat the post-site map in 44/61 cosine and
+45/61 error comparisons.
+
+The absolute result was strongly layer dependent. Mean central-derivative
+cosine for fit-block versus prompt-matched exact-site maps was respectively
+`0.14252` versus `0.30392` at layer 2, `0.49136` versus `0.62698` at layer 6,
+and `0.80880` versus `0.86645` at layer 10. Quarter-removal outcomes, rescaled
+to derivatives, had mean cosine `0.99324` with local derivatives and mean
+relative L2 `0.05361`; full removals had `0.97357` and `0.15251`. Compact
+artifacts are in
+`results/experiments/gpt2_jacobian_generalization_gpu/`; checkpointed matrices
+and raw intervention vectors remain in the canonical data-volume artifact.
+
+### INTERPRETATION
+
+Inference, high confidence for the measured reduction: the exact-site fitter
+and intervention plumbing are correct. The near-perfect held-out uniform
+calibration rules out a numerical or orientation error as the explanation for
+weak single-position predictions. A single matrix averaged over source
+positions and two fit contexts is not a faithful universal translator for
+particular early-layer head writes or edges. Prompt matching recovers part of
+the gap, while the steep layer trend and matrix drift show that both context
+and source-position heterogeneity shrink toward the final GPT-2 blocks.
+
+Inference, moderate confidence on this bounded sample: exact causal-site
+alignment still matters after leaving the estimator-matched setting, but its
+advantage over a post-block map is smaller than the error introduced by
+position/context averaging. Layer 10 is a plausible reusable linear OV basis
+candidate; layers 2 and 6 require conditioning or a richer basis. Similar
+metrics for local derivatives, quarter removals, and full removals indicate
+that average nonlinearity is not the primary failure, although the worst full
+removal cases are substantially nonlinear.
+
+This experiment uses only two fit and two validation blocks, selected high/low
+heads, and two query positions. It does not establish a corpus-level onset,
+semantic program target, sparse J-space decomposition, or final-logit
+faithfulness. Position-averaged prompt maps are an upper reference, not a
+per-position oracle.
+
+### OPEN QUESTIONS
+
+Does an exact source-position-conditioned Jacobian close the early-layer gap,
+or is most of the remaining error prompt-specific? Can a small unsupervised
+mixture of local Jacobians preserve the layer-10 result while covering early
+layers? Does source-token conditioning improve the fixed raw-logit dictionary
+on held-out sentences, and do either representation's signed lexical targets
+survive actual downstream-logit interventions?

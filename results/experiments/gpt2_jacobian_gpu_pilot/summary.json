@@ -1,0 +1,145 @@
+{
+  "artifacts": {
+    "intervention_validation": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_jacobian_gpu_pilot_20260811_001/intervention_validation.csv",
+    "jacobian_site_comparisons": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_jacobian_gpu_pilot_20260811_001/jacobian_site_comparisons.csv",
+    "reconstruction_identities": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_jacobian_gpu_pilot_20260811_001/reconstruction_identities.csv",
+    "selected_source_edges": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_jacobian_gpu_pilot_20260811_001/selected_source_edges.csv",
+    "summary": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_jacobian_gpu_pilot_20260811_001/summary.json"
+  },
+  "corpus": {
+    "path": "data/generic_sentences.json",
+    "prompts": [
+      {
+        "corpus_index": 0,
+        "n_valid_positions": 13,
+        "prompt_sha256": "f8f0c5267f0964a63a8fbbefd72ca1b083c51eb7dce841fa52bd2f9fdcdf85ba",
+        "prompt_slot": 0,
+        "seq_len": 22
+      },
+      {
+        "corpus_index": 2,
+        "n_valid_positions": 15,
+        "prompt_sha256": "1e5e2482a837adf56f0b6b76e89dadd4bd0af36acb05b1a98558e42256ab115a",
+        "prompt_slot": 1,
+        "seq_len": 24
+      }
+    ],
+    "sha256": "80c0793778a8ad1125a39b92bc72f3ad403f1fdcda0dca6703b3af65c020fd02"
+  },
+  "counts": {
+    "central_difference_rows": 24,
+    "matrix_comparison_rows": 9,
+    "prompt_jacobian_pairs": 6,
+    "reconstruction_identity_rows": 6,
+    "selected_source_edge_rows": 18
+  },
+  "environment": {
+    "cuda_device": "NVIDIA H200",
+    "cuda_device_count": 1,
+    "dtype": "torch.float32",
+    "jlens_version": "0.1.0",
+    "tf32_enabled": false,
+    "torch_version": "2.5.1+cu124",
+    "transformers_version": "5.9.0"
+  },
+  "model": {
+    "attention_implementation": "eager",
+    "class": "GPT2LMHeadModel",
+    "d_model": 768,
+    "eval_mode": true,
+    "id": "openai-community/gpt2",
+    "n_heads": 12,
+    "n_layers": 12,
+    "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+    "vocab_size": 50257
+  },
+  "protocol": {
+    "baseline_source_site": "transformer.h[layer] output (resid_post)",
+    "central_difference_epsilons": [
+      0.03,
+      0.01
+    ],
+    "central_difference_target": "mean target-block output over the same valid positions",
+    "dim_batch": 64,
+    "exact_source_site": "transformer.h[layer].ln_2 input (resid_mid)",
+    "identity_max_abs_tolerance": 5e-05,
+    "identity_relative_l2_tolerance": 5e-05,
+    "intervention_site": "transformer.h[layer].attn.c_proj output",
+    "intervention_support": "the unit-normalized component direction is added at every valid source position",
+    "max_seq_len": 64,
+    "raw_tensor_retention": false,
+    "selected_heads": {
+      "0": 0,
+      "10": 10,
+      "5": 5
+    },
+    "skip_first": 8,
+    "source_layers": [
+      0,
+      5,
+      10
+    ],
+    "target_layer": 11,
+    "top_source_edges_retained_per_selected_head": 3
+  },
+  "result_summary": {
+    "fraction_smallest_epsilon_resid_mid_lower_error_than_post": 1.0,
+    "mean_over_prompt_mid_vs_post": [
+      {
+        "corpus_index": "",
+        "difference_frobenius_norm": 113.70356750488281,
+        "layer": 0,
+        "matrix_cosine": 0.3344215750694275,
+        "max_abs_difference": 7.357555389404297,
+        "n_valid_positions": "",
+        "post_block_frobenius_norm": 19.055410385131836,
+        "prompt_slot": "",
+        "relative_frobenius_difference_to_resid_mid": 0.9583229422569275,
+        "resid_mid_frobenius_norm": 118.64849090576172,
+        "scope": "mean_over_prompts",
+        "seq_len": ""
+      },
+      {
+        "corpus_index": "",
+        "difference_frobenius_norm": 13.791900634765625,
+        "layer": 5,
+        "matrix_cosine": 0.9141623973846436,
+        "max_abs_difference": 1.0128686428070068,
+        "n_valid_positions": "",
+        "post_block_frobenius_norm": 33.85715866088867,
+        "prompt_slot": "",
+        "relative_frobenius_difference_to_resid_mid": 0.4660705626010895,
+        "resid_mid_frobenius_norm": 29.591873168945312,
+        "scope": "mean_over_prompts",
+        "seq_len": ""
+      },
+      {
+        "corpus_index": "",
+        "difference_frobenius_norm": 13.570412635803223,
+        "layer": 10,
+        "matrix_cosine": 0.9307929873466492,
+        "max_abs_difference": 5.929276466369629,
+        "n_valid_positions": "",
+        "post_block_frobenius_norm": 37.10223388671875,
+        "prompt_slot": "",
+        "relative_frobenius_difference_to_resid_mid": 0.39709797501564026,
+        "resid_mid_frobenius_norm": 34.17396545410156,
+        "scope": "mean_over_prompts",
+        "seq_len": ""
+      }
+    ],
+    "smallest_epsilon": 0.01,
+    "smallest_epsilon_mean_post_block_cosine": 0.6187859239677588,
+    "smallest_epsilon_mean_post_block_relative_l2_error": 0.8705732797582945,
+    "smallest_epsilon_mean_resid_mid_cosine": 0.9999959766864777,
+    "smallest_epsilon_mean_resid_mid_relative_l2_error": 0.002772906057847043,
+    "worst_head_sum_plus_bias_max_abs_error": 5.7220458984375e-06,
+    "worst_resid_mid_identity_max_abs_error": 0.0,
+    "worst_source_edge_sum_max_abs_error": 5.7220458984375e-06
+  },
+  "run_timestamp_utc": "2026-08-11T00:29:40.699266+00:00",
+  "runtime_seconds": 20.62020843848586,
+  "schema_version": 1,
+  "scope": "Bounded pretrained GPT-2-small exact-causal-site Jacobian pilot. The head and source-edge vectors supply probe directions; the intervention is uniform over valid positions to match jlens' position-averaged estimator and is not an edge ablation.",
+  "seed": 20260810
+}

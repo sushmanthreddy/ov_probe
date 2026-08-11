@@ -21,6 +21,30 @@ Lightweight workspace for testing symbolic hypothesis programs against attention
 2. Run `code/all_experiments.ipynb` to generate figures and experiment outputs.
 3. Check outputs in `results/plots` and `results/replacement_run`.
 
+## OV experiments
+
+The OV workstream has an isolated environment, an exact-source-site experiment
+on a tiny Hugging Face GPT-2, a capped pretrained GPT-2-small raw-logit-lens
+sweep, and exact-site Jacobian experiments on the Kubernetes H200 path:
+
+```bash
+./scripts/bootstrap_ov_env.sh
+.venv/bin/python -m ovprobe.cpu_audit
+.venv/bin/python -m ovprobe.tiny_gpt2_experiment
+.venv/bin/python -m ovprobe.gpt2_logit_lens_experiment \
+  --n-sentences 100 \
+  --positions-per-sentence 2 \
+  --position-strategy interior \
+  --dictionary-size 50 \
+  --local-files-only \
+  --output-dir results/experiments/gpt2_logit_lens_dictionary_sweep
+```
+
+The pretrained sweep measures a raw linear lexical baseline, not causal
+faithfulness, sparse J-space occupancy, or model quality. See
+`GPT2_OV_PROBE_DESIGN.md` for the distinctions, completed causal-site gates,
+and the remaining position-conditioned and trained-readout experiments.
+
 ## Notes
 
 - Paths in notebooks are set relative to `code/` (for example, `../data`, `../results`).

@@ -1,0 +1,152 @@
+[
+  {
+    "call_id": "post_train_fit_a",
+    "cuda_allocated_before_bytes": 497760256,
+    "cuda_peak_allocated_bytes": 3434561024,
+    "cuda_peak_reserved_bytes": 3485466624,
+    "n_valid": 47,
+    "reused": false,
+    "seconds": 2.2141341511160135,
+    "seq_len": 64
+  },
+  {
+    "call_id": "mid_train_fit_a_layer2",
+    "cuda_allocated_before_bytes": 564869120,
+    "cuda_peak_allocated_bytes": 3623337472,
+    "cuda_peak_reserved_bytes": 3632267264,
+    "n_valid": 47,
+    "reused": false,
+    "seconds": 1.8942643944174051,
+    "seq_len": 64
+  },
+  {
+    "call_id": "mid_train_fit_a_layer6",
+    "cuda_allocated_before_bytes": 564869120,
+    "cuda_peak_allocated_bytes": 2515779072,
+    "cuda_peak_reserved_bytes": 2562719744,
+    "n_valid": 47,
+    "reused": false,
+    "seconds": 1.782543234527111,
+    "seq_len": 64
+  },
+  {
+    "call_id": "mid_train_fit_a_layer10",
+    "cuda_allocated_before_bytes": 564869120,
+    "cuda_peak_allocated_bytes": 1408220672,
+    "cuda_peak_reserved_bytes": 1451229184,
+    "n_valid": 47,
+    "reused": false,
+    "seconds": 1.6454151701182127,
+    "seq_len": 64
+  },
+  {
+    "call_id": "post_train_fit_b",
+    "cuda_allocated_before_bytes": 564869120,
+    "cuda_peak_allocated_bytes": 3434561024,
+    "cuda_peak_reserved_bytes": 3485466624,
+    "n_valid": 47,
+    "reused": false,
+    "seconds": 1.78089545853436,
+    "seq_len": 64
+  },
+  {
+    "call_id": "mid_train_fit_b_layer2",
+    "cuda_allocated_before_bytes": 564869120,
+    "cuda_peak_allocated_bytes": 3623337472,
+    "cuda_peak_reserved_bytes": 3632267264,
+    "n_valid": 47,
+    "reused": false,
+    "seconds": 1.692065654322505,
+    "seq_len": 64
+  },
+  {
+    "call_id": "mid_train_fit_b_layer6",
+    "cuda_allocated_before_bytes": 564869120,
+    "cuda_peak_allocated_bytes": 2515779072,
+    "cuda_peak_reserved_bytes": 2562719744,
+    "n_valid": 47,
+    "reused": false,
+    "seconds": 1.8943693060427904,
+    "seq_len": 64
+  },
+  {
+    "call_id": "mid_train_fit_b_layer10",
+    "cuda_allocated_before_bytes": 564869120,
+    "cuda_peak_allocated_bytes": 1408220672,
+    "cuda_peak_reserved_bytes": 1451229184,
+    "n_valid": 47,
+    "reused": false,
+    "seconds": 1.7563097793608904,
+    "seq_len": 64
+  },
+  {
+    "call_id": "mid_validation_validation_a_layer2",
+    "cuda_allocated_before_bytes": 564869120,
+    "cuda_peak_allocated_bytes": 3623337472,
+    "cuda_peak_reserved_bytes": 3653238784,
+    "n_valid": 47,
+    "reused": false,
+    "seconds": 1.9522928446531296,
+    "seq_len": 64
+  },
+  {
+    "call_id": "mid_validation_validation_a_layer6",
+    "cuda_allocated_before_bytes": 564869120,
+    "cuda_peak_allocated_bytes": 2515779072,
+    "cuda_peak_reserved_bytes": 2562719744,
+    "n_valid": 47,
+    "reused": false,
+    "seconds": 1.8509480729699135,
+    "seq_len": 64
+  },
+  {
+    "call_id": "mid_validation_validation_a_layer10",
+    "cuda_allocated_before_bytes": 564869120,
+    "cuda_peak_allocated_bytes": 1408220672,
+    "cuda_peak_reserved_bytes": 1451229184,
+    "n_valid": 47,
+    "reused": false,
+    "seconds": 1.679749010130763,
+    "seq_len": 64
+  },
+  {
+    "call_id": "mid_validation_validation_b_layer2",
+    "cuda_allocated_before_bytes": 564869120,
+    "cuda_peak_allocated_bytes": 3623337472,
+    "cuda_peak_reserved_bytes": 3653238784,
+    "n_valid": 47,
+    "reused": false,
+    "seconds": 1.575902497395873,
+    "seq_len": 64
+  },
+  {
+    "call_id": "mid_validation_validation_b_layer6",
+    "cuda_allocated_before_bytes": 564869120,
+    "cuda_peak_allocated_bytes": 2515779072,
+    "cuda_peak_reserved_bytes": 2562719744,
+    "n_valid": 47,
+    "reused": false,
+    "seconds": 2.060135515406728,
+    "seq_len": 64
+  },
+  {
+    "call_id": "mid_validation_validation_b_layer10",
+    "cuda_allocated_before_bytes": 564869120,
+    "cuda_peak_allocated_bytes": 1408220672,
+    "cuda_peak_reserved_bytes": 1451229184,
+    "n_valid": 47,
+    "reused": false,
+    "seconds": 1.2560962606221437,
+    "seq_len": 64
+  },
+  {
+    "call_id": "cproj_fit_a_layer6",
+    "cuda_allocated_before_bytes": 564869120,
+    "cuda_peak_allocated_bytes": 2528361984,
+    "cuda_peak_reserved_bytes": 2562719744,
+    "n_valid": 47,
+    "reused": false,
+    "seconds": 2.295605756342411,
+    "seq_len": 64
+  }
+]

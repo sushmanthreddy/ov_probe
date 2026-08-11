@@ -1,0 +1,80 @@
+{
+  "all_gates_passed": true,
+  "audit_date_utc": "2026-08-10",
+  "environment": {
+    "cuda_available": false,
+    "device": "cpu",
+    "jlens_version": "0.1.0",
+    "torch_version": "2.5.1+cu124"
+  },
+  "finite_difference_epsilon": 1e-06,
+  "gates": {
+    "c_proj_head_sum": {
+      "max_abs_error": 1.7763568394002505e-15,
+      "max_abs_tolerance": 1e-12,
+      "passed": true,
+      "relative_l2_error": 1.0891009899860966e-16,
+      "relative_l2_tolerance": 1e-12
+    },
+    "full_context_jvp": {
+      "max_abs_error": 8.684095176292317e-08,
+      "max_abs_tolerance": 1e-06,
+      "passed": true,
+      "relative_l2_error": 1.6888179755114734e-07,
+      "relative_l2_tolerance": 1e-06
+    },
+    "isolated_norm_nonadditivity": {
+      "minimum": 0.5,
+      "passed": true,
+      "value": 2.466741706034148
+    },
+    "mid_source_jacobian": {
+      "max_abs_error": 5.960464477539063e-08,
+      "max_abs_tolerance": 1e-06,
+      "passed": true,
+      "relative_l2_error": 2.871015425398582e-08,
+      "relative_l2_tolerance": 1e-06
+    },
+    "post_source_jacobian": {
+      "max_abs_error": 0.0,
+      "max_abs_tolerance": 1e-06,
+      "passed": true,
+      "relative_l2_error": 0.0,
+      "relative_l2_tolerance": 1e-06
+    },
+    "source_edge_sum": {
+      "max_abs_error": 6.661338147750939e-16,
+      "max_abs_tolerance": 1e-12,
+      "passed": true,
+      "relative_l2_error": 1.8324580802716474e-16,
+      "relative_l2_tolerance": 1e-12
+    },
+    "upstream_block_estimator_equivalence": {
+      "max_abs_error": 0.0,
+      "max_abs_tolerance": 1e-06,
+      "passed": true,
+      "relative_l2_error": 0.0,
+      "relative_l2_tolerance": 1e-06
+    }
+  },
+  "schema_version": 1,
+  "seed": 20260810,
+  "signed_topk_tie_case": {
+    "promote_token_ids": [
+      0,
+      1,
+      4
+    ],
+    "suppress_token_ids": [
+      2,
+      3,
+      5
+    ]
+  },
+  "source_site": {
+    "d_model": 6,
+    "mid_post_frobenius_distance": 1.4121266603469849,
+    "n_valid_positions": 10,
+    "seq_len": 11
+  }
+}

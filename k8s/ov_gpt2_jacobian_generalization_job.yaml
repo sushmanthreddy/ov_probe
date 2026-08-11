@@ -1,0 +1,96 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ov-gpt2-jacobian-generalization-20260811-001
+  namespace: sbg-mechanistic-interpretability
+  labels:
+    app.kubernetes.io/name: ov-probe
+    ov-probe.openai.com/experiment: gpt2-jacobian-generalization
+    ov-probe.openai.com/source: 42cd0b9c2e61ab30b68141cede01d82d057f7400
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  activeDeadlineSeconds: 1800
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ov-probe
+        ov-probe.openai.com/experiment: gpt2-jacobian-generalization
+      annotations:
+        sidecar.istio.io/inject: "false"
+    spec:
+      serviceAccountName: default
+      restartPolicy: Never
+      nodeSelector:
+        cisco.aiaas/workload: gpuaas
+      tolerations:
+        - key: cisco.aiaas/workload
+          operator: Equal
+          value: gpuaas
+          effect: NoSchedule
+      containers:
+        - name: experiment
+          image: ghcr.io/kubeflow/kubeflow/notebook-servers/jupyter-pytorch-cuda-full@sha256:526cd83a1e3e27ab061de49fe6752fa6e0602d13ea671c3b469bdd34230ea5bc
+          imagePullPolicy: IfNotPresent
+          command:
+            - bash
+            - -lc
+          args:
+            - |
+              set -euo pipefail
+              data=/home/jovyan/susmered-datavol-1/attention-head-program-synthesis
+              src="$data/source/ov_probe/42cd0b9c2e61ab30b68141cede01d82d057f7400"
+              venv="$data/gpu-venv"
+              output="$data/artifacts/ov/gpt2_jacobian_generalization_20260811_001"
+
+              export PIP_USER=false
+              export PYTHONNOUSERSITE=1
+              export PYTHONUNBUFFERED=1
+              export PYTHONPATH="$src"
+              export OV_PROBE_DATA_ROOT="$data"
+              export HF_HOME="$data/cache/huggingface"
+              export HF_HUB_CACHE="$HF_HOME/hub"
+              export HF_DATASETS_CACHE="$HF_HOME/datasets"
+              export HF_ASSETS_CACHE="$HF_HOME/assets"
+              export TRANSFORMERS_CACHE="$HF_HOME/transformers"
+              export TORCH_HOME="$data/cache/torch"
+              export PYTORCH_KERNEL_CACHE_PATH="$TORCH_HOME/kernels"
+              export XDG_CACHE_HOME="$data/cache/xdg"
+              export TRITON_CACHE_DIR="$data/cache/triton"
+              export NUMBA_CACHE_DIR="$data/cache/numba"
+              export OV_PROBE_ARTIFACTS="$data/artifacts/ov"
+              export HF_HUB_OFFLINE=1
+              export TRANSFORMERS_OFFLINE=1
+              export TOKENIZERS_PARALLELISM=false
+              export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+
+              cd "$src"
+              test -x "$venv/bin/python"
+              test ! -e "$output"
+              nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader
+              "$venv/bin/python" -c 'import jlens, torch, transformers; assert torch.cuda.is_available(); assert transformers.__version__ == "5.9.0"; print({"torch": torch.__version__, "transformers": transformers.__version__, "device": torch.cuda.get_device_name(0)})'
+              exec "$venv/bin/python" -m ovprobe.gpt2_jacobian_generalization_gpu_experiment \
+                --local-files-only \
+                --output-dir "$output"
+          resources:
+            requests:
+              cpu: "4"
+              memory: 32Gi
+              nvidia.com/gpu: "1"
+            limits:
+              cpu: "4"
+              memory: 32Gi
+              nvidia.com/gpu: "1"
+          volumeMounts:
+            - name: data-volume
+              mountPath: /home/jovyan/susmered-datavol-1
+            - name: dshm
+              mountPath: /dev/shm
+      volumes:
+        - name: data-volume
+          persistentVolumeClaim:
+            claimName: susmered-datavol-1
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Gi

@@ -1,0 +1,121 @@
+{
+  "config": {
+    "attention_implementation": "eager",
+    "d_model": 16,
+    "dropout": 0.0,
+    "n_head": 2,
+    "n_layer": 2,
+    "n_valid_positions": 7,
+    "seq_len": 8,
+    "token_ids": [
+      0,
+      5,
+      11,
+      7,
+      3,
+      19,
+      2,
+      13
+    ],
+    "vocab_size": 64
+  },
+  "environment": {
+    "cuda_available": false,
+    "device": "cpu",
+    "dtype": "torch.float64",
+    "jlens_version": "0.1.0",
+    "torch_version": "2.5.1+cu124",
+    "transformers_version": "5.9.0"
+  },
+  "jacobian_site_comparisons": {
+    "j_mid_frobenius_norm": 4.032947540283203,
+    "j_mid_vs_eval_c_proj_output": {
+      "cosine": 1.0,
+      "max_abs_error": 0.0,
+      "relative_l2_error": 0.0
+    },
+    "j_mid_vs_post_block": {
+      "cosine": 0.9807547926902771,
+      "max_abs_error": 0.14917221665382385,
+      "relative_l2_error": 0.19565977156162262
+    },
+    "j_post_frobenius_norm": 4.0592851638793945
+  },
+  "live_tensor_identities": {
+    "head_sum_plus_shared_bias_equals_c_proj": {
+      "max_abs_error": 1.734723475976807e-18,
+      "relative_l2_error": 1.3653237091641253e-16
+    },
+    "per_head_source_edge_sum": [
+      {
+        "max_abs_error": 1.3010426069826053e-18,
+        "relative_l2_error": 1.2177829073791172e-16
+      },
+      {
+        "max_abs_error": 8.673617379884035e-19,
+        "relative_l2_error": 1.486586725829129e-16
+      }
+    ],
+    "resid_mid_equals_resid_pre_plus_c_proj": {
+      "max_abs_error": 0.0,
+      "relative_l2_error": 0.0
+    }
+  },
+  "run_timestamp_utc": "2026-08-10T23:30:39.093568+00:00",
+  "schema_version": 1,
+  "scope": "Random tiny GPT-2 plumbing experiment only; no lexical, head-quality, or pretrained-model claim.",
+  "seed": 20260810,
+  "uniform_valid_position_central_difference": {
+    "1e-02": {
+      "j_c_proj": {
+        "cosine": 0.9999996801959005,
+        "max_abs_error": 0.00046557614628867094,
+        "relative_l2_error": 0.0008424224564568376
+      },
+      "j_mid": {
+        "cosine": 0.9999996801959005,
+        "max_abs_error": 0.00046557614628867094,
+        "relative_l2_error": 0.0008424224564568376
+      },
+      "j_post_site_mismatch": {
+        "cosine": 0.9817129457714975,
+        "max_abs_error": 0.09113419229810756,
+        "relative_l2_error": 0.19845295998157364
+      }
+    },
+    "1e-03": {
+      "j_c_proj": {
+        "cosine": 0.9999999999677981,
+        "max_abs_error": 4.638083047403541e-06,
+        "relative_l2_error": 8.474186705485416e-06
+      },
+      "j_mid": {
+        "cosine": 0.9999999999677981,
+        "max_abs_error": 4.638083047403541e-06,
+        "relative_l2_error": 8.474186705485416e-06
+      },
+      "j_post_site_mismatch": {
+        "cosine": 0.981639043198417,
+        "max_abs_error": 0.09114167630855553,
+        "relative_l2_error": 0.1987625646599747
+      }
+    },
+    "1e-04": {
+      "j_c_proj": {
+        "cosine": 0.9999999999999944,
+        "max_abs_error": 8.485782032607858e-08,
+        "relative_l2_error": 1.2806914241198398e-07
+      },
+      "j_mid": {
+        "cosine": 0.9999999999999944,
+        "max_abs_error": 8.485782032607858e-08,
+        "relative_l2_error": 1.2806914241198398e-07
+      },
+      "j_post_site_mismatch": {
+        "cosine": 0.9816382966897986,
+        "max_abs_error": 0.09114175555082997,
+        "relative_l2_error": 0.1987656887868837
+      }
+    }
+  }
+}

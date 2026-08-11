@@ -20,3 +20,20 @@ method choice, or design decision.
 [2026-08-10] Treat public jlens top-k logits as distinct from the paper's sparse nonnegative gradient-pursuit J-space coordinates | source: repo
 [2026-08-10] Evaluate additive logit effects with full-context final-normalization tangents or actual interventions, never standalone normalization of a head vector | source: agent
 [2026-08-10] Keep OV on the pinned Jacobian-Lens Transformers 5.x stack in its own venv and reuse only platform PyTorch | source: repo
+[2026-08-10] Record Hugging Face GPT-2 `ln_2` input as the exact `resid_mid` source and `c_proj` output only as its evaluation-mode equivalent | source: repo
+[2026-08-10] Validate source-site choice with live tiny-GPT-2 reconstruction identities and central-difference interventions before lexical experiments | source: agent
+[2026-08-10] Use centered raw `head_result @ W_U` signed token IDs as the first, explicitly `J=I`, lexical baseline | source: human
+[2026-08-10] Reject the ambient 768-dimensional isotropic null and replace it with random coefficients passed through the same head's `W_O` plus a separate position shuffle | source: agent
+[2026-08-10] Evaluate signed token targets with sentence-half cross-fitted dictionaries, same-layer head specificity, and head retrieval at interior positions | source: agent
+[2026-08-10] Retain only aggregate metrics and discrete token targets after each prompt and discard raw activation and logit tensors | source: human
+[2026-08-10] Treat fixed per-head dictionary stability as a context-free baseline rather than evidence of source-conditioned OV computation | source: agent
+[2026-08-11] Use the user-provided Kubernetes GPU path and verify it first with a one-GPU CUDA smoke Job | source: human
+[2026-08-11] Stage GPU experiments from immutable OV commits onto the existing RWX data volume and pin the proven CUDA image digest | source: agent
+[2026-08-11] Run a bounded pretrained GPT-2 go/no-go Jacobian pilot before scaling corpus fitting or interpreting head and edge targets | source: agent
+[2026-08-11] Validate the first GPU Jacobian against uniform valid-position interventions that exactly match the estimator's positional reduction | source: repo
+[2026-08-11] Treat the successful prompt-matched calibration as plumbing evidence only; require disjoint-prompt single-position interventions for reusable-basis evidence | source: agent
+[2026-08-11] Fit exact-site Jacobians on joined sentence blocks 0--3 and 25--28 and reserve blocks 50--53 and 75--78 for held-out validation | source: agent
+[2026-08-11] For a single-position source patch, compare the position-averaged estimator with the summed valid target-residual change; retain uniform-source target-mean shifts as the exact reduction gate | source: repo
+[2026-08-11] Withhold individual head and edge interpretation unless direct source-site equivalence, uniform prediction, epsilon consistency, and live reconstruction gates all pass | source: agent
+[2026-08-11] Run the held-out 15-fit Jacobian protocol as Kubernetes Job ov-gpt2-jacobian-generalization-20260811-001 on the verified H200 image from immutable source commit 42cd0b9c2e61ab30b68141cede01d82d057f7400 | source: human
+[2026-08-11] Treat source-position/context averaging as the leading explanation for early-layer prediction failure and test a local position-conditioned Jacobian before scaling a global corpus map | source: agent

@@ -1,7 +1,11 @@
 # GPT-2-small OV probe: causal-site-correct design
 
-Status: design only. No dependency, model, checkpoint, or API call was run to
-produce this note.
+Status: design contract plus completed CPU source-site and raw-logit-lens
+experiments. The exact causal site was checked on a randomly initialized tiny
+Hugging Face GPT-2, and a capped exploratory sweep was run on the pinned
+pretrained GPT-2-small checkpoint. No paid API was used. A pretrained
+`resid_mid` Jacobian pilot has now passed on a Kubernetes H200; a disjoint-prompt
+generalization run remains the next gate.
 
 The probe's primary unit is an attention edge `(layer l, head h,
 destination/query q, source/key-value s)`. Keeping both `q` and `s` is
@@ -213,6 +217,66 @@ No mean score is reportable until the algebraic checks pass.
    paper, `J=I` logit-lens readout, random heads in the same layer, and the
    deliberately site-mismatched `J_post_l hook_result` baseline.
 
+## Completed source-site and raw-logit-lens experiments
+
+The live Hugging Face GPT-2 implementation computes `resid_mid` inline rather
+than exposing it as a module output. The exact hook is therefore the input to
+`transformer.h[l].ln_2`. In evaluation mode with residual dropout disabled,
+the output of `transformer.h[l].attn.c_proj` is the same additive attention
+write and produced an identical fitted Jacobian in the tiny-model experiment.
+The post-block output is not equivalent: its fitted Jacobian differed from the
+`resid_mid` Jacobian by relative L2 `0.19566`, and its prediction of a
+`1e-4` uniform valid-position intervention differed by relative L2 `0.19877`.
+The exact-site prediction differed by only `1.28e-7`. Full measurements are in
+`results/experiments/tiny_gpt2_ov_source_site.json`.
+
+The first pretrained probe uses the deliberately linear `J=I` baseline:
+centered `head_result @ W_U` scores for every one of GPT-2-small's 144 heads.
+It sampled two interior next-token positions from each of 100 fixed generic
+sentences, yielding 28,800 head observations. Symmetric sentence-half
+cross-fitting built fixed promote/suppress dictionaries, evaluated signed
+consistent-minus-flipped coverage, subtracted the mean score of the other 11
+heads' dictionaries in the same layer, and compared against random
+coefficients passed through the same head's `W_O` subspace. At dictionary size
+10 per sign, mean held-out specificity was `0.21988` to `0.52937` across
+layers, while the subspace control was near zero. Sentence-cluster sign-flip
+tests were positive in every layer after Holm correction (`p=0.005997`, the
+2000-draw resolution). This means the probe did **not** localize an onset: the
+fixed signature was already detectable in layer 0.
+
+That result is a context-free head-identity baseline. It does not show that a
+head's signed target varies appropriately with its attended source. It also
+does not show a small J-space representation: the vocabulary-coordinate
+participation ratio remained roughly 12,134--15,921 of 50,257, and the top 20
+coordinates contained only `0.67%`--`1.11%` of centered score energy. The next
+experiment conditions the same cross-fitted target on the observed attention
+argmax source token and must beat the fixed dictionary on held-out sentences.
+Artifacts are in
+`results/experiments/gpt2_logit_lens_dictionary_sweep/`.
+
+The first pretrained exact-site Jacobian pilot fit prompt-matched maps at
+layers 0, 5, and 10 and validated them with the estimator's exact positional
+reduction. At epsilon `0.01`, the `resid_mid` maps predicted uniform
+valid-position interventions with mean cosine `0.999996` and relative L2
+`0.002773`; the post-block maps achieved `0.61879` and `0.87057`. Exact-site
+maps had lower error in all 12 cases. Matrix differences were not small:
+relative Frobenius distance was `0.95832`, `0.46607`, and `0.39710` by layer.
+This clears the plumbing gate but is not an out-of-prompt or literal
+single-edge validation. Artifacts are in
+`results/experiments/gpt2_jacobian_gpu_pilot/`.
+
+The held-out H200 follow-up fit exact-site maps on two 64-token blocks and
+evaluated two disjoint 64-token blocks at source positions 31 and 47. Its
+uniform-position gate remained essentially exact (mean cosine `0.9999997`,
+mean relative L2 `0.000473`), but particular-position central derivatives
+were predicted only moderately by the fit-block map (mean cosine `0.46442`).
+Prompt-matched position-averaged maps improved this to `0.58506`; the result
+rose from `0.14252` at layer 2 to `0.80880` at layer 10 for fit-block maps.
+This separates estimator correctness from reusability: the next Jacobian
+experiment must condition on source position before increasing the number of
+corpus prompts. Artifacts are in
+`results/experiments/gpt2_jacobian_generalization_gpu/`.
+
 ## Final LayerNorm is not additive attribution
 
 The pinned Jacobian-Lens `HFLensModel.unembed` applies the model's final norm
@@ -237,16 +301,18 @@ readout at the **actual full-context residual**,
 `U J_mid_l e` may be retained as a linear lexical ranking, but must be labeled
 as such rather than as exact logit attribution.
 
-## CPU smoke-test boundary
+## CPU experiment boundary
 
 CPU-only checks may validate serialization, token/BOS indexing, hook names and
-shapes, both reconstruction identities, deterministic tie-breaking, and a
-single `(B=1, T<=16, l, h)` forward/intervention on already available weights.
-A tiny randomly initialized GPT-2 may validate plumbing but cannot validate
-lexical rankings or scientific claims.
+shapes, reconstruction identities, deterministic tie-breaking, and the exact
+Jacobian estimator on tiny models. A tiny randomly initialized GPT-2 validates
+plumbing but cannot validate lexical rankings or model quality.
 
-CPU smoke tests must not fit a Jacobian, sweep heads/layers, estimate a layer
-band, assess sparse occupancy, train an InversionView decoder, or report model
-quality. Those require the GPU preflight to pass and separately approved model
-or checkpoint availability. No model smoke test was attempted in the current
-no-GPU, no-install task.
+A bounded forward-only GPT-2-small sweep is empirically feasible on this CPU
+runtime (the 28,800-observation run took 64.28 seconds), so raw logit-lens and
+discrete cross-fit experiments need not consume a GPU. Pretrained Jacobian
+fits and intervention sweeps run through the verified Kubernetes H200 path;
+the first bounded pilot took 20.62 experiment seconds and the 15-fit held-out
+follow-up took 74.79 seconds. Sparse J-space pursuit and training an
+InversionView-style decoder remain unattempted. The synthetic audit is recorded
+in `results/audit/ov_source_site_cpu.json`; its claims remain algebraic only.

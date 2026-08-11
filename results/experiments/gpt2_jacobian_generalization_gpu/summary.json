@@ -1,0 +1,65 @@
+{
+  "artifacts": {
+    "calibration_gate": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_jacobian_generalization_20260811_001/calibration_gate.json",
+    "config": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_jacobian_generalization_20260811_001/config.json",
+    "intervention_metrics": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_jacobian_generalization_20260811_001/intervention_metrics.csv",
+    "intervention_vectors": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_jacobian_generalization_20260811_001/intervention_vectors.pt",
+    "jacobian_matrix_metrics": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_jacobian_generalization_20260811_001/jacobian_matrix_metrics.csv",
+    "jacobian_progress": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_jacobian_generalization_20260811_001/jacobian_progress.json",
+    "reconstruction_identities": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_jacobian_generalization_20260811_001/reconstruction_identities.csv",
+    "train_mid_matrices": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_jacobian_generalization_20260811_001/train_mid_matrices.pt",
+    "train_post_matrices": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_jacobian_generalization_20260811_001/train_post_matrices.pt",
+    "uniform_calibration": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_jacobian_generalization_20260811_001/uniform_calibration.csv",
+    "validation_mid_matrices": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_jacobian_generalization_20260811_001/validation_mid_matrices.pt"
+  },
+  "calibration_gate": {
+    "passed": true,
+    "site_equivalence": {
+      "comparison": "fit_a layer-6 resid_mid versus eval c_proj output",
+      "metrics": {
+        "difference_frobenius_norm": 0.0,
+        "matrix_cosine": 1.0000144243240356,
+        "max_abs_difference": 0.0,
+        "post_block_frobenius_norm": 33.11636734008789,
+        "relative_frobenius_difference_to_resid_mid": 0.0,
+        "resid_mid_frobenius_norm": 33.11636734008789
+      },
+      "passed": true,
+      "thresholds": {
+        "max_abs_difference": 0.0005,
+        "max_relative_frobenius": 0.0001,
+        "min_matrix_cosine": 0.99999
+      }
+    },
+    "uniform_position": {
+      "passed": true,
+      "rows": 36,
+      "thresholds": {
+        "max_relative_l2": 0.05,
+        "min_cosine": 0.99
+      }
+    }
+  },
+  "case_metrics_interpretable": true,
+  "counts": {
+    "identity_rows": 12,
+    "intervention_metric_rows": 732,
+    "intervention_vector_rows": 732,
+    "jacobian_calls": 15,
+    "jacobian_matrix_metric_rows": 15,
+    "uniform_calibration_rows": 36
+  },
+  "cuda": {
+    "device": "NVIDIA H200",
+    "max_jacobian_peak_allocated_bytes": 3623337472,
+    "validation_peak_allocated_bytes": 735826432
+  },
+  "protocol_fingerprint": "1fa5313a212e31a14c7309f4a2d9e4d522898527e01e5720ffc254b7fb107eb3",
+  "runtime_seconds": 74.78711811453104,
+  "schema_version": 1,
+  "versions": {
+    "jlens": "0.1.0",
+    "torch": "2.5.1+cu124",
+    "transformers": "5.9.0"
+  }
+}

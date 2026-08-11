@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "derivation": "Macro means and paired wins over intervention_metrics.csv; each paired comparison uses the same component and intervention. Linearity uses one retained empirical vector per component from the canonical data-volume intervention_vectors.pt.",
+  "population": {
+    "validation_blocks": 2,
+    "sampled_components_after_edge_deduplication": 61,
+    "intervention_types_per_component": 3,
+    "predictors_per_intervention": 4,
+    "metric_rows": 732
+  },
+  "uniform_calibration": {
+    "prompt_mid_prediction_rows": 24,
+    "mean_relative_l2_error": 0.000473121200229798,
+    "max_relative_l2_error": 0.003056728048250079,
+    "mean_cosine": 0.9999997392296791,
+    "min_cosine": 0.9999956488609314,
+    "epsilon_consistency_rows": 12,
+    "epsilon_consistency_mean_relative_l2": 0.0007819667783527015,
+    "epsilon_consistency_max_relative_l2": 0.0030210104305297136,
+    "epsilon_consistency_min_cosine": 0.9999957084655762
+  },
+  "central_derivative_macro": {
+    "identity": {"mean_cosine": 0.274195, "mean_relative_l2": 0.937728},
+    "train_post": {"mean_cosine": 0.434480, "mean_relative_l2": 0.856379},
+    "train_mid": {"mean_cosine": 0.464422, "mean_relative_l2": 0.824553},
+    "prompt_mid": {"mean_cosine": 0.585057, "mean_relative_l2": 0.742395}
+  },
+  "central_derivative_by_layer": {
+    "2": {
+      "train_mid": {"mean_cosine": 0.142521, "mean_relative_l2": 0.992842},
+      "prompt_mid": {"mean_cosine": 0.303924, "mean_relative_l2": 0.923234}
+    },
+    "6": {
+      "train_mid": {"mean_cosine": 0.491356, "mean_relative_l2": 0.860550},
+      "prompt_mid": {"mean_cosine": 0.626979, "mean_relative_l2": 0.772367}
+    },
+    "10": {
+      "train_mid": {"mean_cosine": 0.808799, "mean_relative_l2": 0.591800},
+      "prompt_mid": {"mean_cosine": 0.866451, "mean_relative_l2": 0.501455}
+    }
+  },
+  "central_derivative_paired_wins": {
+    "prompt_mid_over_train_mid_cosine": {"wins": 55, "n": 61, "mean_advantage": 0.1206348153044943},
+    "prompt_mid_over_train_mid_relative_l2": {"wins": 54, "n": 61, "mean_error_reduction": 0.0821574432928054},
+    "train_mid_over_train_post_cosine": {"wins": 44, "n": 61, "mean_advantage": 0.029942123188835677},
+    "train_mid_over_train_post_relative_l2": {"wins": 45, "n": 61, "mean_error_reduction": 0.03182653178934191},
+    "train_mid_over_identity_cosine": {"wins": 54, "n": 61, "mean_advantage": 0.1902275840202194}
+  },
+  "empirical_removal_linearity": {
+    "quarter_removal_rescaled_to_derivative": {
+      "mean_cosine": 0.9932448981238193,
+      "minimum_cosine": 0.8428444862365723,
+      "mean_relative_l2": 0.05361386237009505,
+      "maximum_relative_l2": 0.5407708883285522
+    },
+    "full_removal_rescaled_to_derivative": {
+      "mean_cosine": 0.9735710093232451,
+      "minimum_cosine": 0.5868092775344849,
+      "mean_relative_l2": 0.15250561966514978,
+      "maximum_relative_l2": 1.2407032251358032
+    }
+  }
+}

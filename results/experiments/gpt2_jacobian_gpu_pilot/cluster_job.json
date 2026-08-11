@@ -1,0 +1,12 @@
+{
+  "artifact_source": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_jacobian_gpu_pilot_20260811_001",
+  "container_image": "ghcr.io/kubeflow/kubeflow/notebook-servers/jupyter-pytorch-cuda-full@sha256:526cd83a1e3e27ab061de49fe6752fa6e0602d13ea671c3b469bdd34230ea5bc",
+  "duration_seconds": 43,
+  "gpu_limit": 1,
+  "gpu_model": "NVIDIA H200",
+  "jacobian_lens_commit": "581d398613e5602a5af361e1c34d3a92ea82ba8e",
+  "job_name": "ov-gpt2-jacobian-20260811-001",
+  "namespace": "sbg-mechanistic-interpretability",
+  "ov_source_commit": "035fc43dc6e32422f84a96ea8fe16bb5d560a003",
+  "status": "Complete"
+}
