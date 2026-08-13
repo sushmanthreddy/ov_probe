@@ -1,0 +1,108 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ov-gpt2-ov-symbolic-evaluation-20260813-001
+  namespace: sbg-mechanistic-interpretability
+  labels:
+    app.kubernetes.io/name: ov-probe
+    ov-probe.openai.com/experiment: gpt2-ov-symbolic-evaluation
+    ov-probe.openai.com/source: 640a709922e9aef26c197b41a603de90cec61b85
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  activeDeadlineSeconds: 1200
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ov-probe
+        ov-probe.openai.com/experiment: gpt2-ov-symbolic-evaluation
+      annotations:
+        sidecar.istio.io/inject: "false"
+    spec:
+      serviceAccountName: default
+      restartPolicy: Never
+      nodeSelector:
+        cisco.aiaas/workload: gpuaas
+      tolerations:
+        - key: cisco.aiaas/workload
+          operator: Equal
+          value: gpuaas
+          effect: NoSchedule
+      containers:
+        - name: experiment
+          image: ghcr.io/kubeflow/kubeflow/notebook-servers/jupyter-pytorch-cuda-full@sha256:526cd83a1e3e27ab061de49fe6752fa6e0602d13ea671c3b469bdd34230ea5bc
+          imagePullPolicy: IfNotPresent
+          command:
+            - bash
+            - -lc
+          args:
+            - |
+              set -euo pipefail
+              data=/home/jovyan/susmered-datavol-1/attention-head-program-synthesis
+              src="$data/source/ov_probe/640a709922e9aef26c197b41a603de90cec61b85"
+              venv="$data/gpu-venv"
+              source_artifact="$data/artifacts/ov/gpt2_trained_local_j_mixture_20260811_001"
+              synthesis_artifact="$data/artifacts/ov/gpt2_ov_symbolic_synthesis_20260813_001"
+              reference_artifact="$data/artifacts/ov/gpt2_exact_jvp_probability_weighted_causal_logits_20260811_001"
+              probability_artifact="$data/artifacts/ov/gpt2_probability_weighted_causal_logits_20260811_002"
+              all_layer_artifact="$data/artifacts/ov/gpt2_all_layer_exact_jvp_20260811_001"
+              layer10_artifact="$data/artifacts/ov/gpt2_layer10_jvp_precision_20260811_001"
+              output="$data/artifacts/ov/gpt2_ov_symbolic_evaluation_20260813_001"
+
+              export PIP_USER=false
+              export PYTHONNOUSERSITE=1
+              export PYTHONUNBUFFERED=1
+              export PYTHONPATH="$src"
+              export OV_PROBE_DATA_ROOT="$data"
+              export HF_HOME="$data/cache/huggingface"
+              export HF_HUB_CACHE="$HF_HOME/hub"
+              export HF_DATASETS_CACHE="$HF_HOME/datasets"
+              export HF_ASSETS_CACHE="$HF_HOME/assets"
+              export TRANSFORMERS_CACHE="$HF_HOME/transformers"
+              export TORCH_HOME="$data/cache/torch"
+              export PYTORCH_KERNEL_CACHE_PATH="$TORCH_HOME/kernels"
+              export XDG_CACHE_HOME="$data/cache/xdg"
+              export TRITON_CACHE_DIR="$data/cache/triton"
+              export NUMBA_CACHE_DIR="$data/cache/numba"
+              export HF_HUB_OFFLINE=1
+              export TRANSFORMERS_OFFLINE=1
+              export TOKENIZERS_PARALLELISM=false
+
+              cd "$src"
+              nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader
+              exec timeout --signal=TERM --kill-after=30s 15m \
+                "$venv/bin/python" \
+                -m ovprobe.gpt2_ov_symbolic_readout_gpu_experiment \
+                evaluate \
+                --source-artifact-dir "$source_artifact" \
+                --synthesis-artifact-dir "$synthesis_artifact" \
+                --reference-artifact-dir "$reference_artifact" \
+                --probability-artifact-dir "$probability_artifact" \
+                --all-layer-artifact-dir "$all_layer_artifact" \
+                --layer10-artifact-dir "$layer10_artifact" \
+                --output-dir "$output" \
+                --cache-dir "$HF_HUB_CACHE" \
+                --local-files-only \
+                --analysis-source-commit 640a709922e9aef26c197b41a603de90cec61b85
+          resources:
+            requests:
+              cpu: "4"
+              memory: 48Gi
+              nvidia.com/gpu: "1"
+            limits:
+              cpu: "4"
+              memory: 48Gi
+              nvidia.com/gpu: "1"
+          volumeMounts:
+            - name: data-volume
+              mountPath: /home/jovyan/susmered-datavol-1
+            - name: dshm
+              mountPath: /dev/shm
+      volumes:
+        - name: data-volume
+          persistentVolumeClaim:
+            claimName: susmered-datavol-1
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Gi
