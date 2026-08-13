@@ -50,6 +50,12 @@ source-conditioning controls, trained-router result, and position-resolved
 vocabulary-density result. The latest exact-JVP probability readout finds an
 adaptive order-tens Fisher-energy core with a long tail; full auditable tables
 are in `results/experiments/gpt2_exact_jvp_probability_weighted_causal_logits/`.
+The follow-up frozen-program experiment is a valid negative result: its
+validation-selected support rule reduced to probability rank and captured
+`45.92%` of top-20 Fisher energy on eight retrospective held-out blocks,
+exactly matching the probability-only baseline and failing all five acceptance
+gates. Full artifacts and the executable program are in
+`results/experiments/gpt2_ov_symbolic_readout/`.
 
 ## Notes
 

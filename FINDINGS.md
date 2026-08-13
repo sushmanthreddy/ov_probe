@@ -1048,3 +1048,86 @@ from prompt/head features on completely new prompt blocks? Is the long tail
 better represented by a low-rank semantic basis than by hundreds of token
 rules? Does the layer-10 transition replicate across prompts and model scales,
 and do finite interventions preserve the exact-JVP support ordering?
+
+## [2026-08-13] A frozen token-effect grammar does not predict the adaptive OV core
+
+### OBSERVED
+
+Two GPU jobs separated synthesis from evaluation. Kubernetes Job
+`ov-gpt2-ov-symbolic-synthesis-20260813-002` ran from immutable source commit
+`81eb2371732ef3a34d2f6ccc1941b6b93bf2f079` on one NVIDIA H200. It used 12
+training blocks and four validation blocks—48 and 16 source sentences,
+respectively—and could not accept or open a test-artifact path. Across layers
+2/6/10 and query positions 31/47, it acquired 96 exact direct-position FP64
+JVP calls, covering 2,592 training and 864 validation component cases. All
+JVP integrity gates passed. It evaluated 35 short Tier-A formulas and four
+Tier-B dictionary groupings, then froze the generated programs under SHA-256
+`843934b6721f493556f0622643c4a873436d7e78103e5fca9633caef8f6e6677`.
+
+Validation selected `beta=0, gamma=0` in the Tier-A grammar
+`log(p) + beta*log(abs(centered_DLA)+tau) + gamma*relation`. Its support
+ranking was therefore exactly the probability-only ranking; the centered
+direct OV projection was retained only to predict promote/suppress signs. The
+validation top-20 Fisher capture was `42.10%`, or `80.66%` of the adaptive
+oracle. The strict Tier-B program selected a layer/head/component-kind token
+dictionary and captured only `5.20%` on validation.
+
+Kubernetes Job `ov-gpt2-ov-symbolic-evaluation-20260813-001` then loaded the
+hash-frozen program from immutable source commit
+`640a709922e9aef26c197b41a603de90cec61b85`. It evaluated eight independent
+blocks comprising 32 sentences, 1,728 causal component cases, and 8,640
+program-case rows. All frozen-program, exact-JVP, probability-baseline,
+component-order, input-ID, and reference-artifact joins passed. The result is
+retrospective held-out evaluation: the synthesis job had no access to these
+artifacts, but earlier project experiments had already summarized the same
+blocks, so this is not a fresh-corpus blind replication.
+
+On evaluation, the selected Tier-A program captured `45.92%` of top-20 Fisher
+energy (95% block-bootstrap CI `34.35%`--`61.61%`) and `66.25%` at top 100
+(`58.07%`--`77.11%`). Its top-20 capture was exactly equal to probability-only
+in every block, giving a paired improvement of `0.00` percentage points and a
+paired CI of `[0, 0]`. It reached `81.19%` of adaptive-oracle top-20 capture
+(`74.16%`--`88.35%`), predicted the correct sign for `67.97%` of selected
+Fisher energy (`64.40%`--`72.34%`), and obtained sparse Fisher cosine
+`0.1579` (`0.1111`--`0.2110`). It failed all five preregistered gates:
+`50%` absolute capture, `+3` percentage-point improvement, a positive paired
+bootstrap lower bound, `88%` of oracle capture, and `80%` sign correctness.
+
+The direct-DLA theory ranking did worse on support: top-20 capture was
+`39.09%` (`27.71%`--`55.74%`) and top-100 capture was `57.83%`, although its
+selected-sign correctness was `77.66%`. The strict Tier-B dictionary captured
+only `5.46%` at top 20 (`2.26%`--`9.44%`) and `16.55%` at top 100. A scrambled
+head/context control preserved the probability-selected support but reduced
+sign correctness to `49.02%` and sparse Fisher cosine to `-0.0161`, showing
+that the real direct OV projection carries some sign information even though
+it does not predict the high-energy support.
+
+### INTERPRETATION
+
+Inference, high confidence for this fixed GPT-2-small corpus: the earlier
+adaptive top-k result established that a compact probability-weighted causal
+core exists, but this simple executable grammar cannot predict which tokens
+form that core. Probability support explains all of the selected program's
+non-oracle top-k capture. Adding raw direct OV-logit magnitude or the tested
+surface context relations makes validation support worse, while a static
+metadata-indexed token program fails by a large margin.
+
+The non-random sign result is useful but insufficient. It says that direct OV
+projection contains a modest promote/suppress signal; it does not constitute
+a faithful OV program because support selection, magnitude fidelity, tail
+calibration, and the predeclared aggregate criterion all fail. This is a valid
+negative result for the current token-effect grammar, not evidence against all
+interpretable OV bases.
+
+The go/no-go decision is therefore to stop before combining this readout with
+QK programs or scaling it across models. Such a composition would inherit a
+failed OV support predictor and could not support the project's claimed full
+attention-head characterization.
+
+### OPEN QUESTIONS
+
+Can a richer learned or semantic basis predict adaptive support on a genuinely
+fresh corpus while retaining an executable-program interface? Does separating
+support selection from signed magnitude prediction outperform the current
+single formula? If a new OV readout clears the same held-out gates, the next
+steps are causal QK+OV composition and only then cross-model replication.

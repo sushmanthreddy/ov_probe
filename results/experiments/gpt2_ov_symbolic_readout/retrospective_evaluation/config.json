@@ -1,0 +1,54 @@
+{
+  "aggregation": "median cases within each of eight blocks, then equal block mean",
+  "analysis_fingerprint": "313a8faec328a49f53ce7ed172cdeebd5cebfccd990cdd38ad3b27c006e0d302",
+  "analysis_name": "gpt2-ov-symbolic-readout-v1",
+  "analysis_source_commit": "640a709922e9aef26c197b41a603de90cec61b85",
+  "bootstrap": {
+    "draws": 5000,
+    "seed": 20260813
+  },
+  "frozen_programs_sha256": "843934b6721f493556f0622643c4a873436d7e78103e5fca9633caef8f6e6677",
+  "generalization_status": "The synthesis job could not access test artifacts, but these same test blocks had been summarized in earlier project experiments. This is a retrospective held-out evaluation, not a fresh blind replication.",
+  "input_sha256": {
+    "all_layer_manifest.json": "af82aa79e943b7675f11a2027f07f8841b99c0f9a74fb1d266d4942b65bb70fe",
+    "layer10_manifest.json": "17203e57dbe2d6310a4a1ff706268603fa6491b19d79c2ad2fcd8164b69734ad",
+    "probability_manifest.json": "a952338d6d038936f8bc38318bfe0c499af72fbcffcc280dcffa786b11e6df13",
+    "programs.json": "843934b6721f493556f0622643c4a873436d7e78103e5fca9633caef8f6e6677",
+    "reference_manifest.json": "6a07de5aa7e902d6a548d5aaf40afd5dbd1a927b2db42bfa275649a327834029",
+    "reference_summary.json": "98863c4a1f97e18261637d90e53b2cd3931dc3cfd3d7774b18aa18269862ebb0",
+    "source_config.json": "5c9b99905c3242f175297114325b7c5c0e140a59aaee251df6271f39b9cc4982",
+    "source_summary.json": "c924de96f34c49e2198cc127c8525e8af26d4eefc546632606e66761d7c75867",
+    "synthesis_manifest.json": "61eda59d365612d5ce9a532a34e4858005d43d636e968a2b6500d3cefbb217c8",
+    "synthesis_summary.json": "5c7386fb8f20101a94f5ce0adce7e1a41f6bc14a5a91d289a8e52db618acc611"
+  },
+  "layers": [
+    2,
+    6,
+    10
+  ],
+  "phase": "retrospective_heldout_evaluation",
+  "primary_thresholds": {
+    "minimum_oracle_top20_ratio": 0.88,
+    "minimum_paired_improvement_over_probability": 0.03,
+    "minimum_selected_sign_correct_fraction": 0.8,
+    "minimum_top20_fisher_capture": 0.5,
+    "require_positive_paired_bootstrap_lower_bound": true
+  },
+  "queries": [
+    31,
+    47
+  ],
+  "schema_version": 1,
+  "source_protocol_fingerprint": "18939f081433086f77ac6ffe10fda309886aa0043dc4c9df12961e378c0183c7",
+  "synthesis_analysis_fingerprint": "97cedf16d74f5cf57f02a8dc1605ea2a4cd9911dd8cf60328e2de4ce87ce53f0",
+  "test_blocks": [
+    "test_00",
+    "test_01",
+    "test_02",
+    "test_03",
+    "test_04",
+    "test_05",
+    "test_06",
+    "test_07"
+  ]
+}

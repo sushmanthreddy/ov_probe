@@ -1,0 +1,72 @@
+{
+  "analysis_fingerprint": "97cedf16d74f5cf57f02a8dc1605ea2a4cd9911dd8cf60328e2de4ce87ce53f0",
+  "analysis_name": "gpt2-ov-symbolic-readout-v1",
+  "counts": {
+    "exact_direct_jvp_calls": 96,
+    "formula_candidates": 35,
+    "sealed_test_blocks": 8,
+    "strict_grouping_candidates": 4,
+    "train_blocks": 12,
+    "training_component_cases": 2592,
+    "validation_blocks": 4,
+    "validation_component_cases": 864
+  },
+  "cuda": {
+    "device_name": "NVIDIA H200",
+    "maximum_peak_allocated_bytes": 2481926656
+  },
+  "exact_jvp_integrity_gate": {
+    "passed": true,
+    "thresholds": {
+      "maximum_relative_l2": 1e-05,
+      "minimum_cosine": 0.999999
+    }
+  },
+  "interpretation_status": "FROZEN_PROGRAM_READY_FOR_SEALED_TEST",
+  "phase": "synthesis",
+  "program_source_sha256": "26caa9e8aa4a474920178bc59f90ff98f96f16ad54c332af511f529cfcb0e551",
+  "programs_sha256": "843934b6721f493556f0622643c4a873436d7e78103e5fca9633caef8f6e6677",
+  "runtime_seconds": 158.12400157749653,
+  "schema_version": 1,
+  "selected_tier_a": {
+    "beta": 0.0,
+    "claim": "interpretable readout program, not an OV replacement",
+    "formula": "log(p) + beta*log(abs(centered_DLA)+tau) + gamma*relation",
+    "gamma": 0.0,
+    "minimum_probability": 2.2250738585072014e-308,
+    "sign_rule": "sign(centered_direct_OV_logit)",
+    "tail_fraction_by_layer": {
+      "10": 0.6033889944577987,
+      "2": 0.4717042971978348,
+      "6": 0.487947912088177
+    },
+    "tau": 1e-12,
+    "validation": {
+      "beta": 0.0,
+      "gamma": 0.0,
+      "validation_mean_of_block_median_oracle_ratio": 0.8065843486853145,
+      "validation_mean_of_block_median_top20_fisher_capture": 0.42103830298229633
+    }
+  },
+  "selected_tier_b": {
+    "claim": "strict static symbolic dictionary",
+    "grouping": "layer_head_kind",
+    "inference_inputs": [
+      "layer",
+      "head",
+      "component_kind"
+    ],
+    "tail_fraction_by_layer": {
+      "10": 0.7948324847677515,
+      "2": 0.7417549939074772,
+      "6": 0.729105628546479
+    },
+    "validation": {
+      "grouping": "layer_head_kind",
+      "validation_mean_of_block_median_oracle_ratio": 0.10188404017732704,
+      "validation_mean_of_block_median_top20_fisher_capture": 0.05202787663771454
+    }
+  },
+  "test_artifacts_seen": false,
+  "validity_passed": true
+}

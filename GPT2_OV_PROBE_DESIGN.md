@@ -353,6 +353,27 @@ core plus a distributed residual as the next synthesis target, not a fixed
 token list or a claim of globally sparse causal logits. Artifacts are in
 `results/experiments/gpt2_exact_jvp_probability_weighted_causal_logits/`.
 
+The subsequent executable-program experiment tested whether that adaptive
+core could be predicted without inspecting its held-out exact JVP target. A
+train/validation-only H200 job enumerated 35 short readout formulas combining
+baseline probability, direct OV-logit magnitude, and token/context relations,
+plus four strict static dictionary groupings. Validation selected
+`beta=gamma=0`, so the frozen Tier-A support rule reduced to probability rank;
+the direct OV projection supplied only the sign. On eight retrospective
+held-out blocks, this program captured `45.92%` of top-20 Fisher energy, exactly
+matching probability-only, and reached `81.19%` of adaptive-oracle capture.
+Its sign correctness was `67.97%`. It failed every preregistered acceptance
+gate. Ranking by direct OV magnitude lowered top-20 capture to `39.09%`, and
+the strict layer/head/component-kind dictionary captured `5.46%`.
+
+This closes the current simple token-effect grammar as a no-go. The compact
+adaptive core remains an oracle description, not yet a synthesized OV
+program. Full OV replacement, QK+OV composition, fresh-corpus generalization,
+and cross-model characterization remain unclaimed. The next basis must add a
+richer learned or semantic support predictor and clear the same held-out gates
+before composition or scaling. Complete artifacts are in
+`results/experiments/gpt2_ov_symbolic_readout/`.
+
 ## Final LayerNorm is not additive attribution
 
 The pinned Jacobian-Lens `HFLensModel.unembed` applies the model's final norm
