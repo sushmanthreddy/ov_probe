@@ -88,7 +88,9 @@ def _fingerprint(value: Any) -> str:
 def _atomic_json(path: Path, value: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n")
+    temporary.write_text(
+        json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + "\n"
+    )
     os.replace(temporary, path)
 
 
@@ -514,7 +516,7 @@ def _case_metrics(
     predicted_centered: torch.Tensor | None,
     predicted_signs: torch.Tensor | None,
     tail_prediction: float | None,
-) -> dict[str, float]:
+) -> dict[str, float | None]:
     total = contribution.sum().clamp_min(torch.finfo(torch.float64).tiny)
     top20 = selected[:TOP_K_SMALL]
     top100 = selected[:TOP_K_LARGE]
@@ -530,9 +532,9 @@ def _case_metrics(
         "oracle_top100_fisher_capture": float(oracle100),
         "oracle_top20_ratio": float(capture20 / oracle20.clamp_min(1e-30)),
         "true_tail_fraction": float(1.0 - capture20),
-        "tail_prediction": float("nan") if tail_prediction is None else tail_prediction,
+        "tail_prediction": None if tail_prediction is None else tail_prediction,
         "tail_absolute_error": (
-            float("nan")
+            None
             if tail_prediction is None
             else abs(tail_prediction - float(1.0 - capture20))
         ),
@@ -545,7 +547,7 @@ def _case_metrics(
             contribution[top20][correct].sum() / selected_energy
         )
     else:
-        result["selected_sign_correct_fisher_fraction"] = float("nan")
+        result["selected_sign_correct_fisher_fraction"] = None
     if predicted_centered is not None:
         sparse = torch.zeros_like(true_centered)
         sparse[top20] = predicted_centered[top20]
@@ -558,9 +560,10 @@ def _case_metrics(
         dot = (probability * sparse * true_centered).sum()
         left = torch.sqrt((probability * sparse.square()).sum())
         right = torch.sqrt((probability * true_centered.square()).sum())
-        result["sparse_fisher_cosine"] = float(dot / (left * right).clamp_min(1e-30))
+        cosine = float(dot / (left * right).clamp_min(1e-30))
+        result["sparse_fisher_cosine"] = cosine if math.isfinite(cosine) else None
     else:
-        result["sparse_fisher_cosine"] = float("nan")
+        result["sparse_fisher_cosine"] = None
     return result
 
 
@@ -1252,6 +1255,10 @@ def _load_test_derivative(
     block_id: str,
     layer: int,
     query: int,
+    source_fingerprint: str,
+    input_token_ids: list[int],
+    analysis_fingerprint: str,
+    expected_sha256: str,
 ) -> torch.Tensor:
     root = layer10_artifact_dir if layer == 10 else all_layer_artifact_dir
     path = (
@@ -1261,14 +1268,88 @@ def _load_test_derivative(
         / "float64"
         / f"jvp_{block_id}_layer{layer}_q{query}.pt"
     )
+    if _sha256(path) != expected_sha256:
+        raise RuntimeError(f"sealed test derivative hash changed: {path}")
     payload = torch.load(path, map_location="cpu", weights_only=True)
     sequence = payload["central_sequence"]
     if (
-        sequence.shape != (N_COMPONENTS_PER_SITE, MAX_SEQ_LEN - query, D_MODEL)
+        payload.get("call_id")
+        != f"exact_jvp_float64_{block_id}_layer{layer}_q{query}"
+        or payload.get("analysis_fingerprint") != analysis_fingerprint
+        or payload.get("source_protocol_fingerprint") != source_fingerprint
+        or payload.get("input_ids_sha256")
+        != _input_ids_hash(torch.tensor(input_token_ids, dtype=torch.long)[None, :])
+        or payload.get("component_indices") != list(range(N_COMPONENTS_PER_SITE))
+        or payload.get("precision") != "float64"
+        or sequence.shape != (N_COMPONENTS_PER_SITE, MAX_SEQ_LEN - query, D_MODEL)
         or sequence.dtype != torch.float64
+        or not bool(torch.isfinite(sequence).all())
     ):
         raise RuntimeError(f"invalid sealed test derivative: {path}")
     return sequence[:, 0, :]
+
+
+def _validate_sealed_artifact_join(
+    *,
+    source_fingerprint: str,
+    reference_artifact_dir: Path,
+    probability_artifact_dir: Path,
+    all_layer_artifact_dir: Path,
+    layer10_artifact_dir: Path,
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
+    reference_summary = _read_json(reference_artifact_dir / "summary.json")
+    reference_manifest = _read_json(reference_artifact_dir / "manifest.json")
+    probability_manifest = _read_json(probability_artifact_dir / "manifest.json")
+    all_layer_manifest = _read_json(all_layer_artifact_dir / "manifest.json")
+    layer10_manifest = _read_json(layer10_artifact_dir / "manifest.json")
+    if (
+        reference_summary.get("analysis_name")
+        != "gpt2-exact-jvp-probability-weighted-causal-logits-v1"
+        or reference_summary.get("analysis_fingerprint")
+        != reference_manifest.get("analysis_fingerprint")
+        or reference_summary.get("validity_passed") is not True
+        or reference_summary.get("artifact_join_gate", {}).get("passed") is not True
+        or reference_summary.get("exact_jvp_input_gate", {}).get("passed") is not True
+        or reference_summary.get("canonical_baseline_gate", {}).get("passed") is not True
+        or reference_manifest.get("source_protocol_fingerprint") != source_fingerprint
+    ):
+        raise RuntimeError("canonical exact-readout adjudication is not valid")
+    for name, expected in reference_manifest.get("outputs_sha256", {}).items():
+        if _sha256(reference_artifact_dir / name) != expected:
+            raise RuntimeError(f"canonical exact-readout output hash changed: {name}")
+    artifact_inputs = reference_manifest["input_artifact_sha256"]
+    joined = {
+        "probability_config.json": probability_artifact_dir / "config.json",
+        "probability_summary.json": probability_artifact_dir / "summary.json",
+        "probability_manifest.json": probability_artifact_dir / "manifest.json",
+        "all_layer_config.json": all_layer_artifact_dir / "config.json",
+        "all_layer_summary.json": all_layer_artifact_dir / "summary.json",
+        "all_layer_manifest.json": all_layer_artifact_dir / "manifest.json",
+        "layer10_config.json": layer10_artifact_dir / "config.json",
+        "layer10_summary.json": layer10_artifact_dir / "summary.json",
+        "layer10_manifest.json": layer10_artifact_dir / "manifest.json",
+    }
+    for name, path in joined.items():
+        if _sha256(path) != artifact_inputs[name]:
+            raise RuntimeError(f"canonical input artifact hash changed: {path}")
+    if (
+        probability_manifest.get("analysis_fingerprint")
+        != reference_manifest.get("probability_analysis_fingerprint")
+        or all_layer_manifest.get("analysis_fingerprint")
+        != reference_manifest.get("all_layer_analysis_fingerprint")
+        or layer10_manifest.get("analysis_fingerprint")
+        != reference_manifest.get("layer10_analysis_fingerprint")
+    ):
+        raise RuntimeError("canonical input artifact fingerprint join changed")
+    return (
+        reference_summary,
+        reference_manifest,
+        probability_manifest,
+        {
+            "all_layer": all_layer_manifest,
+            "layer10": layer10_manifest,
+        },
+    )
 
 
 def _bootstrap_mean(values: list[float], seed: int) -> list[float]:
@@ -1281,7 +1362,7 @@ def _bootstrap_mean(values: list[float], seed: int) -> list[float]:
 
 def _aggregate_program(rows: list[dict[str, Any]], program: str) -> dict[str, Any]:
     selected = [row for row in rows if row["program"] == program]
-    block_metrics: dict[str, dict[str, float]] = {}
+    block_metrics: dict[str, dict[str, float | None]] = {}
     fields = (
         "top20_fisher_capture",
         "top100_fisher_capture",
@@ -1294,26 +1375,32 @@ def _aggregate_program(rows: list[dict[str, Any]], program: str) -> dict[str, An
         block_rows = [row for row in selected if row["block_id"] == block_id]
         block_metrics[block_id] = {}
         for field in fields:
-            values = [float(row[field]) for row in block_rows]
-            finite = [value for value in values if math.isfinite(value)]
+            values = [row[field] for row in block_rows]
+            finite = [
+                float(value)
+                for value in values
+                if value is not None and math.isfinite(float(value))
+            ]
             block_metrics[block_id][field] = (
-                float("nan") if not finite else statistics.median(finite)
+                None if not finite else statistics.median(finite)
             )
     metrics: dict[str, Any] = {}
     for field in fields:
         values = [block_metrics[block][field] for block in TEST_BLOCKS]
-        finite = [value for value in values if math.isfinite(value)]
+        finite = [
+            float(value)
+            for value in values
+            if value is not None and math.isfinite(float(value))
+        ]
         metrics[field] = {
             "equal_block_mean_of_medians": (
-                float("nan") if not finite else statistics.fmean(finite)
+                None if not finite else statistics.fmean(finite)
             ),
             "block_medians": {
                 block: block_metrics[block][field] for block in TEST_BLOCKS
             },
             "block_bootstrap_ci_95": (
-                [float("nan"), float("nan")]
-                if not finite
-                else _bootstrap_mean(finite, BOOTSTRAP_SEED)
+                None if not finite else _bootstrap_mean(finite, BOOTSTRAP_SEED)
             ),
         }
     return {"cases": len(selected), "metrics": metrics}
@@ -1338,6 +1425,7 @@ def evaluate(
     *,
     source_artifact_dir: Path,
     synthesis_artifact_dir: Path,
+    reference_artifact_dir: Path,
     probability_artifact_dir: Path,
     all_layer_artifact_dir: Path,
     layer10_artifact_dir: Path,
@@ -1373,15 +1461,32 @@ def evaluate(
     tier_a = programs["tier_a"]
     tier_b = programs["tier_b"]
     grouping = str(tier_b["grouping"])
+    (
+        reference_summary,
+        reference_manifest,
+        probability_manifest,
+        _,
+    ) = _validate_sealed_artifact_join(
+        source_fingerprint=source_fingerprint,
+        reference_artifact_dir=reference_artifact_dir,
+        probability_artifact_dir=probability_artifact_dir,
+        all_layer_artifact_dir=all_layer_artifact_dir,
+        layer10_artifact_dir=layer10_artifact_dir,
+    )
     protocol = {
         "schema_version": SCHEMA_VERSION,
         "analysis_name": ANALYSIS_NAME,
-        "phase": "sealed_test_evaluation",
+        "phase": "retrospective_heldout_evaluation",
         "analysis_source_commit": analysis_source_commit,
         "source_protocol_fingerprint": source_fingerprint,
         "synthesis_analysis_fingerprint": synthesis_summary["analysis_fingerprint"],
         "frozen_programs_sha256": programs_sha,
         "test_blocks": list(TEST_BLOCKS),
+        "generalization_status": (
+            "The synthesis job could not access test artifacts, but these same test "
+            "blocks had been summarized in earlier project experiments. This is a "
+            "retrospective held-out evaluation, not a fresh blind replication."
+        ),
         "layers": list(SOURCE_LAYERS),
         "queries": list(QUERY_POSITIONS),
         "primary_thresholds": PRIMARY_THRESHOLDS,
@@ -1392,6 +1497,8 @@ def evaluate(
             "synthesis_summary.json": _sha256(synthesis_artifact_dir / "summary.json"),
             "synthesis_manifest.json": _sha256(synthesis_artifact_dir / "manifest.json"),
             "programs.json": programs_sha,
+            "reference_summary.json": _sha256(reference_artifact_dir / "summary.json"),
+            "reference_manifest.json": _sha256(reference_artifact_dir / "manifest.json"),
             "probability_manifest.json": _sha256(
                 probability_artifact_dir / "manifest.json"
             ),
@@ -1411,16 +1518,45 @@ def evaluate(
     torch.cuda.empty_cache()
     rows: list[dict[str, Any]] = []
     for block_index, block_id in enumerate(TEST_BLOCKS):
+        _, component_path = _component_payload(source_artifact_dir, block_id)
+        expected_component_sha = reference_manifest["input_checkpoint_sha256"][
+            "source_components"
+        ][f"{block_id}.pt"]
+        if _sha256(component_path) != expected_component_sha:
+            raise RuntimeError(f"sealed source component hash changed: {component_path}")
         baseline_path = (
             probability_artifact_dir
             / "checkpoints"
             / "baselines"
             / f"{block_id}.pt"
         )
-        baseline = torch.load(
-            baseline_path, map_location="cpu", weights_only=True
-        )["sequence"]
         token_ids = source_config["blocks"][block_id]["token_ids"]
+        expected_baseline_sha = reference_manifest["input_checkpoint_sha256"][
+            "canonical_probability_baselines"
+        ][f"{block_id}.pt"]
+        if (
+            probability_manifest["baseline_checkpoint_sha256"][f"{block_id}.pt"]
+            != expected_baseline_sha
+            or _sha256(baseline_path) != expected_baseline_sha
+        ):
+            raise RuntimeError(f"sealed probability baseline hash changed: {baseline_path}")
+        baseline_payload = torch.load(
+            baseline_path, map_location="cpu", weights_only=True
+        )
+        baseline = baseline_payload["sequence"]
+        probability_fingerprint = reference_manifest[
+            "probability_analysis_fingerprint"
+        ]
+        if (
+            baseline_payload.get("call_id") != f"probability_baseline_{block_id}"
+            or baseline_payload.get("analysis_fingerprint") != probability_fingerprint
+            or baseline_payload.get("input_ids_sha256")
+            != _input_ids_hash(torch.tensor(token_ids, dtype=torch.long)[None, :])
+            or baseline.shape != (MAX_SEQ_LEN, D_MODEL)
+            or baseline.dtype != torch.float32
+            or not bool(torch.isfinite(baseline).all())
+        ):
+            raise RuntimeError(f"invalid sealed probability baseline: {baseline_path}")
         wrong_token_ids = source_config["blocks"][
             TEST_BLOCKS[(block_index + 1) % len(TEST_BLOCKS)]
         ]["token_ids"]
@@ -1440,6 +1576,23 @@ def evaluate(
                     block_id=block_id,
                     layer=layer,
                     query=query,
+                    source_fingerprint=source_fingerprint,
+                    input_token_ids=token_ids,
+                    analysis_fingerprint=(
+                        reference_manifest["layer10_analysis_fingerprint"]
+                        if layer == 10
+                        else reference_manifest["all_layer_analysis_fingerprint"]
+                    ),
+                    expected_sha256=reference_manifest[
+                        "input_checkpoint_sha256"
+                    ]["exact_jvp_float64"][
+                        (
+                            "layer10"
+                            if layer == 10
+                            else "all_layer"
+                        )
+                        + f"/checkpoints/jvp/float64/jvp_{block_id}_layer{layer}_q{query}.pt"
+                    ],
                 ).to("cuda")
                 probabilities, true_centered, contribution = _probability_and_centered(
                     baseline[query].to("cuda"), derivatives, unembedding
@@ -1530,7 +1683,7 @@ def evaluate(
                     rows.append(
                         {
                             **metadata,
-                            "program": "wrong_head_and_context_control",
+                            "program": "scrambled_head_context_control",
                             **_case_metrics(
                                 contribution[index],
                                 true_centered[index],
@@ -1581,7 +1734,7 @@ def evaluate(
         "tier_a_selected",
         "probability_only",
         "direct_dla_theory",
-        "wrong_head_and_context_control",
+        "scrambled_head_context_control",
         "tier_b_strict_dictionary",
     )
     aggregates = {
@@ -1644,7 +1797,7 @@ def evaluate(
         "schema_version": SCHEMA_VERSION,
         "analysis_name": ANALYSIS_NAME,
         "analysis_fingerprint": analysis_fingerprint,
-        "phase": "sealed_test_evaluation",
+        "phase": "retrospective_heldout_evaluation",
         "validity_passed": True,
         "interpretation_status": (
             "TIER_A_NON_ORACLE_READOUT_SUCCEEDED"
@@ -1657,11 +1810,17 @@ def evaluate(
             "not_claimed": [
                 "full OV circuit replacement",
                 "combined QK+OV program faithfulness",
-                "fresh-corpus generalization",
+            "fresh-corpus generalization",
                 "cross-model characterization",
             ],
         },
         "frozen_programs_sha256": programs_sha,
+        "canonical_reference": {
+            "analysis_fingerprint": reference_summary["analysis_fingerprint"],
+            "validity_passed": reference_summary["validity_passed"],
+            "artifact_join_passed": reference_summary["artifact_join_gate"]["passed"],
+            "exact_jvp_input_passed": reference_summary["exact_jvp_input_gate"]["passed"],
+        },
         "selected_program": {
             "tier_a": {key: tier_a[key] for key in ("formula", "beta", "gamma", "tau")},
             "tier_b": {"grouping": grouping},
@@ -1701,7 +1860,7 @@ def evaluate(
             "schema_version": SCHEMA_VERSION,
             "analysis_name": ANALYSIS_NAME,
             "analysis_fingerprint": analysis_fingerprint,
-            "phase": "sealed_test_evaluation",
+            "phase": "retrospective_heldout_evaluation",
             "frozen_programs_sha256": programs_sha,
             "outputs_sha256": {
                 name: _sha256(output_dir / name) for name in output_names
@@ -1724,6 +1883,7 @@ def main() -> None:
     evaluation = subparsers.add_parser("evaluate")
     evaluation.add_argument("--source-artifact-dir", type=Path, required=True)
     evaluation.add_argument("--synthesis-artifact-dir", type=Path, required=True)
+    evaluation.add_argument("--reference-artifact-dir", type=Path, required=True)
     evaluation.add_argument("--probability-artifact-dir", type=Path, required=True)
     evaluation.add_argument("--all-layer-artifact-dir", type=Path, required=True)
     evaluation.add_argument("--layer10-artifact-dir", type=Path, required=True)
@@ -1745,6 +1905,7 @@ def main() -> None:
         summary = evaluate(
             source_artifact_dir=args.source_artifact_dir,
             synthesis_artifact_dir=args.synthesis_artifact_dir,
+            reference_artifact_dir=args.reference_artifact_dir,
             probability_artifact_dir=args.probability_artifact_dir,
             all_layer_artifact_dir=args.all_layer_artifact_dir,
             layer10_artifact_dir=args.layer10_artifact_dir,
