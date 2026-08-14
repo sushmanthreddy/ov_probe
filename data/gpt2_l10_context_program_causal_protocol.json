@@ -1,0 +1,140 @@
+{
+  "analysis_name": "gpt2-l10-context-sparse-program-causal-development-v1",
+  "bootstrap": {
+    "draws": 20000,
+    "seed": 2026081414
+  },
+  "claim_boundary": "Development-only causal intervention evaluation of the frozen GPT-2 layer-10 context program. The program and all controls are frozen before opening the causal-development blocks. This phase does not inspect untouched-final or technical-reserve outcomes and is not a raw-text-only, whole-head, QK+OV, generation, cross-layer, or cross-model characterization.",
+  "corpus": {
+    "analysis_role": "causal_development",
+    "authorized_roles": [
+      "causal_development"
+    ],
+    "forbidden_roles": [
+      "fit",
+      "selection",
+      "untouched_final",
+      "technical_reserve"
+    ],
+    "manifest_sha256": "c0e90de8b7dfd21194f86644537ed3e4c83ac2f0307f95bf3d75b246c22b2cc0",
+    "ordered_token_window_hash_sha256": "edaa7b6743817bed61110b0384f4284a5202a8a8df1ff32301d7fd8456d764d6",
+    "partition_ordered_token_window_hash_sha256": {
+      "causal_development": "55b01c15ac152dc34916ffe82eab55f309cb89722efa1c8b5e535f129d824fe8",
+      "fit": "e17197c5db94afb7f82ff726229a57188023a33c651053488ad4f64d1e5b64d5",
+      "selection": "6cb2b10dbf919a7bd875fcae73daaba70d329ab2246ab255c5a37f82e3acad98",
+      "technical_reserve": "d0632bdbbb266f5e7b63d4c9d72ceb11a590033d290cfc46142977c5a56e0e91",
+      "untouched_final": "6c526b6ab37fb3c51b4caadbe734b86c3f3b4180cfb71a845886ea4f6bfee44b"
+    },
+    "protocol_name": "gpt2-l10-context-sparse-program-development-v1",
+    "raw_corpus_sha256": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+    "role_counts": {
+      "causal_development": 64,
+      "fit": 512,
+      "selection": 64,
+      "technical_reserve": 8,
+      "untouched_final": 64
+    },
+    "schema_version": 1,
+    "selection_fingerprint": "87c14fcbd173b3e8a589a7ab6823452511cc2e478255239646e825a97aa51ccf"
+  },
+  "executed_source_sha256": {
+    "source/code/prepare_gpt2_l10_context_program_corpus.py": "ecdf7ba0f4b90d4992efe15c584b2221051857c2c1be7f3ac8256892ac7ca43a",
+    "source/ovprobe/gpt2_l10_context_program.py": "5cc21b2461022d762c9d6d5caf74563b8a7e4d8e2b50fae5a5cce344c627bdc0",
+    "source/ovprobe/gpt2_l10_context_program_causal_gpu_experiment.py": "ec9cdcd9d296aa24cf972c7c1d0356eca2081f880271d4f5c438f649c54e9b29",
+    "source/ovprobe/gpt2_ov.py": "23dbbf3c2f3afbf8c23954d2420734c487a70255abfe8d874f61e82b249e54bf"
+  },
+  "fit_provenance": {
+    "analysis_fingerprint": "f0d4ef3b46c233072afd3bc5ce917b64b3b09b6d9a8dc8ea2ddb9bcad450c0b1",
+    "analysis_name": "gpt2-l10-context-sparse-program-fit-v2",
+    "fit_blocks": 512,
+    "input_sha256": {
+      "corpus": "c0e90de8b7dfd21194f86644537ed3e4c83ac2f0307f95bf3d75b246c22b2cc0",
+      "model_asset/config.json": "0daed7749b4f02b8f76240d5444551d7b08712dab4d0adb8239c56ba823bb7b4",
+      "model_asset/merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+      "model_asset/model.safetensors": "248dfc3911869ec493c76e65bf2fcf7f615828b0254c12b473182f0f81d3a707",
+      "model_asset/tokenizer.json": "8414cab924d8b9b33013f0d221c5862f365ee9be39c5c2bfae8a5a9e970478a6",
+      "model_asset/vocab.json": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783",
+      "protocol": "c0fc24b7a7265a44ebda12e5b9ff46fda612bdca0d8549ed766fcc1c22b8b6f3",
+      "source/code/prepare_gpt2_l10_context_program_corpus.py": "ecdf7ba0f4b90d4992efe15c584b2221051857c2c1be7f3ac8256892ac7ca43a",
+      "source/ovprobe/gpt2_jacobian_gpu_experiment.py": "85447fcfbb88a8297c3e1d12c78c68974ff5b6ef010a0accdab6dcee4bd94950",
+      "source/ovprobe/gpt2_l10_context_program.py": "5cc21b2461022d762c9d6d5caf74563b8a7e4d8e2b50fae5a5cce344c627bdc0",
+      "source/ovprobe/gpt2_l10_context_program_fit_gpu_experiment.py": "e3fde9f51ef5e937c8b0b52e0f044461a4f36d019b14ddf2ec17a2494bf33254",
+      "source/ovprobe/gpt2_ov_symbolic_readout_gpu_experiment.py": "676deb3f4b6f7358078294a52e292c83aab1f06e19b0bd38d7f6856ce01f065f"
+    },
+    "manifest": {
+      "path": "results/experiments/gpt2_l10_context_program_fit/development_fit_v2/manifest.json",
+      "sha256": "fb7f16d1566689697dbd32d798a1cd2a608be384048387d6bd897fde8a65ec4a"
+    },
+    "program_export_replay_audit": {
+      "path": "results/experiments/gpt2_l10_context_program_fit/development_fit_v2/program_export_replay_audit.json",
+      "sha256": "69a0d4c69adc77655f17c1d5f5ab93e048ad7ea7e888cc3b9f4d8013f3a605ff"
+    },
+    "selection_blocks": 64,
+    "summary": {
+      "path": "results/experiments/gpt2_l10_context_program_fit/development_fit_v2/summary.json",
+      "sha256": "20ab2d7b256fc0bbbf14cf442ba0dbac74b901524fc43b1b91480e21f9e14f13"
+    }
+  },
+  "intervention": {
+    "arms": [
+      "natural",
+      "ablation",
+      "context_program",
+      "static_baseline",
+      "position_baseline",
+      "cyclic_wrong_head",
+      "exact_amplitude_same_support_oracle"
+    ],
+    "cases_per_chunk": 8
+  },
+  "model": {
+    "asset_sha256": {
+      "config.json": "0daed7749b4f02b8f76240d5444551d7b08712dab4d0adb8239c56ba823bb7b4",
+      "merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+      "model.safetensors": "248dfc3911869ec493c76e65bf2fcf7f615828b0254c12b473182f0f81d3a707",
+      "tokenizer.json": "8414cab924d8b9b33013f0d221c5862f365ee9be39c5c2bfae8a5a9e970478a6",
+      "vocab.json": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783"
+    },
+    "id": "openai-community/gpt2",
+    "layer": 10,
+    "queries": [
+      31,
+      47
+    ],
+    "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e"
+  },
+  "output_format": "For each QK-selected edge, freeze a program-produced 20-coordinate sparse write and lift it through the selected tied-unembedding rows into GPT-2 residual space. Replace one natural head-edge write at a time and measure residual, Fisher, KL, TV, and coordinate effects against ablation and frozen controls.",
+  "phase": "causal_development",
+  "program": {
+    "semantics": {
+      "basis": "selected_unembedding_rows",
+      "decoder": "fp64_thin_qr_minimum_norm",
+      "maximum_basis_condition": 100000000.0,
+      "mixed_support_rule": "maximum_query_or_source_probability",
+      "rank_relative_tolerance": 1e-12,
+      "reads_final_output_probabilities": false,
+      "reads_natural_ov_as_input": false,
+      "source_rule": "qk_argmax_attention",
+      "supports": [
+        "query",
+        "source",
+        "mixed"
+      ],
+      "top_k": 20,
+      "unit_target": "V_source_head @ W_O_head"
+    }
+  },
+  "program_artifact": {
+    "path": "results/experiments/gpt2_l10_context_program_fit/development_fit_v2/synthesized_program.py",
+    "program_fingerprint": "f0d4ef3b46c233072afd3bc5ce917b64b3b09b6d9a8dc8ea2ddb9bcad450c0b1",
+    "sha256": "437f2eec85f94f704e51896cc8dc074098dfbe31cbcfb0d0d1ce07c90f88d69d"
+  },
+  "schema_version": 1,
+  "software": {
+    "numpy": "2.2.6",
+    "scikit-learn": "1.6.1",
+    "torch": "2.5.1+cu124",
+    "transformers": "5.9.0"
+  },
+  "stopping_rule": "Run the frozen causal-development intervention exactly once over all 64 authorized blocks. Do not tune, refit, or select using these outcomes. Do not open untouched-final or technical-reserve blocks in this phase."
+}
