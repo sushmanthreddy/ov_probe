@@ -3,10 +3,11 @@
 Status: design contract plus completed exact-site, raw-logit, averaged/local
 Jacobian, source-conditioned lexical, trained-router, causal-vocabulary, and
 position-resolved experiments, followed by a fresh-corpus layer-10 signed-edge
-readout pass. The pretrained GPU runs used the pinned GPT-2-small checkpoint
-on the Kubernetes H200 path. No paid API was used. The requested
-raw/Jacobian/trained comparison is complete for this bounded corpus; full
-QK+OV program synthesis remains unresolved.
+readout, causal sparse replacement, and one-time held-out context-program
+calibration pass. The pretrained GPU runs used the pinned GPT-2-small
+checkpoint on the Kubernetes H200 path. No paid API was used. The requested
+raw/Jacobian/trained comparison and this bounded context-program branch are
+complete; full QK+OV program synthesis remains unresolved.
 
 The probe's primary unit is an attention edge `(layer l, head h,
 destination/query q, source/key-value s)`. Keeping both `q` and `s` is
@@ -406,6 +407,49 @@ blocks. Complete artifacts and mentor-facing figures are in
 `results/experiments/gpt2_l10_edge_support_sign_pareto/`; the exploratory
 lineage remains in
 `results/experiments/gpt2_ov_symbolic_readout/exploratory_failure_analysis/`.
+
+## Context-to-sparse-OV program and terminal calibration result
+
+The subsequent GPT-2-only branch turned the activation-conditional basis into
+an executable context program. For one QK-argmax source edge per layer-10 head
+at q31/q47, the program reads token/position metadata, the QK source and
+attention weight, and query/source pre-OV logit-lens probabilities. It emits
+20 token IDs with signed amplitudes in raw tied-unembedding rows; an FP64
+thin-QR decoder lifts those coordinates to a residual write. V, natural OV
+coordinates, edge norm, and final output probabilities are forbidden inputs.
+
+Ridge/tree and query/source/mixed-support choices were fit on 512 blocks and
+selected on 64 separate blocks. Their residual-L2 objective generalized
+internally but did not establish causal recovery on 64 development blocks:
+direct Fisher recovery was `1.810%` with a 95% interval crossing zero. This
+localized an amplitude/objective mismatch rather than ordinary coordinate
+overfit. Twelve nonnegative per-head scales were therefore fit on the 512 fit
+blocks with an exact FP64 categorical-Fisher JVP objective, without changing
+the program's supports, model families, or features. Exact finite intervention
+on the 64 development-selection blocks confirmed all three calibration gates.
+
+The frozen method was then evaluated once on all 64 untouched-final blocks,
+after globally materializing and hashing calibrated and unscaled predictions
+before any target capture. Calibrated direct Fisher, direct KL, and suffix
+Fisher recovery were `3.581%`, `3.418%`, and `3.539%`. Their one-sided 95%
+lower bounds were `1.580%`, `1.445%`, and `1.562%`. Relative to the same base
+program with scalar one, paired gains were `+2.986`, `+2.902`, and `+3.361`
+percentage points, with lower bounds `+1.618`, `+1.452`, and `+1.985` points.
+All six predeclared terminal gates passed. Exact replay of every block,
+per-head, aggregate, paired, and bootstrap result also passed, as did the exact
+343-file inventory and every declared artifact hash.
+
+This establishes that Fisher-aligned head-specific amplitude calibration is a
+real, held-out improvement for this sparse edge program. It does not establish
+high faithfulness: approximately `96.4%` of downstream Fisher/KL effect remains
+unrecovered. Residual-L2 recovery was actually lower after calibration
+(`1.795%` versus `2.155%`), reinforcing that the useful scale is metric
+specific. The result covers one model, one layer, two positions, and one edge
+per head—not a whole head, full OV grounding, QK+OV composition, generation,
+or another model. Because the one-time final partition is now exposed, this
+scalar-calibration branch is closed without retuning or rerunning it. Full
+compact outputs and plots are in
+`results/experiments/gpt2_l10_context_fisher_untouched_final/confirmatory_v1/`.
 
 ## Final LayerNorm is not additive attribution
 

@@ -1,0 +1,414 @@
+{
+  "analysis_fingerprint": "83128fcffa1e318ee480f370dab66a801d13a21c4a9f3e085306ee37f47736d2",
+  "analysis_name": "gpt2-l10-context-fisher-untouched-final-v1",
+  "analysis_source_commit": "b75d6bc6ab24251a45b695686d9e947c99cf6daf",
+  "evidence": {
+    "calibration_analysis_fingerprint": "11b51bb5898515a1d04705cdccb283d776a7c7a98cecfe5b6d39b580875bac22",
+    "calibration_manifest_sha256": "1caa44a56a89ba6e8085531f920ad94bb089533861679a4f9ffa1bcb32ef8fa5",
+    "calibration_program_sha256": "7467ed58e18a7b26a8d20bb670faffd0823c26f4a8270510afdf5d5b68eca79e",
+    "finite_selection_analysis_fingerprint": "148f15305b8d81371a873686e2bda1153af8ae1647d2849807d48c00e668d152",
+    "finite_selection_input_freeze_sha256": "4866f113acc71c11b549823a7c7cddd8535884eedf061babddb5bd3d7727b8d3",
+    "finite_selection_manifest_sha256": "5d73d71205b3922085bfe2e99702c7514265297f811357ccc48cb1ecb4791bbe",
+    "finite_selection_passed": true,
+    "finite_selection_summary_sha256": "ae86f3b9a09214d73de16e7dee2e8e140e2663396f4147303a5812870725f470"
+  },
+  "fit_provenance": {
+    "analysis_fingerprint": "f0d4ef3b46c233072afd3bc5ce917b64b3b09b6d9a8dc8ea2ddb9bcad450c0b1",
+    "analysis_name": "gpt2-l10-context-sparse-program-fit-v2",
+    "fit_blocks": 512,
+    "fit_input_sha256": {
+      "corpus": "c0e90de8b7dfd21194f86644537ed3e4c83ac2f0307f95bf3d75b246c22b2cc0",
+      "model_asset/config.json": "0daed7749b4f02b8f76240d5444551d7b08712dab4d0adb8239c56ba823bb7b4",
+      "model_asset/merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+      "model_asset/model.safetensors": "248dfc3911869ec493c76e65bf2fcf7f615828b0254c12b473182f0f81d3a707",
+      "model_asset/tokenizer.json": "8414cab924d8b9b33013f0d221c5862f365ee9be39c5c2bfae8a5a9e970478a6",
+      "model_asset/vocab.json": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783",
+      "protocol": "c0fc24b7a7265a44ebda12e5b9ff46fda612bdca0d8549ed766fcc1c22b8b6f3",
+      "source/code/prepare_gpt2_l10_context_program_corpus.py": "ecdf7ba0f4b90d4992efe15c584b2221051857c2c1be7f3ac8256892ac7ca43a",
+      "source/ovprobe/gpt2_jacobian_gpu_experiment.py": "85447fcfbb88a8297c3e1d12c78c68974ff5b6ef010a0accdab6dcee4bd94950",
+      "source/ovprobe/gpt2_l10_context_program.py": "5cc21b2461022d762c9d6d5caf74563b8a7e4d8e2b50fae5a5cce344c627bdc0",
+      "source/ovprobe/gpt2_l10_context_program_fit_gpu_experiment.py": "e3fde9f51ef5e937c8b0b52e0f044461a4f36d019b14ddf2ec17a2494bf33254",
+      "source/ovprobe/gpt2_ov_symbolic_readout_gpu_experiment.py": "676deb3f4b6f7358078294a52e292c83aab1f06e19b0bd38d7f6856ce01f065f"
+    },
+    "forbidden_role_blocks_opened": 0,
+    "forbidden_roles_opened": [],
+    "input_sha256": {
+      "manifest": "fb7f16d1566689697dbd32d798a1cd2a608be384048387d6bd897fde8a65ec4a",
+      "program_export_replay_audit": "69a0d4c69adc77655f17c1d5f5ab93e048ad7ea7e888cc3b9f4d8013f3a605ff",
+      "summary": "20ab2d7b256fc0bbbf14cf442ba0dbac74b901524fc43b1b91480e21f9e14f13"
+    },
+    "program_sha256": "437f2eec85f94f704e51896cc8dc074098dfbe31cbcfb0d0d1ce07c90f88d69d",
+    "replay_passed": true,
+    "replay_selection_cases": 1536,
+    "selection_blocks": 64
+  },
+  "frozen_head_scales": {
+    "0": 0.24950616272927142,
+    "1": 0.4073798708128491,
+    "2": 2.0,
+    "3": 1.130638551332344,
+    "4": 0.3361859700650391,
+    "5": 0.504021022282651,
+    "6": 1.0869216136462105,
+    "7": 0.7565751016913986,
+    "8": 0.3842621046161717,
+    "9": 0.8990454315634094,
+    "10": 0.45652019567418645,
+    "11": 0.5890063822125856
+  },
+  "input_sha256": {
+    "base_program": "437f2eec85f94f704e51896cc8dc074098dfbe31cbcfb0d0d1ce07c90f88d69d",
+    "calibration/calibrated_program.py": "7467ed58e18a7b26a8d20bb670faffd0823c26f4a8270510afdf5d5b68eca79e",
+    "calibration/calibration_freeze.json": "7a45a54c1151b9edab9e5fc36d5768d11ce16dc5c6354686296da4633fa18d3a",
+    "calibration/manifest.json": "1caa44a56a89ba6e8085531f920ad94bb089533861679a4f9ffa1bcb32ef8fa5",
+    "calibration/prediction_freeze.json": "82a3f297049b265cf4eb4c0375843bb5dabf753890f81b6dad954d7b0039d1dc",
+    "calibration/summary.json": "b178d90596838fb1f8a3dfce0dbc0405ff5efc1102df8ddd09dd1fe5330f2379",
+    "corpus": "c0e90de8b7dfd21194f86644537ed3e4c83ac2f0307f95bf3d75b246c22b2cc0",
+    "finite_selection/aggregate.json": "e56f055ee5f3f5e8e757b75b252a79946de4dabb7498ceed31b3f0d199589b4a",
+    "finite_selection/finite_input_freeze.json": "4866f113acc71c11b549823a7c7cddd8535884eedf061babddb5bd3d7727b8d3",
+    "finite_selection/manifest.json": "5d73d71205b3922085bfe2e99702c7514265297f811357ccc48cb1ecb4791bbe",
+    "finite_selection/summary.json": "ae86f3b9a09214d73de16e7dee2e8e140e2663396f4147303a5812870725f470",
+    "fit_manifest": "fb7f16d1566689697dbd32d798a1cd2a608be384048387d6bd897fde8a65ec4a",
+    "fit_program_export_replay_audit": "69a0d4c69adc77655f17c1d5f5ab93e048ad7ea7e888cc3b9f4d8013f3a605ff",
+    "fit_summary": "20ab2d7b256fc0bbbf14cf442ba0dbac74b901524fc43b1b91480e21f9e14f13",
+    "model_asset/config.json": "0daed7749b4f02b8f76240d5444551d7b08712dab4d0adb8239c56ba823bb7b4",
+    "model_asset/merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+    "model_asset/model.safetensors": "248dfc3911869ec493c76e65bf2fcf7f615828b0254c12b473182f0f81d3a707",
+    "model_asset/tokenizer.json": "8414cab924d8b9b33013f0d221c5862f365ee9be39c5c2bfae8a5a9e970478a6",
+    "model_asset/vocab.json": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783",
+    "protocol": "ca713cf32f91a507d1cef25e4292bd9217a0f171aa31a520688802834109d61f",
+    "raw_corpus": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+    "source/code/prepare_gpt2_l10_context_program_corpus.py": "ecdf7ba0f4b90d4992efe15c584b2221051857c2c1be7f3ac8256892ac7ca43a",
+    "source/ovprobe/gpt2_l10_context_fisher_untouched_final_gpu_experiment.py": "d7adc3ddcd9d4963f8920d66fd184b77630cd25a278608785665ac3e082c107b",
+    "source/ovprobe/gpt2_l10_context_program.py": "5cc21b2461022d762c9d6d5caf74563b8a7e4d8e2b50fae5a5cce344c627bdc0",
+    "source/ovprobe/gpt2_l10_context_program_causal_gpu_experiment.py": "ec9cdcd9d296aa24cf972c7c1d0356eca2081f880271d4f5c438f649c54e9b29",
+    "source/ovprobe/gpt2_ov.py": "23dbbf3c2f3afbf8c23954d2420734c487a70255abfe8d874f61e82b249e54bf"
+  },
+  "program_metadata": {
+    "artifact_sha256": "437f2eec85f94f704e51896cc8dc074098dfbe31cbcfb0d0d1ce07c90f88d69d",
+    "basis": "selected_unembedding_rows",
+    "feature_names": [
+      "query_position",
+      "source_position",
+      "relative_distance",
+      "attention_probability",
+      "log_attention_probability",
+      "support_rank",
+      "query_log_probability",
+      "source_log_probability",
+      "query_minus_source_log_probability",
+      "candidate_is_query_token",
+      "candidate_is_source_token",
+      "candidate_prior_count",
+      "candidate_nearest_prior_distance",
+      "support_is_query",
+      "support_is_source",
+      "support_is_mixed"
+    ],
+    "functions": [
+      "selected_support",
+      "predict_row",
+      "predict_static_row",
+      "predict_position_row",
+      "predict_feature_rows",
+      "predict_static_coordinates",
+      "predict_position_feature_rows",
+      "synthesize"
+    ],
+    "mixed_support_rule": "maximum_query_or_source_probability",
+    "program_fingerprint": "f0d4ef3b46c233072afd3bc5ce917b64b3b09b6d9a8dc8ea2ddb9bcad450c0b1",
+    "support_mode_by_head": {
+      "0": "mixed",
+      "1": "mixed",
+      "2": "query",
+      "3": "source",
+      "4": "source",
+      "5": "source",
+      "6": "mixed",
+      "7": "mixed",
+      "8": "mixed",
+      "9": "source",
+      "10": "mixed",
+      "11": "query"
+    }
+  },
+  "protocol": {
+    "analysis_name": "gpt2-l10-context-fisher-untouched-final-v1",
+    "bootstrap": {
+      "draws": 20000,
+      "seed": 2026081417
+    },
+    "calibration_artifact": {
+      "analysis_fingerprint": "11b51bb5898515a1d04705cdccb283d776a7c7a98cecfe5b6d39b580875bac22",
+      "artifact_directory_basename": "gpt2_l10_context_fisher_calibration_20260814_001",
+      "scientific_endpoint": "SELECTION_PROXY_COMPLETE",
+      "sealed_output_sha256": {
+        "calibrated_program.py": "7467ed58e18a7b26a8d20bb670faffd0823c26f4a8270510afdf5d5b68eca79e",
+        "calibration_freeze.json": "7a45a54c1151b9edab9e5fc36d5768d11ce16dc5c6354686296da4633fa18d3a",
+        "manifest.json": "1caa44a56a89ba6e8085531f920ad94bb089533861679a4f9ffa1bcb32ef8fa5",
+        "prediction_freeze.json": "82a3f297049b265cf4eb4c0375843bb5dabf753890f81b6dad954d7b0039d1dc",
+        "summary.json": "b178d90596838fb1f8a3dfce0dbc0405ff5efc1102df8ddd09dd1fe5330f2379"
+      }
+    },
+    "claim_boundary": "One-time untouched-final evaluation of the frozen GPT-2 layer-10 sparse-coordinate OV program and its twelve already frozen Fisher scales. It evaluates all and only 64 untouched-final blocks after a global target-blind prediction freeze. A pass or fail is final evidence for this exact GPT-2 single-edge method, not permission to retune or repeat it. It is not a whole-head interpretation, full OV grounding, QK+OV composition, generation evaluation, cross-model result, or characterization of frontier-model safety mechanisms.",
+    "corpus": {
+      "analysis_blocks": [
+        "untouched_final_000",
+        "untouched_final_001",
+        "untouched_final_002",
+        "untouched_final_003",
+        "untouched_final_004",
+        "untouched_final_005",
+        "untouched_final_006",
+        "untouched_final_007",
+        "untouched_final_008",
+        "untouched_final_009",
+        "untouched_final_010",
+        "untouched_final_011",
+        "untouched_final_012",
+        "untouched_final_013",
+        "untouched_final_014",
+        "untouched_final_015",
+        "untouched_final_016",
+        "untouched_final_017",
+        "untouched_final_018",
+        "untouched_final_019",
+        "untouched_final_020",
+        "untouched_final_021",
+        "untouched_final_022",
+        "untouched_final_023",
+        "untouched_final_024",
+        "untouched_final_025",
+        "untouched_final_026",
+        "untouched_final_027",
+        "untouched_final_028",
+        "untouched_final_029",
+        "untouched_final_030",
+        "untouched_final_031",
+        "untouched_final_032",
+        "untouched_final_033",
+        "untouched_final_034",
+        "untouched_final_035",
+        "untouched_final_036",
+        "untouched_final_037",
+        "untouched_final_038",
+        "untouched_final_039",
+        "untouched_final_040",
+        "untouched_final_041",
+        "untouched_final_042",
+        "untouched_final_043",
+        "untouched_final_044",
+        "untouched_final_045",
+        "untouched_final_046",
+        "untouched_final_047",
+        "untouched_final_048",
+        "untouched_final_049",
+        "untouched_final_050",
+        "untouched_final_051",
+        "untouched_final_052",
+        "untouched_final_053",
+        "untouched_final_054",
+        "untouched_final_055",
+        "untouched_final_056",
+        "untouched_final_057",
+        "untouched_final_058",
+        "untouched_final_059",
+        "untouched_final_060",
+        "untouched_final_061",
+        "untouched_final_062",
+        "untouched_final_063"
+      ],
+      "analysis_role": "untouched_final",
+      "authorized_roles": [
+        "untouched_final"
+      ],
+      "forbidden_roles": [
+        "fit",
+        "selection",
+        "causal_development",
+        "technical_reserve"
+      ],
+      "manifest_sha256": "c0e90de8b7dfd21194f86644537ed3e4c83ac2f0307f95bf3d75b246c22b2cc0",
+      "ordered_token_window_hash_sha256": "edaa7b6743817bed61110b0384f4284a5202a8a8df1ff32301d7fd8456d764d6",
+      "partition_ordered_token_window_hash_sha256": {
+        "causal_development": "55b01c15ac152dc34916ffe82eab55f309cb89722efa1c8b5e535f129d824fe8",
+        "fit": "e17197c5db94afb7f82ff726229a57188023a33c651053488ad4f64d1e5b64d5",
+        "selection": "6cb2b10dbf919a7bd875fcae73daaba70d329ab2246ab255c5a37f82e3acad98",
+        "technical_reserve": "d0632bdbbb266f5e7b63d4c9d72ceb11a590033d290cfc46142977c5a56e0e91",
+        "untouched_final": "6c526b6ab37fb3c51b4caadbe734b86c3f3b4180cfb71a845886ea4f6bfee44b"
+      },
+      "protocol_name": "gpt2-l10-context-sparse-program-development-v1",
+      "raw_corpus_sha256": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "role_counts": {
+        "causal_development": 64,
+        "fit": 512,
+        "selection": 64,
+        "technical_reserve": 8,
+        "untouched_final": 64
+      },
+      "schema_version": 1,
+      "selection_fingerprint": "87c14fcbd173b3e8a589a7ab6823452511cc2e478255239646e825a97aa51ccf"
+    },
+    "executed_source_sha256": {
+      "source/code/prepare_gpt2_l10_context_program_corpus.py": "ecdf7ba0f4b90d4992efe15c584b2221051857c2c1be7f3ac8256892ac7ca43a",
+      "source/ovprobe/gpt2_l10_context_fisher_untouched_final_gpu_experiment.py": "d7adc3ddcd9d4963f8920d66fd184b77630cd25a278608785665ac3e082c107b",
+      "source/ovprobe/gpt2_l10_context_program.py": "5cc21b2461022d762c9d6d5caf74563b8a7e4d8e2b50fae5a5cce344c627bdc0",
+      "source/ovprobe/gpt2_l10_context_program_causal_gpu_experiment.py": "ec9cdcd9d296aa24cf972c7c1d0356eca2081f880271d4f5c438f649c54e9b29",
+      "source/ovprobe/gpt2_ov.py": "23dbbf3c2f3afbf8c23954d2420734c487a70255abfe8d874f61e82b249e54bf"
+    },
+    "finite_selection_evidence": {
+      "analysis_fingerprint": "148f15305b8d81371a873686e2bda1153af8ae1647d2849807d48c00e668d152",
+      "artifact_directory_basename": "gpt2_l10_context_fisher_finite_selection_20260814_001",
+      "scientific_endpoint": "FINITE_SELECTION_METHOD_PASS",
+      "sealed_output_sha256": {
+        "aggregate.json": "e56f055ee5f3f5e8e757b75b252a79946de4dabb7498ceed31b3f0d199589b4a",
+        "finite_input_freeze.json": "4866f113acc71c11b549823a7c7cddd8535884eedf061babddb5bd3d7727b8d3",
+        "manifest.json": "5d73d71205b3922085bfe2e99702c7514265297f811357ccc48cb1ecb4791bbe",
+        "summary.json": "ae86f3b9a09214d73de16e7dee2e8e140e2663396f4147303a5812870725f470"
+      }
+    },
+    "fit_provenance": {
+      "analysis_fingerprint": "f0d4ef3b46c233072afd3bc5ce917b64b3b09b6d9a8dc8ea2ddb9bcad450c0b1",
+      "analysis_name": "gpt2-l10-context-sparse-program-fit-v2",
+      "fit_blocks": 512,
+      "input_sha256": {
+        "corpus": "c0e90de8b7dfd21194f86644537ed3e4c83ac2f0307f95bf3d75b246c22b2cc0",
+        "model_asset/config.json": "0daed7749b4f02b8f76240d5444551d7b08712dab4d0adb8239c56ba823bb7b4",
+        "model_asset/merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+        "model_asset/model.safetensors": "248dfc3911869ec493c76e65bf2fcf7f615828b0254c12b473182f0f81d3a707",
+        "model_asset/tokenizer.json": "8414cab924d8b9b33013f0d221c5862f365ee9be39c5c2bfae8a5a9e970478a6",
+        "model_asset/vocab.json": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783",
+        "protocol": "c0fc24b7a7265a44ebda12e5b9ff46fda612bdca0d8549ed766fcc1c22b8b6f3",
+        "source/code/prepare_gpt2_l10_context_program_corpus.py": "ecdf7ba0f4b90d4992efe15c584b2221051857c2c1be7f3ac8256892ac7ca43a",
+        "source/ovprobe/gpt2_jacobian_gpu_experiment.py": "85447fcfbb88a8297c3e1d12c78c68974ff5b6ef010a0accdab6dcee4bd94950",
+        "source/ovprobe/gpt2_l10_context_program.py": "5cc21b2461022d762c9d6d5caf74563b8a7e4d8e2b50fae5a5cce344c627bdc0",
+        "source/ovprobe/gpt2_l10_context_program_fit_gpu_experiment.py": "e3fde9f51ef5e937c8b0b52e0f044461a4f36d019b14ddf2ec17a2494bf33254",
+        "source/ovprobe/gpt2_ov_symbolic_readout_gpu_experiment.py": "676deb3f4b6f7358078294a52e292c83aab1f06e19b0bd38d7f6856ce01f065f"
+      },
+      "manifest": {
+        "path": "results/experiments/gpt2_l10_context_program_fit/development_fit_v2/manifest.json",
+        "sha256": "fb7f16d1566689697dbd32d798a1cd2a608be384048387d6bd897fde8a65ec4a"
+      },
+      "program_export_replay_audit": {
+        "path": "results/experiments/gpt2_l10_context_program_fit/development_fit_v2/program_export_replay_audit.json",
+        "sha256": "69a0d4c69adc77655f17c1d5f5ab93e048ad7ea7e888cc3b9f4d8013f3a605ff"
+      },
+      "selection_blocks": 64,
+      "summary": {
+        "path": "results/experiments/gpt2_l10_context_program_fit/development_fit_v2/summary.json",
+        "sha256": "20ab2d7b256fc0bbbf14cf442ba0dbac74b901524fc43b1b91480e21f9e14f13"
+      }
+    },
+    "inference": {
+      "acceptance_rule": "Pass only if the frozen calibrated program has strictly positive one-sided 95% block-bootstrap lower bounds for absolute direct Fisher, direct KL, and suffix Fisher recovery, and calibrated minus unscaled has strictly positive lower bounds for direct Fisher and direct KL plus a suffix Fisher lower bound strictly greater than -0.01.",
+      "bootstrap_lower_quantile": 0.05,
+      "multiple_comparison_policy": "Exactly six predeclared gates define one final method decision. Per-head, suffix-KL, residual, TV, cosine, coordinate, and all other results are descriptive.",
+      "paired_direction": "calibrated_recovery_minus_unscaled_recovery",
+      "resampling": "For all block-pooled arm aggregates, paired contrasts, and the six primary gates, use one seed-2026081417 matrix of 20,000 draws, each sampling all 64 untouched-final blocks with replacement. Preserve both queries and all twelve heads within each block and share this matrix across arms and metrics. Descriptive per-head intervals use 20,000 block draws with deterministic seed 2026081417 + head + 1 and are outside the terminal decision."
+    },
+    "intervention": {
+      "arms": [
+        "natural",
+        "ablation",
+        "context_program",
+        "unscaled_program"
+      ],
+      "cases_per_chunk": 8,
+      "primary_alias": "context_program is the frozen per-head Fisher-calibrated program",
+      "replacement_site": "zero-indexed layer 10 attention c_proj output at the selected query row",
+      "unscaled_alias": "unscaled_program is the exact same frozen base program reconstruction with scalar one"
+    },
+    "leakage_firewall": {
+      "allowed_phase": "For all 64 untouched-final blocks, run the established causal phase-1 path using only input tokens, pre-L10 residual state, QK attention, and the pinned base Python program. Materialize both unscaled and calibrated coordinate vectors into target-blind checkpoints.",
+      "calibrated_program_replay": "On every one of the 1,536 frozen head/query feature-vector bundles, require the hash-pinned calibrated Python program output to equal exactly the frozen Fisher scalar times the pinned base Python program output before writing the compact checkpoint.",
+      "expected_checkpoint_inventory": {
+        "base_prediction": 64,
+        "final_prediction": 64,
+        "finite_intervention": 128,
+        "fresh_target": 64,
+        "pre_target_total_pt_files": 128,
+        "total_pt_files": 320
+      },
+      "finite_target_phase": "Only after the single global freeze, capture each block's natural V/OV targets fresh from the pinned model and perform the frozen four-arm finite intervention. No predictor is called and no scale is fitted, clipped, selected, or changed after target capture begins.",
+      "forbidden_target_roles": [
+        "fit",
+        "selection",
+        "causal_development",
+        "technical_reserve"
+      ],
+      "global_prediction_freeze": "Before any V or OV target hook is installed, hash all 64 standard phase-1 checkpoints, all 64 compact unscaled-plus-calibrated checkpoints, the exact twelve scales, the base program, and the calibrated program.",
+      "model_internal_computation_boundary": "GPT-2 may compute V and OV internally during an ordinary allowed forward, but before the global freeze no hook captures, stores, or passes V, an OV target, or final-model output probabilities to program code.",
+      "post_freeze_program_lifetime": "Delete both executable base and calibrated program module references before entering target acquisition; Phase 2 consumes only hash-frozen tensors and scales."
+    },
+    "model": {
+      "asset_sha256": {
+        "config.json": "0daed7749b4f02b8f76240d5444551d7b08712dab4d0adb8239c56ba823bb7b4",
+        "merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+        "model.safetensors": "248dfc3911869ec493c76e65bf2fcf7f615828b0254c12b473182f0f81d3a707",
+        "tokenizer.json": "8414cab924d8b9b33013f0d221c5862f365ee9be39c5c2bfae8a5a9e970478a6",
+        "vocab.json": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783"
+      },
+      "id": "openai-community/gpt2",
+      "layer": 10,
+      "queries": [
+        31,
+        47
+      ],
+      "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e"
+    },
+    "one_time_evaluation": {
+      "authorized_output_directory_basename": "gpt2_l10_context_fisher_untouched_final_20260814_001",
+      "evidence_required": "the exact completed finite-selection pass pinned above",
+      "repeat_policy": "Do not rerun, retune, or select based on any scientific outcome. The authorized output path is fresh-only; technical failure requires explicit adjudication and cannot silently become a second scientific attempt.",
+      "terminal_endpoints": {
+        "fail": "UNTOUCHED_FINAL_CONFIRMATORY_FAIL",
+        "pass": "UNTOUCHED_FINAL_CONFIRMATORY_PASS"
+      }
+    },
+    "output_format": "For each frozen QK-selected edge, compare unscaled and per-head Fisher-calibrated twenty-coordinate program reconstructions through exact finite downstream GPT-2 computation. Report block-pooled direct and suffix Fisher/KL recovery, absolute calibrated inference, paired calibrated-minus-unscaled inference, and descriptive per-head metrics.",
+    "phase": "one_time_untouched_final",
+    "program": {
+      "semantics": {
+        "basis": "selected_unembedding_rows",
+        "decoder": "fp64_thin_qr_minimum_norm",
+        "maximum_basis_condition": 100000000.0,
+        "mixed_support_rule": "maximum_query_or_source_probability",
+        "rank_relative_tolerance": 1e-12,
+        "reads_final_output_probabilities": false,
+        "reads_natural_ov_as_input": false,
+        "source_rule": "qk_argmax_attention",
+        "supports": [
+          "query",
+          "source",
+          "mixed"
+        ],
+        "top_k": 20,
+        "unit_target": "V_source_head @ W_O_head"
+      }
+    },
+    "program_artifact": {
+      "path": "results/experiments/gpt2_l10_context_program_fit/development_fit_v2/synthesized_program.py",
+      "program_fingerprint": "f0d4ef3b46c233072afd3bc5ce917b64b3b09b6d9a8dc8ea2ddb9bcad450c0b1",
+      "sha256": "437f2eec85f94f704e51896cc8dc074098dfbe31cbcfb0d0d1ce07c90f88d69d"
+    },
+    "schema_version": 1,
+    "software": {
+      "numpy": "2.2.6",
+      "scikit-learn": "1.6.1",
+      "torch": "2.5.1+cu124",
+      "transformers": "5.9.0"
+    },
+    "stopping_rule": "Run all and only the 64 untouched-final blocks once with the fully frozen method. A pass or fail is terminal for this exact scalar-calibration branch. Do not tune, retry, or open technical-reserve targets based on scientific outcomes.",
+    "untouched_final_gate": {
+      "absolute_calibrated_direct_fisher_one_sided_95pct_lower": 0.0,
+      "absolute_calibrated_direct_kl_one_sided_95pct_lower": 0.0,
+      "absolute_calibrated_suffix_fisher_one_sided_95pct_lower": 0.0,
+      "paired_direct_fisher_one_sided_95pct_lower": 0.0,
+      "paired_direct_kl_one_sided_95pct_lower": 0.0,
+      "paired_suffix_fisher_one_sided_95pct_lower": -0.01,
+      "resampling_unit": "block"
+    }
+  },
+  "scale_fingerprint": "f9f47d4de37c1b430a4a029bbb6e83ab82ef70b548661571f2ea51819f859c0b",
+  "schema_version": 1
+}

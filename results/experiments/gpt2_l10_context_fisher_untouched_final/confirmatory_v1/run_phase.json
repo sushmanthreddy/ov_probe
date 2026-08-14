@@ -1,0 +1,8 @@
+{
+  "checkpoint_files": 320,
+  "phase": "complete",
+  "prediction_freeze_sha256": "66472699d842d8848caa7e1b8329f71a7882459bffb920b8d4bfffc48d7d0a3a",
+  "prediction_freeze_written": true,
+  "scientific_endpoint": "UNTOUCHED_FINAL_CONFIRMATORY_PASS",
+  "untouched_final_blocks_exposed": 64
+}

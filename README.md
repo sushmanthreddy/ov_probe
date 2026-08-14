@@ -87,34 +87,52 @@ activation-conditional basis result, not text-to-OV program synthesis or a
 whole-head characterization. Complete outputs, provenance, and plots are in
 `results/experiments/gpt2_l10_causal_sparse_replacement/`.
 
-The next GPT-2-only stage removes the natural OV edge from the predictor. A
-pure-Python context program now reads only token/position metadata, the QK
-argmax source and attention weight, and query/source pre-OV logit-lens
-probabilities. It emits 20 signed coordinates in raw tied-unembedding rows;
-an FP64 decoder lifts those coordinates into residual space. The frozen fit
-used 512 WikiText blocks, selected one Ridge/tree and query/source/mixed
-support per head on 64 separate blocks, and was then causally evaluated on 64
-new development blocks (4,096 tokens; 1,536 head-edge interventions).
+The final GPT-2-only stage removes the natural OV edge from the predictor. A
+pure-Python context program reads token/position metadata, the QK-argmax source
+and attention weight, and query/source pre-OV logit-lens probabilities. It
+emits 20 `(token_id, signed_amplitude)` coordinates in raw tied-unembedding
+rows; an FP64 decoder lifts them into residual space. The base fit used 512
+WikiText blocks and selected one Ridge/tree plus query/source/mixed support per
+head on 64 separate blocks.
 
-The result is mixed and scientifically useful. On the causal-development
-blocks, block-pooled residual recovery was `1.936%` (95% CI
-`[1.533%, 2.338%]`). Direct Fisher recovery was `1.810%`
-(`[-1.439%, 5.571%]`) and direct KL recovery was `1.785%`
-(`[-1.452%, 5.527%]`), so absolute downstream recovery is not established.
-Paired comparisons nevertheless beat static, position-only, and wrong-head
-programs. A like-for-like equal-head residual diagnostic remained almost
-unchanged from selection (`2.730%` to `2.737%`), showing that the coordinate
-mapping generalized even though residual accuracy did not ensure causal
-accuracy. Heads 4 and 8 make the mismatch explicit: each recovered about
-`9.8%` of residual energy but had strongly negative Fisher recovery.
+The first causal-development result correctly exposed objective mismatch.
+Residual recovery was `1.936%`, but direct Fisher recovery was only `1.810%`
+with a 95% interval crossing zero. A Fisher-aligned refinement therefore left
+the entire program fixed and learned only twelve nonnegative head scalars on
+the original 512 fit blocks. Exact finite intervention on the 64 development-
+selection blocks confirmed that calibration before the final partition was
+opened.
 
-This is the first leakage-safe context-to-sparse-OV program in this workstream,
-not a full OV or QK+OV characterization. The untouched-final partition remains
-sealed while the next method moves from residual-L2 selection toward a
-Jacobian/Fisher-aligned objective. See the
+The one-time untouched evaluation has now completed on all 64 final blocks
+(4,096 tokens; 1,536 QK-selected head edges; 3,072 replacement rows). The
+calibrated program recovered `3.581%` of direct Fisher effect, `3.418%` of
+direct KL effect, and `3.539%` of suffix Fisher effect. Their one-sided 95%
+lower bounds were `1.580%`, `1.445%`, and `1.562%`. Against the identical
+unscaled program, paired gains were `+2.986`, `+2.902`, and `+3.361`
+percentage points; all six predeclared terminal gates passed. Predictions were
+globally frozen before any target capture, and an independent replay exactly
+reproduced every metric and bootstrap value; the exact 343-file inventory and
+all declared artifact hashes also matched.
+
+This is a genuine held-out calibration result, but not a full solution: about
+`96.4%` of downstream Fisher/KL effect remains unrecovered. It covers one
+QK-selected edge per head at two positions in GPT-2 layer 10, not whole heads,
+all positions, full OV grounding, QK+OV composition, generation, or another
+model. The final data are now exposed, so this scalar-calibration branch is
+closed without retuning or rerunning it. See the
 [fit result](results/experiments/gpt2_l10_context_program_fit/development_fit_v2/README.md),
-[centered-basis diagnostic](results/experiments/gpt2_l10_context_basis_conditioning/post_failure_development_diagnostic_v1/README.md),
-and [causal-development result](results/experiments/gpt2_l10_context_program_causal/development_v1/README.md).
+[causal-development result](results/experiments/gpt2_l10_context_program_causal/development_v1/README.md),
+[Fisher proxy calibration](results/experiments/gpt2_l10_context_fisher_calibration/development_proxy_v1/README.md),
+[finite development confirmation](results/experiments/gpt2_l10_context_fisher_finite_selection/development_v1/README.md),
+and [one-time untouched result](results/experiments/gpt2_l10_context_fisher_untouched_final/confirmatory_v1/README.md).
+
+### Terminal Fisher-calibrated context-program result
+
+![Untouched-final absolute recovery](results/experiments/gpt2_l10_context_fisher_untouched_final/confirmatory_v1/figures/01_absolute_recovery.png)
+
+![All six untouched-final gates](results/experiments/gpt2_l10_context_fisher_untouched_final/confirmatory_v1/figures/02_terminal_gates.png)
+
+![Development and untouched-final calibration evidence](results/experiments/gpt2_l10_context_fisher_untouched_final/confirmatory_v1/figures/03_finite_vs_final.png)
 
 ### Context-program causal result
 

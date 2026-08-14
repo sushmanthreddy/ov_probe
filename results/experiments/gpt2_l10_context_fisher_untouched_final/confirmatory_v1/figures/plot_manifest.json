@@ -1,0 +1,205 @@
+{
+  "analysis_name": "gpt2-l10-context-fisher-untouched-final-plots-v1",
+  "bootstrap_replay_passed": true,
+  "claim_boundary": "One-time untouched-final evaluation of the frozen GPT-2 layer-10 sparse-coordinate OV program and its twelve already frozen Fisher scales. It evaluates all and only 64 untouched-final blocks after a global target-blind prediction freeze. A pass or fail is final evidence for this exact GPT-2 single-edge method, not permission to retune or repeat it. It is not a whole-head interpretation, full OV grounding, QK+OV composition, generation evaluation, cross-model result, or characterization of frontier-model safety mechanisms.",
+  "environment": {
+    "matplotlib": "3.10.0",
+    "numpy": "2.4.6",
+    "python": "3.11.11"
+  },
+  "finite_selection_metrics": {
+    "direct_fisher_recovery": {
+      "calibrated_absolute": {
+        "estimate": 0.07133929335122656,
+        "one_sided_lower_95": 0.04409905232176429,
+        "two_sided_ci_95": [
+          0.039369686951476406,
+          0.10836433266344402
+        ]
+      },
+      "paired_calibrated_minus_unscaled": {
+        "estimate": 0.019784614119270606,
+        "one_sided_lower_95": 0.01244981379567278,
+        "positive_blocks": 49,
+        "two_sided_ci_95": [
+          0.010955879179559166,
+          0.028566658196175078
+        ]
+      },
+      "unscaled_absolute": {
+        "estimate": 0.05155467923195595,
+        "one_sided_lower_95": 0.02009293489741016,
+        "two_sided_ci_95": [
+          0.014557134102769551,
+          0.09418385314288341
+        ]
+      }
+    },
+    "direct_kl_recovery": {
+      "calibrated_absolute": {
+        "estimate": 0.07276599636168705,
+        "one_sided_lower_95": 0.04456930587922377,
+        "two_sided_ci_95": [
+          0.04007149476113219,
+          0.11028194123452222
+        ]
+      },
+      "paired_calibrated_minus_unscaled": {
+        "estimate": 0.020180927247293926,
+        "one_sided_lower_95": 0.01299933559186073,
+        "positive_blocks": 51,
+        "two_sided_ci_95": [
+          0.01161178829019139,
+          0.02877295293383706
+        ]
+      },
+      "unscaled_absolute": {
+        "estimate": 0.05258506911439313,
+        "one_sided_lower_95": 0.020740638572629755,
+        "two_sided_ci_95": [
+          0.015003956064068728,
+          0.0954159623645513
+        ]
+      }
+    },
+    "suffix_fisher_recovery": {
+      "calibrated_absolute": {
+        "estimate": 0.070249017783374,
+        "one_sided_lower_95": 0.043045058685265376,
+        "two_sided_ci_95": [
+          0.038306216656584464,
+          0.10720577150830596
+        ]
+      },
+      "paired_calibrated_minus_unscaled": {
+        "estimate": 0.022975642479848978,
+        "one_sided_lower_95": 0.015446470100873844,
+        "positive_blocks": 53,
+        "two_sided_ci_95": [
+          0.01398853251602111,
+          0.031990196253639205
+        ]
+      },
+      "unscaled_absolute": {
+        "estimate": 0.04727337530352503,
+        "one_sided_lower_95": 0.015887841123670584,
+        "two_sided_ci_95": [
+          0.009969530316391376,
+          0.08987256380152972
+        ]
+      }
+    }
+  },
+  "output_sha256": {
+    "01_absolute_recovery.png": "93a0d3a656872b2bb24e53739a1203cbfd1867439d5d26cd47bea88464165e62",
+    "02_terminal_gates.png": "fac4bf471bbe70606494f8cdfce514d1b9db943ac980df918ae32434bf0b47c7",
+    "03_finite_vs_final.png": "1dcb87f395df333d5ebf962a5a6d49727b8cb892e7ad9ede73b0064e6adf3e04",
+    "04_blockwise_paired_gains.png": "964c86348eb6132f5619c8bc71aa22d2e55f636f1f8dcdcd88044148dd9b6a34"
+  },
+  "plots": {
+    "01_absolute_recovery.png": "Untouched-final calibrated and unscaled absolute recovery with two-sided 95% block-bootstrap intervals.",
+    "02_terminal_gates.png": "Observed one-sided 95% lower bounds and the six strict terminal thresholds.",
+    "03_finite_vs_final.png": "Finite-selection and untouched-final absolute recoveries and paired gains; descriptive across independent partitions.",
+    "04_blockwise_paired_gains.png": "Untouched-final blockwise calibrated-minus-unscaled paired-gain distributions."
+  },
+  "replay_command": "python code/plot_results.py --result-dir .",
+  "schema_version": 1,
+  "scientific_endpoint": "UNTOUCHED_FINAL_CONFIRMATORY_PASS",
+  "script_sha256": "4bc25e9274e104c0cf71607b8348cc196d7dd5c83809935e03edc5a85cd77242",
+  "source_analysis_fingerprints": {
+    "finite_selection": "148f15305b8d81371a873686e2bda1153af8ae1647d2849807d48c00e668d152",
+    "untouched_final": "83128fcffa1e318ee480f370dab66a801d13a21c4a9f3e085306ee37f47736d2"
+  },
+  "source_sha256": {
+    "aggregate.json": "c0db90b58d726202b4f1cae35c10cb8581ab96a77943b3634bdb856ebf8dfa9b",
+    "comparison/finite_selection/aggregate.json": "e56f055ee5f3f5e8e757b75b252a79946de4dabb7498ceed31b3f0d199589b4a",
+    "comparison/finite_selection/manifest.json": "5d73d71205b3922085bfe2e99702c7514265297f811357ccc48cb1ecb4791bbe",
+    "comparison/finite_selection/summary.json": "ae86f3b9a09214d73de16e7dee2e8e140e2663396f4147303a5812870725f470",
+    "manifest.json": "aab4d0e29856b6b791d8e8e1514d80e7f72c6732479333fa20c0479143c13eff",
+    "summary.json": "d8173cfe2f14a594be7132bc637c6273f658699425d04581eed8ccd3d1f04a3f"
+  },
+  "terminal_gate_replay_passed": true,
+  "untouched_final_metrics": {
+    "direct_fisher_recovery": {
+      "calibrated_absolute": {
+        "estimate": 0.035805979697147966,
+        "one_sided_lower_95": 0.015803746693689186,
+        "two_sided_ci_95": [
+          0.012306931450880805,
+          0.06166121519703085
+        ]
+      },
+      "paired_calibrated_minus_unscaled": {
+        "estimate": 0.02985957611056807,
+        "one_sided_lower_95": 0.016177601819082694,
+        "positive_blocks": 45,
+        "two_sided_ci_95": [
+          0.013715205709099124,
+          0.04546722457150177
+        ]
+      },
+      "unscaled_absolute": {
+        "estimate": 0.005946403586579902,
+        "one_sided_lower_95": -0.022896468519948903,
+        "two_sided_ci_95": [
+          -0.028279082002330015,
+          0.042806530348243985
+        ]
+      }
+    },
+    "direct_kl_recovery": {
+      "calibrated_absolute": {
+        "estimate": 0.03417882719564938,
+        "one_sided_lower_95": 0.01444710144028659,
+        "two_sided_ci_95": [
+          0.011178018817727182,
+          0.060052206283815135
+        ]
+      },
+      "paired_calibrated_minus_unscaled": {
+        "estimate": 0.029020490389243182,
+        "one_sided_lower_95": 0.014516618662508642,
+        "positive_blocks": 45,
+        "two_sided_ci_95": [
+          0.01166211708353832,
+          0.045140950219372554
+        ]
+      },
+      "unscaled_absolute": {
+        "estimate": 0.005158336806406191,
+        "one_sided_lower_95": -0.024103878399251308,
+        "two_sided_ci_95": [
+          -0.029455576788511514,
+          0.04285876127920682
+        ]
+      }
+    },
+    "suffix_fisher_recovery": {
+      "calibrated_absolute": {
+        "estimate": 0.03538824945364905,
+        "one_sided_lower_95": 0.015621679229787648,
+        "two_sided_ci_95": [
+          0.011934533209367165,
+          0.06100459459502074
+        ]
+      },
+      "paired_calibrated_minus_unscaled": {
+        "estimate": 0.033605205215171075,
+        "one_sided_lower_95": 0.019852686064111013,
+        "positive_blocks": 48,
+        "two_sided_ci_95": [
+          0.01722932789504474,
+          0.04930185487221117
+        ]
+      },
+      "unscaled_absolute": {
+        "estimate": 0.001783044238477978,
+        "one_sided_lower_95": -0.02707878918974551,
+        "two_sided_ci_95": [
+          -0.03232767571130746,
+          0.038432861539775036
+        ]
+      }
+    }
+  }
+}

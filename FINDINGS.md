@@ -1646,3 +1646,116 @@ calibrate program amplitudes without exposing a target at inference time? Will
 that refinement show positive absolute finite Fisher/KL recovery before the
 untouched-final partition is opened exactly once? Does a different sparse
 basis avoid the exact-amplitude diagnostic's harmful off-support tail?
+
+## [2026-08-14] Frozen Fisher calibration passes the one-time untouched GPT-2 evaluation
+
+### OBSERVED
+
+The follow-up kept the base context program, its per-head support/model choices,
+and all twelve nonnegative scalar calibrations frozen. The scalars were fitted
+with an exact FP64 categorical-Fisher objective on the original 512 fit blocks.
+Before opening the final partition, exact finite intervention on the 64
+development-selection blocks confirmed a calibrated-minus-unscaled gain of
+`+0.019785` in direct Fisher recovery (one-sided lower bound `+0.012450`),
+`+0.020181` in direct KL recovery (lower `+0.012999`), and `+0.022976` in suffix
+Fisher recovery (lower `+0.015446`). That development-only check passed all
+three frozen gates.
+
+The terminal Kubernetes job
+`ov-gpt2-l10-context-fisher-final-20260814-001` then evaluated all and only 64
+untouched-final WikiText blocks on one NVIDIA H200. This comprised 4,096
+tokens, 1,536 QK-selected head-edge cases, and 3,072 replacement rows. The
+process materialized and hash-froze both calibrated and unscaled predictions
+for all blocks before capturing any V/OV target. It opened zero fit, selection,
+causal-development, or technical-reserve target blocks.
+
+The calibrated program's absolute direct Fisher recovery was `0.035806`
+(95% interval `[0.012307,0.061661]`; one-sided lower bound `0.015804`; 39/64
+blocks positive). Direct KL recovery was `0.034179`
+(`[0.011178,0.060052]`; lower `0.014447`; 39/64 positive), and suffix Fisher
+recovery was `0.035388` (`[0.011935,0.061005]`; lower `0.015622`; 40/64
+positive). The identical unscaled base program reached only `0.005946`,
+`0.005158`, and `0.001783` on those three metrics, with every corresponding
+95% interval crossing zero.
+
+Block-paired calibrated-minus-unscaled gains were `+0.029860` for direct
+Fisher (95% interval `[+0.013715,+0.045467]`; one-sided lower `+0.016178`;
+45/64 positive), `+0.029020` for direct KL
+(`[+0.011662,+0.045141]`; lower `+0.014517`; 45/64 positive), and `+0.033605`
+for suffix Fisher (`[+0.017229,+0.049302]`; lower `+0.019853`; 48/64
+positive). All six predeclared terminal gates passed: three positive absolute
+lower bounds, two positive direct calibrated-gain lower bounds, and suffix
+Fisher calibrated-gain noninferiority above the `-0.01` margin. The scientific
+endpoint is therefore `UNTOUCHED_FINAL_CONFIRMATORY_PASS`.
+
+The held-out magnitude is smaller than on the development finite-selection
+partition: calibrated direct Fisher recovery fell from `0.071339` to
+`0.035806`. The paired gain increased from `+0.019785` to `+0.029860` because
+unscaled recovery fell more sharply, from `0.051555` to `0.005946`. This is a
+replicated calibration advantage, not evidence of high absolute faithfulness.
+Metric geometry still matters: calibration improved every Fisher/KL paired
+contrast, but residual-L2 recovery was lower for calibrated than unscaled
+predictions (`0.017951` versus `0.021546`). Direct and suffix TV recovery for
+the calibrated program were `0.004739` and `-0.004703`, with intervals crossing
+zero.
+
+The result is heterogeneous across heads. Descriptively, calibration repaired
+large negative unscaled direct-Fisher estimates for H0, H4, and H8 by
+approximately `+0.146`, `+0.258`, and `+0.476`; H7 remained negative at
+`-0.065`, and H6 changed by `-0.002`. These head-normalized percentages are
+not additive and their exploratory intervals are not multiplicity corrected;
+the terminal decision uses block-pooled Fisher energy across all heads.
+
+Independent replay reproduced all 2,304 block-metric cells, 27,648 per-head
+block-metric cells, 36 aggregate fields, 18 paired fields, and 432 per-head
+aggregate fields exactly from the 3,072 case rows. The shared 20,000-draw
+bootstrap matrix rehashed to
+`20da8af45eb5ca8fc25d6d91f0a62c91312a9ed664ef83640f86b3ce9dba448b`.
+All 343 artifact files were declared exactly and all declared hashes matched:
+18 compact outputs, four copied fit-provenance files, 64 base predictions, 64
+final predictions, 64 fresh targets, 128 intervention checkpoints, and the
+manifest. The job succeeded with zero container restarts. Maximum realized
+shift error was `1.91e-6`, same-batch natural error was exactly zero, maximum
+natural relative-L2 error was `2.73e-6`, and the minimum natural cosine was
+`0.9999999999965`.
+
+One immutable audit-table field has a non-primary reporting defect. The 1,536
+calibrated rows in `reconstruction_lift_audit.csv` duplicate the unscaled
+`reconstruction_l2_norm` value rather than displaying the scale-adjusted norm.
+That descriptive field is not used by the intervention, case metrics,
+aggregates, bootstrap, or terminal gates. Separately stored calibrated
+coordinates, realized shifts, and arm-specific energies all passed their exact
+checks, so this issue does not affect the numerical results or endpoint.
+
+### INTERPRETATION
+
+Inference, high confidence for this frozen estimand: a simple head-specific
+scalar learned in categorical-Fisher geometry fixes a real amplitude mismatch
+in the context-to-sparse-OV program. The gain survives exact finite forward
+passes, downstream suffix propagation, and a one-time target-blind evaluation
+on 64 untouched blocks. This is stronger than the earlier development result,
+where absolute Fisher/KL recovery was unresolved.
+
+The positive endpoint remains deliberately narrow. The program recovers only
+about `3.6%` of the ablated downstream Fisher/KL effect, so roughly `96.4%`
+remains unexplained under this metric. It emits 20 `(token_id,
+signed_amplitude)` coordinates for one QK-argmax edge per head at q31/q47 in
+GPT-2 layer 10. It is not a whole-head replacement, all-position program, full
+OV grounding, QK+OV composition, generation evaluation, cross-model result,
+or safety-mechanism audit. The predictor also uses natural QK routing and
+pre-OV logit-lens probabilities, so it is context-conditioned rather than a
+raw-text-only symbolic explanation.
+
+The untouched-final result is terminal for this exact scalar-calibration
+branch. Its targets are now exposed; neither the program nor the scales may be
+retuned and this endpoint must not be rerun or replaced with reserve blocks.
+
+### OPEN QUESTIONS
+
+The unresolved research problem is structural rather than another scalar
+tuning problem: how can a program predict support and residual-space effects
+that account for the missing approximately 96% of downstream causal energy?
+A future, separately preregistered branch could learn a richer Fisher-aligned
+decoder, model more than one source edge and two query positions, or aggregate
+edge programs into a whole-head computation. Those are new experiments, not
+continuations or repairs of this completed endpoint.

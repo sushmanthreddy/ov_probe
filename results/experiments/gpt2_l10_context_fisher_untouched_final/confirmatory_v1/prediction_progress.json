@@ -1,0 +1,7 @@
+{
+  "base_prediction_checkpoints": 64,
+  "completed_blocks": 64,
+  "final_prediction_checkpoints": 64,
+  "role": "untouched_final",
+  "target_captures": 0
+}
