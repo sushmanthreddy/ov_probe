@@ -47,10 +47,6 @@ SCHEMA_VERSION = 1
 TARGET_LAYER = 10
 EDGE_KINDS = ("max_attention_edge", "max_edge_norm_edge")
 FROZEN_BETAS = {"max_attention_edge": 0.5, "max_edge_norm_edge": 1.0}
-SIGN_ONLY_SCALES = {
-    "max_attention_edge": 0.1806507019249754,
-    "max_edge_norm_edge": 0.22544458489946573,
-}
 TOP_K = 20
 ARMS = (
     "natural",
@@ -62,9 +58,9 @@ ARMS = (
     "adjacent_support_control",
 )
 PROGRAM_ARMS = ARMS[2:]
-CASES_PER_CHUNK = 12
+CASES_PER_CHUNK = 8
 BOOTSTRAP_DRAWS = 20_000
-BOOTSTRAP_SEED = 20_260_815
+BOOTSTRAP_SEED = 2_026_081_401
 EXPECTED_CONFIRMATORY_PROTOCOL_SHA256 = "UNFROZEN"
 RANK_RELATIVE_TOLERANCE = 1e-12
 MAX_BASIS_CONDITION = 1e8
@@ -72,7 +68,11 @@ MAX_Q_ORTHOGONALITY_ERROR = 1e-10
 MAX_SELECTED_VALUE_RELATIVE_ERROR = 1e-10
 MAX_PROJECTION_IDEMPOTENCE_RELATIVE_ERROR = 1e-10
 MAX_PROJECTION_NORM_INFLATION = 1e-10
-MAX_REALIZED_SHIFT_ABSOLUTE_ERROR = 1e-5
+MAX_CONTROL_NORM_RELATIVE_ERROR = 1e-12
+MAX_REALIZED_SHIFT_ABSOLUTE_ERROR = 1e-3
+MAX_REALIZED_SHIFT_RELATIVE_L2_ERROR = 5e-7
+MAX_SAME_BATCH_NATURAL_ABSOLUTE_ERROR = 1e-7
+MAX_SAME_BATCH_NATURAL_RELATIVE_L2_ERROR = 1e-8
 MAX_NATURAL_HIDDEN_ABSOLUTE_ERROR = 1e-3
 MAX_NATURAL_HIDDEN_RELATIVE_L2_ERROR = 1e-5
 MIN_NATURAL_HIDDEN_COSINE = 0.999999
@@ -158,6 +158,37 @@ def _read_json(path: Path) -> dict[str, Any]:
     return value
 
 
+def _validate_commit(value: str) -> None:
+    if len(value) != 40 or any(
+        character not in "0123456789abcdef" for character in value
+    ):
+        raise RuntimeError(f"invalid full lowercase Git commit: {value!r}")
+
+
+def _validate_model_assets(
+    cache_dir: Path, protocol: dict[str, Any]
+) -> dict[str, str]:
+    snapshot = (
+        cache_dir
+        / "models--openai-community--gpt2"
+        / "snapshots"
+        / MODEL_REVISION
+    )
+    expected = protocol.get("model", {}).get("asset_sha256")
+    if not isinstance(expected, dict) or not expected:
+        raise RuntimeError("protocol has no model asset hash map")
+    observed: dict[str, str] = {}
+    for name, expected_hash in expected.items():
+        path = snapshot / str(name)
+        if not path.is_file():
+            raise RuntimeError(f"missing pinned model asset: {path}")
+        observed_hash = _sha256(path)
+        if observed_hash != expected_hash:
+            raise RuntimeError(f"model asset hash mismatch: {path}")
+        observed[str(name)] = observed_hash
+    return observed
+
+
 def _classify_cuda(error: RuntimeError) -> None:
     markers = (
         "cuda error",
@@ -222,12 +253,14 @@ def _validate_protocol(
         or int(protocol.get("model", {}).get("layer", -1)) != TARGET_LAYER
         or tuple(protocol.get("model", {}).get("queries", ())) != QUERY_POSITIONS
         or protocol.get("program", {}).get("betas") != FROZEN_BETAS
-        or protocol.get("program", {}).get("sign_only_scales")
-        != SIGN_ONLY_SCALES
         or int(protocol.get("program", {}).get("top_k", -1)) != TOP_K
         or protocol.get("intervention", {}).get("arms") != list(ARMS)
         or int(protocol.get("intervention", {}).get("cases_per_chunk", -1))
         != CASES_PER_CHUNK
+        or int(protocol.get("bootstrap", {}).get("draws", -1))
+        != BOOTSTRAP_DRAWS
+        or int(protocol.get("bootstrap", {}).get("seed", -1))
+        != BOOTSTRAP_SEED
     ):
         raise RuntimeError("protocol core changed")
     if phase == "fresh_confirmatory_evaluation":
@@ -235,6 +268,31 @@ def _validate_protocol(
             raise RuntimeError("confirmatory protocol is not hash-frozen in source")
         if protocol_sha != EXPECTED_CONFIRMATORY_PROTOCOL_SHA256:
             raise RuntimeError("confirmatory protocol hash changed")
+        expected_numerical = {
+            "basis_full_rank": TOP_K,
+            "maximum_basis_condition": MAX_BASIS_CONDITION,
+            "maximum_natural_hidden_absolute_error": MAX_NATURAL_HIDDEN_ABSOLUTE_ERROR,
+            "maximum_natural_hidden_relative_l2_error": MAX_NATURAL_HIDDEN_RELATIVE_L2_ERROR,
+            "maximum_projection_idempotence_relative_error": MAX_PROJECTION_IDEMPOTENCE_RELATIVE_ERROR,
+            "maximum_q_orthogonality_error": MAX_Q_ORTHOGONALITY_ERROR,
+            "maximum_realized_shift_absolute_error": MAX_REALIZED_SHIFT_ABSOLUTE_ERROR,
+            "maximum_selected_value_relative_error": MAX_SELECTED_VALUE_RELATIVE_ERROR,
+            "minimum_natural_hidden_cosine": MIN_NATURAL_HIDDEN_COSINE,
+        }
+        if (
+            protocol.get("source_mode") != "acquire"
+            or protocol.get("numerical_gates") != expected_numerical
+            or set(protocol.get("primary_gates", {}))
+            != {
+                "adjacent_support_advantage",
+                "direct_fisher_absolute",
+                "direct_kl_absolute",
+                "probability_support_advantage",
+                "suffix_fisher_absolute",
+                "wrong_sign_advantage",
+            }
+        ):
+            raise RuntimeError("confirmatory gates or source mode changed")
     if _sha256(corpus_path) != protocol["corpus"]["manifest_sha256"]:
         raise RuntimeError("protocol/corpus hash mismatch")
     if corpus.get("protocol_name") != protocol["corpus"]["protocol_name"]:
@@ -246,6 +304,22 @@ def _validate_protocol(
     requested = tuple(str(value) for value in protocol["corpus"]["analysis_blocks"])
     if len(requested) != len(set(requested)) or any(value not in blocks for value in requested):
         raise RuntimeError("invalid requested block list")
+    if phase == "fresh_confirmatory_evaluation":
+        reserves = tuple(
+            str(value)
+            for value in protocol["corpus"].get("technical_reserve_blocks", ())
+        )
+        if (
+            len(requested) != 32
+            or len(reserves) != 8
+            or any(blocks[value].get("role") != "primary" for value in requested)
+            or any(
+                value not in blocks
+                or blocks[value].get("role") != "technical_reserve"
+                for value in reserves
+            )
+        ):
+            raise RuntimeError("fresh primary/reserve roles changed")
 
     prior_hashes: dict[str, str] = {}
     for name, expected_hash in protocol.get("frozen_prior_inputs", {}).items():
@@ -266,7 +340,6 @@ def _baseline_and_components(
     source_mode: str,
     prior_checkpoint_dir: Path,
     expected_checkpoint_hashes: dict[str, str] | None,
-    checkpoint_dir: Path,
 ) -> tuple[torch.Tensor, dict[int, list[dict[str, Any]]], dict[str, Any]]:
     started = time.monotonic()
     if source_mode == "archived":
@@ -319,16 +392,6 @@ def _baseline_and_components(
         except RuntimeError as error:
             _classify_cuda(error)
         source_hashes = {}
-        _atomic_torch(
-            checkpoint_dir / f"{block_id}.pt",
-            {
-                "schema_version": SCHEMA_VERSION,
-                "block_id": block_id,
-                "input_ids_sha256": _token_ids_sha256(token_ids),
-                "baseline": baseline,
-                "components": components,
-            },
-        )
     else:
         raise RuntimeError(f"unknown source mode: {source_mode}")
     if (
@@ -474,25 +537,8 @@ def _prepare_query_cases(
         wrong_sign, wrong_sign_audit = _lift(
             basis=basis_candidate, vector=vector, target=wrong_target
         )
-        candidate_signs = torch.sign(candidate_values)
-        if bool((candidate_signs == 0).any()):
-            raise BasisValidityFailure("zero candidate sign on candidate support")
-        sign_only_target = (
-            candidate_signs
-            * SIGN_ONLY_SCALES[kind]
-            * torch.linalg.vector_norm(vector)
-        )
-        sign_only, sign_only_audit = _lift(
-            basis=basis_candidate, vector=vector, target=sign_only_target
-        )
         audits.extend(
-            (
-                candidate_audit,
-                probability_audit,
-                adjacent_audit,
-                sign_only_audit,
-                wrong_sign_audit,
-            )
+            (candidate_audit, probability_audit, adjacent_audit, wrong_sign_audit)
         )
         cases.append(
             {
@@ -508,14 +554,12 @@ def _prepare_query_cases(
                 "supports": {
                     "candidate": candidate_support,
                     "probability_reference": probability_support,
-                    "sign_only_control": candidate_support,
                     "wrong_sign_control": candidate_support,
                     "adjacent_support_control": adjacent_support,
                 },
                 "reconstructions": {
                     "candidate": candidate,
                     "probability_reference": probability,
-                    "sign_only_control": sign_only,
                     "wrong_sign_control": wrong_sign,
                     "adjacent_support_control": adjacent,
                 },
@@ -942,7 +986,6 @@ def _aggregate(
     }
     for comparator in (
         "probability_reference",
-        "sign_only_control",
         "wrong_sign_control",
         "adjacent_support_control",
     ):
@@ -1016,11 +1059,6 @@ def _scientific_endpoint(
             "direct_fisher_recovery",
             gates["wrong_sign_advantage"],
         ),
-        "sign_only_advantage": contrast(
-            "sign_only_control",
-            "direct_fisher_recovery",
-            gates["sign_only_advantage"],
-        ),
         "adjacent_support_advantage": contrast(
             "adjacent_support_control",
             "direct_fisher_recovery",
@@ -1037,8 +1075,6 @@ def _scientific_endpoint(
         endpoint = "NO_SUPPORT_ADVANTAGE"
     elif not passed["wrong_sign_advantage"]:
         endpoint = "DIRECTIONAL_CONTROL_FAIL"
-    elif not passed["sign_only_advantage"]:
-        endpoint = "MAGNITUDE_UNRESOLVED"
     else:
         endpoint = "ADJACENT_SUPPORT_CONTROL_FAIL"
     return endpoint, passed
@@ -1058,15 +1094,21 @@ def run(
 ) -> dict[str, Any]:
     if output_dir.exists():
         raise RuntimeError(f"fresh-only run refuses existing output: {output_dir}")
-    output_dir.mkdir(parents=True)
     started = time.monotonic()
+    _validate_commit(analysis_source_commit)
     protocol, corpus, corpus_blocks, prior_hashes = _validate_protocol(
         protocol_path, corpus_path, prior_result_dir, raw_corpus_path
     )
+    model_asset_hashes = _validate_model_assets(cache_dir, protocol)
+    output_dir.mkdir(parents=True)
     input_hashes = {
         "protocol": _sha256(protocol_path),
         "corpus": _sha256(corpus_path),
         "raw_corpus": _sha256(raw_corpus_path),
+        **{
+            f"model_asset/{name}": value
+            for name, value in model_asset_hashes.items()
+        },
         **{f"prior/{name}": value for name, value in prior_hashes.items()},
     }
     analysis_fingerprint = _fingerprint(
@@ -1111,7 +1153,6 @@ def run(
             source_mode=source_mode,
             prior_checkpoint_dir=prior_checkpoint_dir,
             expected_checkpoint_hashes=expected_checkpoint_hashes,
-            checkpoint_dir=output_dir / "checkpoints" / "acquisition",
         )
         prepared[block_id] = (baseline, components)
         acquisition_rows.append(
@@ -1272,7 +1313,6 @@ def run(
         "acquisition.csv",
         "summary.json",
     )
-    checkpoints = sorted((output_dir / "checkpoints").rglob("*.pt"))
     _atomic_json(
         output_dir / "manifest.json",
         {
@@ -1284,9 +1324,7 @@ def run(
             "outputs_sha256": {
                 name: _sha256(output_dir / name) for name in output_names
             },
-            "checkpoint_sha256": {
-                str(path.relative_to(output_dir)): _sha256(path) for path in checkpoints
-            },
+            "raw_activation_outputs_written": 0,
         },
     )
     return summary

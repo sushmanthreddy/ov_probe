@@ -91,3 +91,8 @@ method choice, or design decision.
 [2026-08-14] Run the fresh GPT-2 layer-10 edge experiment as Kubernetes Job ov-gpt2-l10-edge-pareto-20260814-001 on one H200 from immutable source commit 7b24e40f25fdbf6af5c6f860c82b8e853ddfbf4b | source: human
 [2026-08-14] Accept L10_EDGE_PARETO_PASS after all four scientific gates, all six numerical gates, and all artifact hashes pass on 32 primary blocks with no reserves or retries | source: repo
 [2026-08-14] Terminate the scalar-DLA beta branch without retuning on the fresh blocks; retain the result as a narrow probability-conditioned signed OV-edge readout rather than a full OV replacement or QK+OV characterization | source: agent
+[2026-08-14] Define a causal compression lift by matching selected probability-centered tied-unembedding coordinates with an FP64 thin-QR minimum-norm residual reconstruction, then replace one natural edge at the layer-10 c_proj output | source: agent
+[2026-08-14] Use the completed 32-block Pareto corpus only as development data for causal gates; reserve a non-overlapping 32+8 WikiText validation-split sample for confirmation | source: agent
+[2026-08-14] Run the successful six-arm causal development experiment as Kubernetes Job ov-gpt2-l10-causal-dev-20260814-003 from immutable source commit 336fa70fe881323702d96e7edb3352e0196384a2 | source: human
+[2026-08-14] Retire the optional fixed-amplitude sign-only control after the identity-audit family stopped three development attempts; do not relax its float32 thresholds a fourth time or use it in confirmation | source: agent
+[2026-08-14] Require fresh causal compression to show absolute direct and suffix recovery plus paired advantages over probability support, wrong signs, and adjacent-head-selected support | source: agent

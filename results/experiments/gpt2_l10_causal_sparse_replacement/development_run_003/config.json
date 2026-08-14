@@ -1,0 +1,101 @@
+{
+  "analysis_fingerprint": "82da44b00d0929bac89df3537a5c09843339cb54f14969944cd391b915eb8fea",
+  "analysis_name": "gpt2-l10-causal-sparse-replacement-development-v1",
+  "analysis_source_commit": "336fa70fe881323702d96e7edb3352e0196384a2",
+  "input_sha256": {
+    "corpus": "8e3c68453d839b94b3977fba82978793bc351ef7c7c82b666a9dae37e7d623a3",
+    "prior/fresh_evaluation/manifest.json": "81ee86a7915ed9bb0d12e936f3ce930bdfe4c57dd480ef8f5e12e0602c511434",
+    "prior/fresh_evaluation/summary.json": "b1adc22e25883ac87a5b60347c1be92e3bb6535d231922b2ec47f9e7ed270e73",
+    "protocol": "096014381581abef08f0727a3f5c326188d5577d3b1b56022763289f6d671369",
+    "raw_corpus": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91"
+  },
+  "protocol": {
+    "analysis_name": "gpt2-l10-causal-sparse-replacement-development-v1",
+    "bootstrap": {
+      "draws": 20000,
+      "independent_units": "prompt blocks",
+      "seed": 20260815
+    },
+    "claim_boundary": "Development-only activation-conditional compression of GPT-2 layer-10 q31/q47 selected OV edges into a 20-token centered-unembedding basis; not a fresh confirmation, standalone program, whole-head replacement, generation result, QK+OV composition, or cross-model result.",
+    "corpus": {
+      "analysis_blocks": [
+        "fresh_00",
+        "fresh_01",
+        "fresh_02",
+        "fresh_03",
+        "fresh_04",
+        "fresh_05",
+        "fresh_06",
+        "fresh_07",
+        "fresh_08",
+        "fresh_09",
+        "fresh_10",
+        "fresh_11",
+        "fresh_12",
+        "fresh_13",
+        "fresh_14",
+        "fresh_15",
+        "fresh_16",
+        "fresh_17",
+        "fresh_18",
+        "fresh_19",
+        "fresh_20",
+        "fresh_21",
+        "fresh_22",
+        "fresh_23",
+        "fresh_24",
+        "fresh_25",
+        "fresh_26",
+        "fresh_27",
+        "fresh_28",
+        "fresh_29",
+        "fresh_30",
+        "fresh_31"
+      ],
+      "manifest_sha256": "8e3c68453d839b94b3977fba82978793bc351ef7c7c82b666a9dae37e7d623a3",
+      "protocol_name": "gpt2-l10-edge-support-sign-pareto-v1"
+    },
+    "frozen_prior_inputs": {
+      "fresh_evaluation/manifest.json": "81ee86a7915ed9bb0d12e936f3ce930bdfe4c57dd480ef8f5e12e0602c511434",
+      "fresh_evaluation/summary.json": "b1adc22e25883ac87a5b60347c1be92e3bb6535d231922b2ec47f9e7ed270e73"
+    },
+    "intervention": {
+      "arms": [
+        "natural",
+        "ablation",
+        "candidate",
+        "probability_reference",
+        "wrong_sign_control",
+        "adjacent_support_control"
+      ],
+      "cases_per_chunk": 12,
+      "equation": "c_proj_output[:, q, :] += reconstructed_edge - natural_edge",
+      "finite_scale": 1.0,
+      "site": "transformer.h[10].attn.c_proj output at q"
+    },
+    "model": {
+      "id": "openai-community/gpt2",
+      "layer": 10,
+      "queries": [
+        31,
+        47
+      ],
+      "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e"
+    },
+    "phase": "development",
+    "program": {
+      "basis": "probability-centered tied-unembedding rows for selected token IDs",
+      "betas": {
+        "max_attention_edge": 0.5,
+        "max_edge_norm_edge": 1.0
+      },
+      "lift": "FP64 minimum-norm selected-value reconstruction via thin QR of basis.T",
+      "score": "log(probability) + beta_by_edge_kind * log(abs(centered_direct_ov_logit) + 1e-12)",
+      "top_k": 20
+    },
+    "schema_version": 1,
+    "source_mode": "archived",
+    "stopping_rule": "Development measurements select final gates once; this corpus is never presented as fresh confirmation."
+  },
+  "schema_version": 1
+}

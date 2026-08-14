@@ -1271,3 +1271,69 @@ than exact local derivatives? Can a richer but still auditable semantic basis
 reduce dependence on model probability while retaining the observed support
 and direction gains? How should an independently validated OV edge program be
 composed with QK source selection without hiding either circuit's errors?
+
+## [2026-08-14] Sparse token coordinates recover a third of finite edge effects in development
+
+### OBSERVED
+
+Kubernetes Job `ov-gpt2-l10-causal-dev-20260814-003` ran from immutable
+source commit `336fa70fe881323702d96e7edb3352e0196384a2` on one NVIDIA H200.
+It reused the completed 32-block layer-10 corpus strictly as development data:
+2,048 tokens, 1,536 edge cases, and 6,144 program/control rows. For every
+layer-10 q31/q47 maximum-attention or maximum-edge-norm edge, the frozen
+program selected 20 probability-centered tied-unembedding rows. An FP64 QR
+lift reconstructed the natural edge's 20 selected centered-DLA values, and a
+full-scale hook replaced that edge at `transformer.h[10].attn.c_proj`.
+
+Candidate direct-position Fisher recovery was `0.34938` (one-sided 95% lower
+`0.28953`) and suffix recovery was `0.34209` (lower `0.28186`). Direct and
+suffix KL recovery were `0.33813` and `0.33138`. The candidate retained only
+`0.12910` of residual-vector L2 energy while capturing `0.61753` of finite
+direct Fisher support and achieving `0.86543` selected-sign correctness.
+
+Against probability-selected token rows, direct Fisher recovery improved by
+`0.03448` (lower `0.01701`; 24/32 blocks positive). Against token support
+selected from cyclic adjacent heads, it improved by `0.04797` (lower
+`0.02712`; 27/32 positive). Keeping candidate support and selected-effect
+magnitudes but assigning adjacent-head signs drove recovery to `-2.33361`;
+the candidate contrast was `+2.68299` (lower `+1.82387`; 32/32 positive).
+
+All retained-run numerical gates passed. Maximum basis condition number was
+`22,869.29`; maximum selected-value relative error was `1.73e-14`; maximum
+projection-idempotence error was `7.18e-16`. The matched natural arm agreed
+with the archived single-sequence baseline to maximum relative L2
+`1.36e-6` and minimum cosine `0.9999999999992`. Core runtime was `37.21`
+seconds and peak allocated GPU memory was `2.06` GiB.
+
+Three development attempts in the broader identity-audit family stopped
+before usable scientific output. Run 002 used an over-tight absolute
+batch-versus-single hidden tolerance (`5.19e-4` observed); after adding a
+fixed-amplitude sign-only arm, runs 004 and 005 exceeded successive absolute
+realized-shift thresholds (`3.81e-6` and `1.53e-5`). No fourth relaxation was
+attempted. The optional sign-only arm was retired; the successful candidate,
+probability, wrong-sign, and adjacent-support arms were retained.
+
+### INTERPRETATION
+
+Inference, development-only: a small lexical subspace can causally preserve a
+meaningful fraction of these late-layer edge effects despite retaining little
+Euclidean residual energy. The paired probability and adjacent-support gains
+suggest that the frozen support rule carries context- and head-specific
+information, while the wrong-sign failure shows that token labels without
+direction are not sufficient. Confidence is moderate because all finite
+outcomes here reuse the prior 32 blocks and therefore set expectations and
+gates rather than confirm them.
+
+This is an activation-conditional compression ceiling, not an autonomous OV
+program: reconstruction still reads the natural edge vector and baseline
+probabilities. It does, however, test whether the proposed word-shaped target
+basis survives an actual finite intervention, which is the prerequisite for
+attempting text-to-program synthesis against that target.
+
+### OPEN QUESTIONS
+
+Will the absolute recovery and paired support gains reproduce on the sealed
+WikiText validation blocks? Can a future program predict the selected signed
+amplitudes without reading the natural edge? What stable normalization would
+make a sign-only magnitude ablation informative without introducing
+pseudoinverse-driven intervention-norm confounds?

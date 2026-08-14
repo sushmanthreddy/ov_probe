@@ -35,6 +35,10 @@ OVERLAP_TOKENS = 16
 PRIMARY_BLOCKS = 32
 RESERVE_BLOCKS = 8
 TOTAL_BLOCKS = PRIMARY_BLOCKS + RESERVE_BLOCKS
+EXPECTED_RAW_SHA256 = "204929b7ff9d6184953f867dedb860e40aa69c078fc1e54b3baaa8fb28511c4c"
+EXPECTED_PRIOR_CONFIG_SHA256 = "5c9b99905c3242f175297114325b7c5c0e140a59aaee251df6271f39b9cc4982"
+EXPECTED_PRIOR_FRESH_SHA256 = "8e3c68453d839b94b3977fba82978793bc351ef7c7c82b666a9dae37e7d623a3"
+EXPECTED_GENERIC_SHA256 = "80c0793778a8ad1125a39b92bc72f3ad403f1fdcda0dca6703b3af65c020fd02"
 
 
 def _sha256_bytes(value: bytes) -> str:
@@ -138,6 +142,30 @@ def prepare(
     prior_fresh = json.loads(prior_fresh_raw)
     generic_raw = generic_corpus_path.read_bytes()
     generic_sentences = json.loads(generic_raw)
+    observed_inputs = {
+        "raw": _sha256_file(parquet_path),
+        "prior_config": _sha256_bytes(prior_config_raw),
+        "prior_fresh": _sha256_bytes(prior_fresh_raw),
+        "generic": _sha256_bytes(generic_raw),
+    }
+    expected_inputs = {
+        "raw": EXPECTED_RAW_SHA256,
+        "prior_config": EXPECTED_PRIOR_CONFIG_SHA256,
+        "prior_fresh": EXPECTED_PRIOR_FRESH_SHA256,
+        "generic": EXPECTED_GENERIC_SHA256,
+    }
+    if observed_inputs != expected_inputs:
+        raise RuntimeError(
+            f"corpus builder input hash mismatch: {observed_inputs} != {expected_inputs}"
+        )
+    if not isinstance(prior_config.get("blocks"), dict) or len(
+        prior_config["blocks"]
+    ) != 24:
+        raise RuntimeError("expected exactly 24 prior trained-mixture blocks")
+    if not isinstance(prior_fresh.get("blocks"), list) or len(
+        prior_fresh["blocks"]
+    ) != 40:
+        raise RuntimeError("expected exactly 40 prior sealed fresh blocks")
     if len(generic_sentences) != 100 or not all(
         isinstance(text, str) for text in generic_sentences
     ):
@@ -248,6 +276,8 @@ def prepare(
         }
         for index, row in enumerate(selected)
     ]
+    # This is explicitly the newline-delimited textual hash list, rather than
+    # concatenated raw digest bytes.
     ordered_hash = _sha256_bytes(
         "\n".join(block["token_ids_sha256"] for block in blocks).encode("ascii")
     )

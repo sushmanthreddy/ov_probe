@@ -1,0 +1,25 @@
+{
+  "analysis_fingerprint": "82da44b00d0929bac89df3537a5c09843339cb54f14969944cd391b915eb8fea",
+  "analysis_name": "gpt2-l10-causal-sparse-replacement-development-v1",
+  "checkpoint_sha256": {},
+  "input_sha256": {
+    "corpus": "8e3c68453d839b94b3977fba82978793bc351ef7c7c82b666a9dae37e7d623a3",
+    "prior/fresh_evaluation/manifest.json": "81ee86a7915ed9bb0d12e936f3ce930bdfe4c57dd480ef8f5e12e0602c511434",
+    "prior/fresh_evaluation/summary.json": "b1adc22e25883ac87a5b60347c1be92e3bb6535d231922b2ec47f9e7ed270e73",
+    "protocol": "096014381581abef08f0727a3f5c326188d5577d3b1b56022763289f6d671369",
+    "raw_corpus": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91"
+  },
+  "outputs_sha256": {
+    "acquisition.csv": "faa7968ff64ea2cc4399e4e593e66661a8ad599493bc8358bcc99f151061f0dc",
+    "analysis_block_selection.json": "e84ae513a0aae3e6d38c2f1f33d23bfcc70a3cd2ecbd89a21c26accb7d39c94e",
+    "basis_audit.csv": "c0546b3b07c809cc966e38512dd6925f52814adff8da14d0a2256f700ead2312",
+    "block_metrics.csv": "44d028eab0651d6d62f8c71738eee59f3fa41861e71eda6395112b80fcb1c3b8",
+    "case_metrics.csv": "2edb36e896e176e9fb58cdcb65ca55ac05c5656a1a4014c405b9bd041257df00",
+    "config.json": "d98516b3c8a91117540afa8e5974a21491c30c87e96c40a48efc10eb7abed918",
+    "evaluation_progress.json": "8d67fbb70910f3a2158844b2b07ceed8bc966d9ad2ac23b2ecb26a508c88b6e0",
+    "intervention_identity_audit.csv": "8e249a6ce679a113cb81856be22ff88913ee7aa4c264942782d59902a6ae9201",
+    "summary.json": "c56e66e6842a21fafd25f417c8263b9100e0b13626fbca4615da6a23a09b1261"
+  },
+  "schema_version": 1,
+  "scientific_endpoint": "DEVELOPMENT_COMPLETE"
+}

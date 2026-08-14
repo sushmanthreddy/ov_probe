@@ -1,0 +1,127 @@
+{
+  "analysis_name": "gpt2-l10-edge-causal-sparse-replacement-v1",
+  "bootstrap": {
+    "algorithm": "one shared paired block-resample matrix reused for every interval",
+    "draws": 20000,
+    "one_sided_lower": "fifth percentile",
+    "seed": 20260815
+  },
+  "claim_boundary": "Activation-conditional causal sufficiency of a 20-token probability-centered tied-unembedding basis for GPT-2 layer-10 selected OV edges at q31/q47; not an autonomous OV program, a whole-head replacement, a generation result, QK+OV composition, or a cross-model result.",
+  "corpus": {
+    "analysis_blocks": [
+      "causal_00", "causal_01", "causal_02", "causal_03", "causal_04", "causal_05", "causal_06", "causal_07",
+      "causal_08", "causal_09", "causal_10", "causal_11", "causal_12", "causal_13", "causal_14", "causal_15",
+      "causal_16", "causal_17", "causal_18", "causal_19", "causal_20", "causal_21", "causal_22", "causal_23",
+      "causal_24", "causal_25", "causal_26", "causal_27", "causal_28", "causal_29", "causal_30", "causal_31"
+    ],
+    "manifest": "data/gpt2_l10_causal_replacement_wikitext_blocks.json",
+    "manifest_sha256": "d6af49b9dfac671a77df7a8bea3a4b83631e978cd97885fc940d67d2e845881e",
+    "protocol_name": "gpt2-l10-edge-causal-sparse-replacement-v1",
+    "technical_reserve_blocks": [
+      "causal_32", "causal_33", "causal_34", "causal_35", "causal_36", "causal_37", "causal_38", "causal_39"
+    ]
+  },
+  "frozen_prior_inputs": {
+    "data/gpt2_l10_causal_replacement_development.json": "f75cabe8fd6b67b014f8e85737cbc8b6325c825600169a7ae2769eef20e07e11",
+    "data/gpt2_l10_edge_pareto_protocol.json": "21789d3f1f0b2d8753466afca1d27ae9abcdf501c73fef5861dd4e9280d60553",
+    "results/experiments/gpt2_l10_causal_sparse_replacement/development_run_003/manifest.json": "c84c285078e0f337ae47560a113f2d855be4c6b282a463ba1bb577b61cbcbf17",
+    "results/experiments/gpt2_l10_causal_sparse_replacement/development_run_003/summary.json": "c56e66e6842a21fafd25f417c8263b9100e0b13626fbca4615da6a23a09b1261",
+    "results/experiments/gpt2_l10_edge_support_sign_pareto/fresh_evaluation/manifest.json": "81ee86a7915ed9bb0d12e936f3ce930bdfe4c57dd480ef8f5e12e0602c511434",
+    "results/experiments/gpt2_l10_edge_support_sign_pareto/fresh_evaluation/summary.json": "b1adc22e25883ac87a5b60347c1be92e3bb6535d231922b2ec47f9e7ed270e73"
+  },
+  "inference": {
+    "aggregation": "Within each block and edge kind, pool Fisher, KL, and control numerators and denominators over q31/q47 and all 12 heads before forming ratios; average the two edge-kind ratios; give all 32 blocks equal weight.",
+    "independent_units": "32 prompt blocks",
+    "no_early_stopping": true,
+    "one_sided_primary_confidence": 0.95
+  },
+  "intervention": {
+    "arms": [
+      "natural",
+      "ablation",
+      "candidate",
+      "probability_reference",
+      "wrong_sign_control",
+      "adjacent_support_control"
+    ],
+    "cases_per_chunk": 12,
+    "equation": "c_proj_output[:, q, :] += reconstructed_edge - natural_edge",
+    "finite_scale": 1.0,
+    "site": "transformer.h[10].attn.c_proj output at q",
+    "suffix": "q through token 63"
+  },
+  "model": {
+    "asset_sha256": {
+      "config.json": "0daed7749b4f02b8f76240d5444551d7b08712dab4d0adb8239c56ba823bb7b4",
+      "merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+      "model.safetensors": "248dfc3911869ec493c76e65bf2fcf7f615828b0254c12b473182f0f81d3a707",
+      "tokenizer.json": "8414cab924d8b9b33013f0d221c5862f365ee9be39c5c2bfae8a5a9e970478a6",
+      "vocab.json": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783"
+    },
+    "id": "openai-community/gpt2",
+    "layer": 10,
+    "queries": [31, 47],
+    "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e"
+  },
+  "numerical_gates": {
+    "basis_full_rank": 20,
+    "maximum_basis_condition": 100000000.0,
+    "maximum_natural_hidden_absolute_error": 0.001,
+    "maximum_natural_hidden_relative_l2_error": 0.00001,
+    "maximum_projection_idempotence_relative_error": 1e-10,
+    "maximum_q_orthogonality_error": 1e-10,
+    "maximum_realized_shift_absolute_error": 0.00001,
+    "maximum_selected_value_relative_error": 1e-10,
+    "minimum_natural_hidden_cosine": 0.999999
+  },
+  "phase": "fresh_confirmatory_evaluation",
+  "primary_gates": {
+    "adjacent_support_advantage": {
+      "minimum_one_sided_lower": 0.0,
+      "minimum_point_improvement": 0.02
+    },
+    "direct_fisher_absolute": {
+      "minimum_one_sided_lower": 0.1,
+      "minimum_point_estimate": 0.2
+    },
+    "direct_kl_absolute": {
+      "minimum_one_sided_lower": 0.1,
+      "minimum_point_estimate": 0.2
+    },
+    "probability_support_advantage": {
+      "minimum_one_sided_lower": 0.0,
+      "minimum_point_improvement": 0.02
+    },
+    "suffix_fisher_absolute": {
+      "minimum_one_sided_lower": 0.0,
+      "minimum_point_estimate": 0.1
+    },
+    "wrong_sign_advantage": {
+      "minimum_one_sided_lower": 0.0,
+      "minimum_point_improvement": 0.05
+    }
+  },
+  "program": {
+    "basis": "B = (W_U - probability @ W_U)[selected_token_ids]",
+    "betas": {
+      "max_attention_edge": 0.5,
+      "max_edge_norm_edge": 1.0
+    },
+    "candidate_lift": "If B.T = Q R is a reduced FP64 QR, reconstruct e_hat = Q solve(R.T, B e).",
+    "candidate_score": "log(probability) + beta_by_edge_kind * log(abs(centered_direct_ov_logit) + 1e-12)",
+    "probability_control": "top-20 natural next-token probabilities with the identical lift",
+    "tau": 1e-12,
+    "top_k": 20,
+    "wrong_sign_control": "candidate support and absolute selected amplitudes with signs from head (h+1) mod 12",
+    "adjacent_support_control": "support selected by head (h+1) mod 12 for the same edge kind, followed by the identical lift of the original edge"
+  },
+  "schema_version": 1,
+  "source_mode": "acquire",
+  "stopping_rule": "After exactly 32 technically valid primary blocks, write one endpoint and terminate this k=20 centered-token-basis branch; never retune on these blocks.",
+  "technical_policy": {
+    "fresh_only": true,
+    "ordinary_kubernetes_retries": 0,
+    "outcome_driven_exclusion": false,
+    "reserve_policy": "The eight sealed reserves are retained for provenance but are not entered after any scientific or basis outcome; this implementation aborts rather than changing a locked block set."
+  }
+}
