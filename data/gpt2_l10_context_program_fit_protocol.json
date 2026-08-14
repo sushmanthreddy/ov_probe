@@ -1,5 +1,5 @@
 {
-  "analysis_name": "gpt2-l10-context-sparse-program-fit-v1",
+  "analysis_name": "gpt2-l10-context-sparse-program-fit-v2",
   "claim_boundary": "Development-only selection of an activation-conditioned, human-readable sparse OV coordinate program for GPT-2 layer 10. The program sees only input-token metadata, the QK argmax source and attention probability, and query/source pre-OV logit-lens probabilities. This phase is not a finite causal result, does not inspect causal-development or untouched-final outcomes, and is not a raw-text-only, whole-head, QK+OV, generation, or cross-model characterization.",
   "corpus": {
     "authorized_roles": [
@@ -25,7 +25,7 @@
     "source/code/prepare_gpt2_l10_context_program_corpus.py": "ecdf7ba0f4b90d4992efe15c584b2221051857c2c1be7f3ac8256892ac7ca43a",
     "source/ovprobe/gpt2_jacobian_gpu_experiment.py": "85447fcfbb88a8297c3e1d12c78c68974ff5b6ef010a0accdab6dcee4bd94950",
     "source/ovprobe/gpt2_l10_context_program.py": "5cc21b2461022d762c9d6d5caf74563b8a7e4d8e2b50fae5a5cce344c627bdc0",
-    "source/ovprobe/gpt2_l10_context_program_fit_gpu_experiment.py": "dae56a17b216185629369b88733b94196d400599a5f762baba8ed272bb4265f2",
+    "source/ovprobe/gpt2_l10_context_program_fit_gpu_experiment.py": "e3fde9f51ef5e937c8b0b52e0f044461a4f36d019b14ddf2ec17a2494bf33254",
     "source/ovprobe/gpt2_ov_symbolic_readout_gpu_experiment.py": "676deb3f4b6f7358078294a52e292c83aab1f06e19b0bd38d7f6856ce01f065f"
   },
   "feature_boundary": {
@@ -78,11 +78,14 @@
     ],
     "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e"
   },
-  "output_format": "For each head and QK-selected edge, emit exactly 20 (token_id, attention-normalized signed_coordinate) pairs. A fixed FP64 minimum-norm decoder lifts the coordinates into residual space, after which the known QK attention probability supplies the edge scale.",
+  "output_format": "For each head and QK-selected edge, emit exactly 20 (token_id, attention-normalized signed_coordinate) pairs, where each coordinate targets the unit source write's projection onto that token's tied-unembedding row. A fixed FP64 minimum-norm decoder lifts the coordinates into residual space, after which the known QK attention probability supplies the edge scale.",
   "phase": "development_fit_selection",
   "program": {
-    "basis": "pre_query_logit_lens_probability_centered_unembedding",
+    "basis": "selected_unembedding_rows",
+    "decoder": "fp64_thin_qr_minimum_norm",
+    "maximum_basis_condition": 100000000.0,
     "mixed_support_rule": "maximum_query_or_source_probability",
+    "rank_relative_tolerance": 1e-12,
     "reads_final_output_probabilities": false,
     "reads_natural_ov_as_input": false,
     "source_rule": "qk_argmax_attention",

@@ -50,6 +50,8 @@ from ovprobe.gpt2_jacobian_gpu_experiment import (
 from ovprobe.gpt2_l10_context_program import (
     FEATURE_NAMES,
     LOG_PROBABILITY_FLOOR,
+    MAX_BASIS_CONDITION,
+    RANK_RELATIVE_TOLERANCE,
     SUPPORT_MODES,
     VOCAB_SIZE,
     lift_sparse_targets,
@@ -58,7 +60,7 @@ from ovprobe.gpt2_ov_symbolic_readout_gpu_experiment import _load_model
 
 
 SCHEMA_VERSION = 1
-ANALYSIS_NAME = "gpt2-l10-context-sparse-program-fit-v1"
+ANALYSIS_NAME = "gpt2-l10-context-sparse-program-fit-v2"
 CORPUS_PROTOCOL_NAME = "gpt2-l10-context-sparse-program-development-v1"
 TARGET_LAYER = 10
 QUERY_POSITIONS = (31, 47)
@@ -69,6 +71,7 @@ HEAD_DIM = D_MODEL // N_HEADS
 TOP_K = 20
 SUPPORTS = tuple(SUPPORT_MODES)
 SUPPORT_INDEX = {name: index for index, name in enumerate(SUPPORTS)}
+BASIS_NAME = "selected_unembedding_rows"
 FIT_BLOCKS = 512
 SELECTION_BLOCKS = 64
 ALLOWED_ROLES = ("fit", "selection")
@@ -258,10 +261,13 @@ def _validate_protocol_and_corpus(
     expected_program = {
         "source_rule": "qk_argmax_attention",
         "unit_target": "V_source_head @ W_O_head",
-        "basis": "pre_query_logit_lens_probability_centered_unembedding",
+        "basis": BASIS_NAME,
         "supports": list(SUPPORTS),
         "mixed_support_rule": "maximum_query_or_source_probability",
         "top_k": TOP_K,
+        "decoder": "fp64_thin_qr_minimum_norm",
+        "rank_relative_tolerance": RANK_RELATIVE_TOLERANCE,
+        "maximum_basis_condition": MAX_BASIS_CONDITION,
         "reads_natural_ov_as_input": False,
         "reads_final_output_probabilities": False,
     }
@@ -639,7 +645,7 @@ def _acquire_block(
             support_token_ids_device = support_token_ids.to(unembedding.device)
             for name in SUPPORTS:
                 token_tensor = support_token_ids_device[SUPPORT_INDEX[name]]
-                basis = unembedding[token_tensor] - query_center_device
+                basis = unembedding[token_tensor]
                 coordinate_rows.append(basis @ unit_write_device)
             coordinates_device = torch.stack(coordinate_rows)
             # Queue all four target computations before the first host transfer;
@@ -1004,7 +1010,7 @@ def _basis_for_record(
     record: dict[str, Any], support_index: int, unembedding_cpu: torch.Tensor
 ) -> torch.Tensor:
     token_ids = record["support_token_ids"][support_index]
-    return unembedding_cpu[token_ids] - record["query_center"]
+    return unembedding_cpu[token_ids]
 
 
 def _recovery(error_energy: float, target_energy: float) -> float:
@@ -1309,6 +1315,7 @@ PROGRAM_FINGERPRINT = {analysis_fingerprint!r}
 FEATURE_NAMES = {literal(FEATURE_NAMES)}
 SUPPORT_MODE = {literal({head: selected[head][0] for head in range(N_HEADS)})}
 MIXED_SUPPORT_RULE = "maximum_query_or_source_probability"
+BASIS = {BASIS_NAME!r}
 SELECTED_MODELS = {literal(selected_models)}
 STATIC_BASELINES = {literal(static_models)}
 POSITION_BASELINES = {literal(position_models)}
@@ -1435,6 +1442,7 @@ def _load_exported_program(
         getattr(module, "PROGRAM_FINGERPRINT", None) != analysis_fingerprint
         or tuple(getattr(module, "FEATURE_NAMES", ())) != FEATURE_NAMES
         or getattr(module, "SUPPORT_MODE", None) != expected_support
+        or getattr(module, "BASIS", None) != BASIS_NAME
         or any(not callable(getattr(module, name, None)) for name in required_functions)
     ):
         raise ArtifactValidityFailure("generated-program identity/API replay check failed")
@@ -1687,7 +1695,7 @@ def run(
             ],
             "target_only": [
                 "V[source, head] @ W_O[head]",
-                "pre-query-centered selected coordinates",
+                "selected unembedding-row coordinates",
             ],
             "final_output_probabilities_read": False,
             "max_edge_norm_source_read": False,

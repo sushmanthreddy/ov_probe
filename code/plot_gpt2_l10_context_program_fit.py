@@ -34,9 +34,9 @@ import numpy as np
 
 
 SCHEMA_VERSION = 1
-ANALYSIS_NAME = "gpt2-l10-context-sparse-program-fit-v1"
+ANALYSIS_NAME = "gpt2-l10-context-sparse-program-fit-v2"
 SCIENTIFIC_ENDPOINT = "DEVELOPMENT_PROGRAM_SELECTED"
-PLOT_ANALYSIS_NAME = "gpt2-l10-context-program-fit-plots-v1"
+PLOT_ANALYSIS_NAME = "gpt2-l10-context-program-fit-plots-v2"
 N_HEADS = 12
 
 SUPPORT_ORDER = ("query", "source", "mixed")
