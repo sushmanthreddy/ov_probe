@@ -1337,3 +1337,54 @@ WikiText validation blocks? Can a future program predict the selected signed
 amplitudes without reading the natural edge? What stable normalization would
 make a sign-only magnitude ablation informative without introducing
 pseudoinverse-driven intervention-norm confounds?
+
+## [2026-08-14] Fresh causal confirmation aborts before a scientific endpoint
+
+### OBSERVED
+
+Kubernetes Job `ov-gpt2-l10-causal-replacement-20260814-001` ran the frozen
+six-arm protocol from immutable source commit
+`b5501957a51151db9cfbc9d0af0941181befc21d` on one NVIDIA H200. Source and
+protocol hashes passed inside the pod. The pod had zero restarts, used no
+reserve, and exited with code 1 after 32 seconds.
+
+All 32 primary blocks were acquired in memory. Eleven blocks completed finite
+interventions, corresponding to 2,112 computed program-case rows, before the
+next query batch stopped at the preregistered no-op identity audit. The
+realized intervention-shift error was `9.5367e-7` against a `1e-5` gate. The
+no-op hidden relative-L2 error was `2.1774e-6` against `1e-5`, and cosine was
+`0.9999999999976` against a `0.999999` minimum. Those checks passed. Maximum
+absolute no-op hidden error was `0.00146484375`, exceeding its frozen `0.001`
+gate.
+
+The runner persisted only its config, sealed block list, and progress counter.
+It wrote no case table, block aggregate, bootstrap interval, primary gate
+decision, scientific endpoint, raw activation, or tensor checkpoint. The 32
+primary blocks are now model-exposed; all eight technical reserves remain
+unused. Exact partial artifacts and the complete pod log are archived under
+`results/experiments/gpt2_l10_causal_sparse_replacement/fresh_evaluation_failed_run_001/`.
+
+### INTERPRETATION
+
+Inference: passing relative-L2 and cosine by wide margins while narrowly
+failing only the maximum absolute comparison is consistent with
+scale-dependent float32 batch-versus-single kernel drift. It is not evidence
+against the lexical basis. However, the absolute criterion was frozen, so the
+run is numerically invalid and scientifically inconclusive. The positive
+finite-replacement numbers remain development evidence only; fresh
+generalization was neither confirmed nor rejected.
+
+The broader identity-audit failure family had already stopped three
+development attempts under different fixes. The standing rule therefore
+requires stopping rather than introducing another post-exposure tolerance or
+reusing the same prompts. This causal k=20 branch terminates without a fresh
+scientific endpoint.
+
+### OPEN QUESTIONS
+
+Can a future branch freeze a batch-invariant identity check, such as
+same-batch duplicate-natural agreement plus a relative criterion, entirely on
+development data before acquiring a new corpus? Will the development recovery
+and head-specific support gains reproduce on genuinely new blocks after that
+infrastructure is fixed? Can a text-only program predict the selected signed
+coordinates without reading the natural edge vector?

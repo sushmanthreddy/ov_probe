@@ -68,6 +68,23 @@ replacement or complete attention-head program. See
 `results/experiments/gpt2_l10_edge_support_sign_pareto/` for the frozen
 protocol, complete results, plots, and claim boundary.
 
+The finite-intervention follow-up then tested whether 20 selected lexical
+coordinates are a causally sufficient OV basis. On 32 development blocks it
+recovered `34.94%` of direct and `34.21%` of suffix Fisher effect while
+retaining only `12.91%` of residual L2 energy; correct-head support beat
+probability support by `+3.45` points and adjacent-head support by `+4.80`
+points. The frozen fresh run is technically inconclusive: it stopped after 11
+blocks on an absolute float32 no-op identity gate, before any scientific
+aggregate was written. It is neither a confirmatory pass nor a basis
+rejection. The full result, stopping rationale, and mentor-facing plots are in
+`results/experiments/gpt2_l10_causal_sparse_replacement/`.
+
+### Finite OV-basis follow-up
+
+![Causal sparse-basis development recovery](results/experiments/gpt2_l10_causal_sparse_replacement/figs/causal_development_recovery.png)
+
+![Causal sparse-basis identity audit](results/experiments/gpt2_l10_causal_sparse_replacement/figs/causal_identity_audit.png)
+
 ### Latest OV readout result
 
 ![GPT-2 layer-10 preregistered gates](results/experiments/gpt2_l10_edge_support_sign_pareto/gpt2_l10_edge_pareto_primary_gates.png)

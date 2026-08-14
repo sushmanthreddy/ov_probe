@@ -1,0 +1,18 @@
+/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/source/ov_probe/b5501957a51151db9cfbc9d0af0941181befc21d/ovprobe/gpt2_l10_causal_sparse_replacement_gpu_experiment.py: OK
+/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/source/ov_probe/b5501957a51151db9cfbc9d0af0941181befc21d/data/gpt2_l10_causal_sparse_replacement_protocol.json: OK
+NVIDIA H200, 143771 MiB, 550.163.01
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 9169.37it/s]
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/source/ov_probe/b5501957a51151db9cfbc9d0af0941181befc21d/ovprobe/gpt2_l10_causal_sparse_replacement_gpu_experiment.py", line 1350, in <module>
+    main()
+  File "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/source/ov_probe/b5501957a51151db9cfbc9d0af0941181befc21d/ovprobe/gpt2_l10_causal_sparse_replacement_gpu_experiment.py", line 1335, in main
+    result = run(
+             ^^^^
+  File "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/source/ov_probe/b5501957a51151db9cfbc9d0af0941181befc21d/ovprobe/gpt2_l10_causal_sparse_replacement_gpu_experiment.py", line 1179, in run
+    rows, identity, runtime = _run_query_interventions(
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/source/ov_probe/b5501957a51151db9cfbc9d0af0941181befc21d/ovprobe/gpt2_l10_causal_sparse_replacement_gpu_experiment.py", line 805, in _run_query_interventions
+    raise BasisValidityFailure(f"intervention identity gate failed: {validity}")
+BasisValidityFailure: intervention identity gate failed: {'maximum_realized_shift_absolute_error': 9.5367431640625e-07, 'maximum_natural_hidden_absolute_error': 0.00146484375, 'maximum_natural_hidden_relative_l2_error': 2.1773994672977363e-06, 'minimum_natural_hidden_cosine': 0.9999999999976318}

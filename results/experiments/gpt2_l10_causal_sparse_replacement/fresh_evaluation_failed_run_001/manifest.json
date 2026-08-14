@@ -1,0 +1,18 @@
+{
+  "analysis_source_commit": "b5501957a51151db9cfbc9d0af0941181befc21d",
+  "job": "ov-gpt2-l10-causal-replacement-20260814-001",
+  "outputs_sha256": {
+    "README.md": "e97b656345df0dba8a64fb9117fcfaf6bc5c3744c4c1f3dfe75f2c5bf9b70f59",
+    "analysis_block_selection.json": "7433c70be3a689d187d3e090831b5c022c827ce79c4fda6722def8d6b1652df8",
+    "causal_job_001.log": "0204c60073ab951414fe52e0c768bd74ab489fce98c909e598c79d58b3b2573c",
+    "config.json": "aaa7fa165697fdf78fa77e291177f2bf77ad70a156579dbe7d9a0ddb7b3eb1d0",
+    "evaluation_progress.json": "6e04922a367cdcd9f9af1d9f7d9b7401db2ba3b8d50facac07b246c02e1912fc",
+    "failure.json": "70795478180a1d8de47491268287dd6914201191b96a185a9fc956c415554c04"
+  },
+  "protocol_sha256": "d322d4b2cef348517f43897a508f41bcd68007490937ed57a18b2ea7165501a3",
+  "raw_activation_outputs_written": 0,
+  "runner_sha256": "7402f49e71b86601c357af27d53450641b224416c0f3f73962ca9c62787c9418",
+  "schema_version": 1,
+  "scientific_endpoint": null,
+  "status": "TECHNICAL_ABORT_NO_SCIENTIFIC_ENDPOINT"
+}
