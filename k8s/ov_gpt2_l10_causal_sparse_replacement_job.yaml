@@ -1,12 +1,12 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: ov-gpt2-l10-causal-replacement-20260814-001
+  name: ov-gpt2-l10-causal-replacement-20260814-002
   namespace: sbg-mechanistic-interpretability
   labels:
     app.kubernetes.io/name: ov-probe
     ov-probe.openai.com/experiment: gpt2-l10-causal-sparse-replacement
-    ov-probe.openai.com/source: b5501957a51151db9cfbc9d0af0941181befc21d
+    ov-probe.openai.com/source: 7398e535ddf44dd45a713b73765ac334caf03159
 spec:
   backoffLimit: 0
   ttlSecondsAfterFinished: 86400
@@ -16,7 +16,7 @@ spec:
       labels:
         app.kubernetes.io/name: ov-probe
         ov-probe.openai.com/experiment: gpt2-l10-causal-sparse-replacement
-        ov-probe.openai.com/source: b5501957a51151db9cfbc9d0af0941181befc21d
+        ov-probe.openai.com/source: 7398e535ddf44dd45a713b73765ac334caf03159
       annotations:
         sidecar.istio.io/inject: "false"
     spec:
@@ -41,14 +41,14 @@ spec:
             - |
               set -euo pipefail
               data=/home/jovyan/susmered-datavol-1/attention-head-program-synthesis
-              source_commit=b5501957a51151db9cfbc9d0af0941181befc21d
+              source_commit=7398e535ddf44dd45a713b73765ac334caf03159
               src="$data/source/ov_probe/$source_commit"
               venv="$data/gpu-venv"
               protocol="$src/data/gpt2_l10_causal_sparse_replacement_protocol.json"
-              corpus="$src/data/gpt2_l10_causal_replacement_wikitext_blocks.json"
+              corpus="$src/data/gpt2_l10_causal_replacement_wikitext_blocks_v2_sealed.json"
               prior="$src"
-              raw="$data/corpora/wikitext/b08601e04326c79dfdd32d625aee71d232d685c3/validation-00000-of-00001.parquet"
-              output="$data/artifacts/ov/gpt2_l10_causal_sparse_replacement_20260814_001"
+              raw="$data/corpora/wikitext/b08601e04326c79dfdd32d625aee71d232d685c3/train-00000-of-00002.parquet"
+              output="$data/artifacts/ov/gpt2_l10_causal_sparse_replacement_20260814_002"
 
               export PIP_USER=false
               export PYTHONNOUSERSITE=1
@@ -77,12 +77,24 @@ spec:
                 exit 64
               fi
               printf '%s  %s\n' \
-                7402f49e71b86601c357af27d53450641b224416c0f3f73962ca9c62787c9418 \
+                93b1c5895c3096dc274c5081433967e23d2a3402e1eaae492c01259a9b81b826 \
                 "$src/ovprobe/gpt2_l10_causal_sparse_replacement_gpu_experiment.py" \
                 | sha256sum -c -
               printf '%s  %s\n' \
-                d322d4b2cef348517f43897a508f41bcd68007490937ed57a18b2ea7165501a3 \
+                da39dda5c982e63b1f4da102a046679f65b9ab62baa0e4a3a31046f45eb14b05 \
                 "$protocol" \
+                | sha256sum -c -
+              printf '%s  %s\n' \
+                27673ad805a231f7bb9b85c1525abd3a0fce1f81cd81799d4ff92f956d7ef0e4 \
+                "$corpus" \
+                | sha256sum -c -
+              printf '%s  %s\n' \
+                81de27d22d1e5bed995195bdcd0f46210877ae8d8face4d3d49ea87dc5b465b2 \
+                "$src/code/prepare_gpt2_l10_causal_replacement_corpus.py" \
+                | sha256sum -c -
+              printf '%s  %s\n' \
+                74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212 \
+                "$raw" \
                 | sha256sum -c -
               cd "$src"
               nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader
