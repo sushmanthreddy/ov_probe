@@ -62,6 +62,37 @@ CASES_PER_CHUNK = 8
 BOOTSTRAP_DRAWS = 20_000
 BOOTSTRAP_SEED = 2_026_081_401
 EXPECTED_CONFIRMATORY_PROTOCOL_SHA256 = "UNFROZEN"
+CONTROL_SPEC = {
+    "sign_only_control": (
+        "candidate support; deterministic candidate signs (zero maps to +1); "
+        "uniform absolute selected amplitudes; FP64 lift; positive rescale to "
+        "the candidate reconstruction residual-L2 norm"
+    ),
+    "wrong_sign_control": (
+        "candidate support; deterministic adjacent-head signs (zero maps to +1); "
+        "candidate relative absolute selected-amplitude profile; FP64 lift; "
+        "positive rescale to the candidate reconstruction residual-L2 norm"
+    ),
+}
+PRIMARY_GATE_NAMES = {
+    "adjacent_support_advantage",
+    "direct_fisher_absolute",
+    "direct_kl_absolute",
+    "probability_support_advantage",
+    "relative_magnitude_advantage",
+    "suffix_fisher_absolute",
+    "wrong_sign_advantage",
+}
+ENDPOINT_PRECEDENCE = [
+    "VALIDITY_FAILURE",
+    "SPARSE_TOKEN_BASIS_REJECTED",
+    "LOCAL_ONLY_NO_PROPAGATION",
+    "NO_SUPPORT_ADVANTAGE",
+    "ADJACENT_SUPPORT_CONTROL_FAIL",
+    "DIRECTIONAL_CONTROL_FAIL",
+    "MAGNITUDE_UNRESOLVED",
+    "L10_SPARSE_EDGE_CAUSAL_COMPRESSION_PASS",
+]
 RANK_RELATIVE_TOLERANCE = 1e-12
 MAX_BASIS_CONDITION = 1e8
 MAX_Q_ORTHOGONALITY_ERROR = 1e-10
@@ -270,29 +301,35 @@ def _validate_protocol(
             raise RuntimeError("confirmatory protocol hash changed")
         expected_numerical = {
             "basis_full_rank": TOP_K,
+            "all_tensors_logits_and_metrics_finite": True,
             "maximum_basis_condition": MAX_BASIS_CONDITION,
+            "maximum_control_norm_relative_error": MAX_CONTROL_NORM_RELATIVE_ERROR,
+            "maximum_control_profile_error": MAX_SELECTED_VALUE_RELATIVE_ERROR,
             "maximum_natural_hidden_absolute_error": MAX_NATURAL_HIDDEN_ABSOLUTE_ERROR,
             "maximum_natural_hidden_relative_l2_error": MAX_NATURAL_HIDDEN_RELATIVE_L2_ERROR,
+            "maximum_projection_norm_inflation": MAX_PROJECTION_NORM_INFLATION,
             "maximum_projection_idempotence_relative_error": MAX_PROJECTION_IDEMPOTENCE_RELATIVE_ERROR,
             "maximum_q_orthogonality_error": MAX_Q_ORTHOGONALITY_ERROR,
             "maximum_realized_shift_absolute_error": MAX_REALIZED_SHIFT_ABSOLUTE_ERROR,
+            "maximum_realized_shift_relative_l2_error": MAX_REALIZED_SHIFT_RELATIVE_L2_ERROR,
+            "maximum_same_batch_natural_absolute_error": MAX_SAME_BATCH_NATURAL_ABSOLUTE_ERROR,
+            "maximum_same_batch_natural_relative_l2_error": MAX_SAME_BATCH_NATURAL_RELATIVE_L2_ERROR,
             "maximum_selected_value_relative_error": MAX_SELECTED_VALUE_RELATIVE_ERROR,
+            "minimum_control_selected_sign_agreement": 1.0,
+            "minimum_fisher_energy": MIN_FINITE_ENERGY,
+            "minimum_kl_denominator": MIN_KL_DENOMINATOR,
             "minimum_natural_hidden_cosine": MIN_NATURAL_HIDDEN_COSINE,
+            "rank_relative_tolerance": RANK_RELATIVE_TOLERANCE,
         }
         if (
             protocol.get("source_mode") != "acquire"
             or protocol.get("numerical_gates") != expected_numerical
-            or set(protocol.get("primary_gates", {}))
-            != {
-                "adjacent_support_advantage",
-                "direct_fisher_absolute",
-                "direct_kl_absolute",
-                "probability_support_advantage",
-                "suffix_fisher_absolute",
-                "wrong_sign_advantage",
-            }
+            or set(protocol.get("primary_gates", {})) != PRIMARY_GATE_NAMES
+            or protocol.get("endpoint_precedence") != ENDPOINT_PRECEDENCE
         ):
             raise RuntimeError("confirmatory gates or source mode changed")
+    if protocol.get("program", {}).get("controls") != CONTROL_SPEC:
+        raise RuntimeError("norm-matched control construction changed")
     if _sha256(corpus_path) != protocol["corpus"]["manifest_sha256"]:
         raise RuntimeError("protocol/corpus hash mismatch")
     if corpus.get("protocol_name") != protocol["corpus"]["protocol_name"]:
@@ -340,6 +377,7 @@ def _baseline_and_components(
     source_mode: str,
     prior_checkpoint_dir: Path,
     expected_checkpoint_hashes: dict[str, str] | None,
+    checkpoint_path: Path,
 ) -> tuple[torch.Tensor, dict[int, list[dict[str, Any]]], dict[str, Any]]:
     started = time.monotonic()
     if source_mode == "archived":
@@ -404,6 +442,18 @@ def _baseline_and_components(
         _validate_component_records(
             components[query], block_id=block_id, query=query, token_ids=token_ids
         )
+    if source_mode == "acquire":
+        _atomic_torch(
+            checkpoint_path,
+            {
+                "schema_version": SCHEMA_VERSION,
+                "block_id": block_id,
+                "input_ids_sha256": _token_ids_sha256(token_ids),
+                "baseline": baseline,
+                "components": components,
+            },
+        )
+        source_hashes["acquisition_checkpoint_sha256"] = _sha256(checkpoint_path)
     return baseline, components, {
         "seconds": time.monotonic() - started,
         "cuda_peak_allocated_bytes": int(torch.cuda.max_memory_allocated()),
@@ -423,6 +473,12 @@ def _lift(
 ) -> tuple[torch.Tensor, dict[str, float]]:
     if basis.shape != (TOP_K, D_MODEL) or vector.shape != (D_MODEL,):
         raise BasisValidityFailure("basis/vector shape changed")
+    if target is not None and target.shape != (TOP_K,):
+        raise BasisValidityFailure("custom target shape changed")
+    if not bool(torch.isfinite(basis).all()) or not bool(torch.isfinite(vector).all()):
+        raise BasisValidityFailure("nonfinite basis/vector")
+    if target is not None and not bool(torch.isfinite(target).all()):
+        raise BasisValidityFailure("nonfinite custom target")
     singular = torch.linalg.svdvals(basis)
     threshold = float(singular[0]) * RANK_RELATIVE_TOLERANCE
     rank = int((singular > threshold).sum())
@@ -449,14 +505,14 @@ def _lift(
         tiny
     )
     idempotence = torch.linalg.vector_norm(
-        q_matrix @ (q_matrix.T @ projection) - projection
-    ) / torch.linalg.vector_norm(projection).clamp_min(tiny)
+        q_matrix @ (q_matrix.T @ reconstructed) - reconstructed
+    ) / torch.linalg.vector_norm(reconstructed).clamp_min(tiny)
     norm_ratio = torch.linalg.vector_norm(reconstructed) / torch.linalg.vector_norm(
         vector
     ).clamp_min(tiny)
-    projection_match = torch.linalg.vector_norm(reconstructed - projection) / torch.linalg.vector_norm(
-        projection
-    ).clamp_min(tiny)
+    projection_match = torch.linalg.vector_norm(
+        reconstructed - projection
+    ) / torch.linalg.vector_norm(projection).clamp_min(tiny)
     audits = {
         "basis_rank": float(rank),
         "basis_condition": condition,
@@ -479,6 +535,46 @@ def _lift(
     return reconstructed, audits
 
 
+def _deterministic_sign(values: torch.Tensor) -> torch.Tensor:
+    return torch.where(values >= 0, torch.ones_like(values), -torch.ones_like(values))
+
+
+def _norm_match(
+    value: torch.Tensor, reference: torch.Tensor
+) -> tuple[torch.Tensor, dict[str, float]]:
+    value_norm = torch.linalg.vector_norm(value)
+    reference_norm = torch.linalg.vector_norm(reference)
+    minimum_norm = math.sqrt(MIN_FINITE_ENERGY)
+    if (
+        not bool(torch.isfinite(value_norm))
+        or not bool(torch.isfinite(reference_norm))
+        or float(value_norm) <= minimum_norm
+        or float(reference_norm) <= minimum_norm
+    ):
+        raise BasisValidityFailure("cannot norm-match a zero or nonfinite reconstruction")
+    matched = value * (reference_norm / value_norm)
+    matched_norm = torch.linalg.vector_norm(matched)
+    relative_error = torch.abs(matched_norm - reference_norm) / reference_norm
+    audit = {
+        "raw_to_candidate_norm_ratio": float(value_norm / reference_norm),
+        "matched_to_candidate_norm_ratio": float(matched_norm / reference_norm),
+        "control_norm_relative_error": float(relative_error),
+    }
+    if (
+        not bool(torch.isfinite(matched).all())
+        or audit["control_norm_relative_error"] > MAX_CONTROL_NORM_RELATIVE_ERROR
+    ):
+        raise BasisValidityFailure(f"control norm-match failed: {audit}")
+    return matched, audit
+
+
+def _profile_error(observed: torch.Tensor, expected: torch.Tensor) -> float:
+    tiny = torch.finfo(torch.float64).tiny
+    observed_profile = observed.abs() / torch.linalg.vector_norm(observed).clamp_min(tiny)
+    expected_profile = expected.abs() / torch.linalg.vector_norm(expected).clamp_min(tiny)
+    return float(torch.linalg.vector_norm(observed_profile - expected_profile))
+
+
 def _prepare_query_cases(
     *,
     baseline: torch.Tensor,
@@ -497,6 +593,7 @@ def _prepare_query_cases(
     probability_support = torch.topk(probabilities, TOP_K).indices
     cases: list[dict[str, Any]] = []
     audits: list[dict[str, float]] = []
+    control_audits: list[dict[str, float]] = []
     record_lookup = {
         (int(record["head"]), str(record["component_kind"])): index
         for index, record in enumerate(records)
@@ -530,15 +627,68 @@ def _prepare_query_cases(
             basis=basis_adjacent, vector=vector
         )
         candidate_values = basis_candidate @ vector
-        adjacent_signs = torch.sign(adjacent_dla[candidate_support])
-        if bool((adjacent_signs == 0).any()):
-            raise BasisValidityFailure("zero adjacent-head sign on candidate support")
+        adjacent_signs = _deterministic_sign(adjacent_dla[candidate_support])
         wrong_target = candidate_values.abs() * adjacent_signs
-        wrong_sign, wrong_sign_audit = _lift(
+        wrong_sign_raw, wrong_sign_audit = _lift(
             basis=basis_candidate, vector=vector, target=wrong_target
         )
+        wrong_sign, wrong_norm_audit = _norm_match(wrong_sign_raw, candidate)
+        candidate_signs = _deterministic_sign(candidate_values)
+        uniform_target = candidate_signs / math.sqrt(TOP_K)
+        sign_only_raw, sign_only_audit = _lift(
+            basis=basis_candidate, vector=vector, target=uniform_target
+        )
+        sign_only, uniform_norm_audit = _norm_match(sign_only_raw, candidate)
+        achieved_wrong = basis_candidate @ wrong_sign
+        achieved_uniform = basis_candidate @ sign_only
+        wrong_sign_agreement = float(
+            (_deterministic_sign(achieved_wrong) == adjacent_signs).double().mean()
+        )
+        uniform_sign_agreement = float(
+            (_deterministic_sign(achieved_uniform) == candidate_signs).double().mean()
+        )
+        case_control_audit = {
+            "wrong_sign_raw_to_candidate_norm_ratio": wrong_norm_audit[
+                "raw_to_candidate_norm_ratio"
+            ],
+            "wrong_sign_control_norm_relative_error": wrong_norm_audit[
+                "control_norm_relative_error"
+            ],
+            "wrong_sign_selected_sign_agreement": wrong_sign_agreement,
+            "wrong_sign_absolute_profile_error": _profile_error(
+                achieved_wrong, wrong_target
+            ),
+            "sign_only_raw_to_candidate_norm_ratio": uniform_norm_audit[
+                "raw_to_candidate_norm_ratio"
+            ],
+            "sign_only_control_norm_relative_error": uniform_norm_audit[
+                "control_norm_relative_error"
+            ],
+            "sign_only_selected_sign_agreement": uniform_sign_agreement,
+            "sign_only_uniform_profile_error": _profile_error(
+                achieved_uniform, uniform_target
+            ),
+        }
+        if (
+            wrong_sign_agreement != 1.0
+            or uniform_sign_agreement != 1.0
+            or case_control_audit["wrong_sign_absolute_profile_error"]
+            > MAX_SELECTED_VALUE_RELATIVE_ERROR
+            or case_control_audit["sign_only_uniform_profile_error"]
+            > MAX_SELECTED_VALUE_RELATIVE_ERROR
+        ):
+            raise BasisValidityFailure(
+                f"norm-matched control construction failed: {case_control_audit}"
+            )
+        control_audits.append(case_control_audit)
         audits.extend(
-            (candidate_audit, probability_audit, adjacent_audit, wrong_sign_audit)
+            (
+                candidate_audit,
+                probability_audit,
+                adjacent_audit,
+                sign_only_audit,
+                wrong_sign_audit,
+            )
         )
         cases.append(
             {
@@ -554,15 +704,27 @@ def _prepare_query_cases(
                 "supports": {
                     "candidate": candidate_support,
                     "probability_reference": probability_support,
+                    "sign_only_control": candidate_support,
                     "wrong_sign_control": candidate_support,
                     "adjacent_support_control": adjacent_support,
                 },
                 "reconstructions": {
                     "candidate": candidate,
                     "probability_reference": probability,
+                    "sign_only_control": sign_only,
                     "wrong_sign_control": wrong_sign,
                     "adjacent_support_control": adjacent,
                 },
+                "control_audit": case_control_audit,
+                "candidate_probability_support_overlap": float(
+                    torch.isin(candidate_support, probability_support).double().mean()
+                ),
+                "candidate_adjacent_support_overlap": float(
+                    torch.isin(candidate_support, adjacent_support).double().mean()
+                ),
+                "candidate_adjacent_sign_agreement": float(
+                    (candidate_signs == adjacent_signs).double().mean()
+                ),
             }
         )
     if len(cases) != N_HEADS * len(EDGE_KINDS):
@@ -578,6 +740,33 @@ def _prepare_query_cases(
         "maximum_projection_idempotence_relative_error": max(
             row["projection_idempotence_relative_error"] for row in audits
         ),
+        "maximum_control_norm_relative_error": max(
+            max(
+                row["wrong_sign_control_norm_relative_error"],
+                row["sign_only_control_norm_relative_error"],
+            )
+            for row in control_audits
+        ),
+        "maximum_control_profile_error": max(
+            max(
+                row["wrong_sign_absolute_profile_error"],
+                row["sign_only_uniform_profile_error"],
+            )
+            for row in control_audits
+        ),
+        "minimum_control_selected_sign_agreement": min(
+            min(
+                row["wrong_sign_selected_sign_agreement"],
+                row["sign_only_selected_sign_agreement"],
+            )
+            for row in control_audits
+        ),
+        "maximum_wrong_sign_raw_to_candidate_norm_ratio": max(
+            row["wrong_sign_raw_to_candidate_norm_ratio"] for row in control_audits
+        ),
+        "maximum_sign_only_raw_to_candidate_norm_ratio": max(
+            row["sign_only_raw_to_candidate_norm_ratio"] for row in control_audits
+        ),
     }
 
 
@@ -592,12 +781,15 @@ def _weighted_terms(
         probabilities * (reconstructed_effect - full_effect).square()
     ).sum()
     dot = (probabilities * full_effect * reconstructed_effect).sum()
-    return {
+    result = {
         "full_energy": float(full_energy),
         "reconstructed_energy": float(reconstructed_energy),
         "error_energy": float(error_energy),
         "dot": float(dot),
     }
+    if not all(math.isfinite(value) for value in result.values()):
+        raise BasisValidityFailure("nonfinite finite-effect energy")
+    return result
 
 
 def _kl(logits_p: torch.Tensor, logits_q: torch.Tensor) -> torch.Tensor:
@@ -614,19 +806,26 @@ def _run_query_interventions(
     *,
     model: nn.Module,
     input_ids: torch.Tensor,
+    token_ids: list[int],
+    block_id: str,
     baseline: torch.Tensor,
     query: int,
     cases: list[dict[str, Any]],
     unembedding: torch.Tensor,
+    checkpoint_path: Path,
 ) -> tuple[list[dict[str, Any]], dict[str, float], dict[str, Any]]:
     source_module = model.transformer.h[TARGET_LAYER].attn.c_proj
     all_rows: list[dict[str, Any]] = []
     maximum_shift_error = 0.0
+    maximum_shift_relative_l2_error = 0.0
     maximum_natural_error = 0.0
     maximum_natural_relative_l2 = 0.0
     minimum_natural_cosine = 1.0
+    maximum_same_batch_natural_error = 0.0
+    maximum_same_batch_natural_relative_l2 = 0.0
     peak_allocated = 0
     started = time.monotonic()
+    checkpoint_chunks: list[dict[str, Any]] = []
 
     for start in range(0, len(cases), CASES_PER_CHUNK):
         chunk = cases[start : start + CASES_PER_CHUNK]
@@ -650,8 +849,16 @@ def _run_query_interventions(
             changed = output.clone()
             before = output[:, query, :]
             changed[:, query, :] += shift_batch.to(output)
-            observed["maximum_shift_error"] = float(
-                (changed[:, query, :] - before - shift_batch.to(output)).abs().max()
+            intended = shift_batch.to(output)
+            realized_error = changed[:, query, :] - before - intended
+            observed["maximum_shift_error"] = float(realized_error.abs().max())
+            error_norms = torch.linalg.vector_norm(realized_error.double(), dim=1)
+            intended_norms = torch.linalg.vector_norm(intended.double(), dim=1)
+            nonzero = intended_norms > math.sqrt(MIN_FINITE_ENERGY)
+            observed["maximum_shift_relative_l2_error"] = (
+                float((error_norms[nonzero] / intended_norms[nonzero]).max())
+                if bool(nonzero.any())
+                else 0.0
             )
             return changed
 
@@ -676,7 +883,30 @@ def _run_query_interventions(
         maximum_shift_error = max(
             maximum_shift_error, observed.get("maximum_shift_error", math.inf)
         )
+        maximum_shift_relative_l2_error = max(
+            maximum_shift_relative_l2_error,
+            observed.get("maximum_shift_relative_l2_error", math.inf),
+        )
         natural_hidden = suffix_hidden[0::len(ARMS)]
+        same_batch_reference = natural_hidden[:1]
+        same_batch_difference = natural_hidden - same_batch_reference
+        maximum_same_batch_natural_error = max(
+            maximum_same_batch_natural_error,
+            float(same_batch_difference.abs().max()),
+        )
+        same_batch_flat = same_batch_difference.double().reshape(len(chunk), -1)
+        same_batch_reference_flat = same_batch_reference.double().expand_as(
+            natural_hidden
+        ).reshape(len(chunk), -1)
+        same_batch_relative = torch.linalg.vector_norm(
+            same_batch_flat, dim=1
+        ) / torch.linalg.vector_norm(same_batch_reference_flat, dim=1).clamp_min(
+            torch.finfo(torch.float64).tiny
+        )
+        maximum_same_batch_natural_relative_l2 = max(
+            maximum_same_batch_natural_relative_l2,
+            float(same_batch_relative.max()),
+        )
         expected_hidden = baseline[query:].to(natural_hidden)[None, :, :]
         differences = natural_hidden - expected_hidden
         maximum_natural_error = max(maximum_natural_error, float(differences.abs().max()))
@@ -698,6 +928,22 @@ def _run_query_interventions(
         shape = (len(chunk), len(ARMS), suffix_hidden.shape[1], D_MODEL)
         hidden = suffix_hidden.reshape(shape).double()
         logits = torch.matmul(hidden, unembedding.T)
+        if not bool(torch.isfinite(hidden).all()) or not bool(torch.isfinite(logits).all()):
+            raise BasisValidityFailure("nonfinite finite-intervention activation/logit")
+        checkpoint_chunks.append(
+            {
+                "case_indices": list(range(start, start + len(chunk))),
+                "case_keys": [
+                    {
+                        "head": int(case["head"]),
+                        "component_kind": str(case["component_kind"]),
+                    }
+                    for case in chunk
+                ],
+                "shift_batch": shift_batch.detach().cpu(),
+                "suffix_hidden": suffix_hidden.detach().cpu(),
+            }
+        )
         for local_index, case in enumerate(chunk):
             arm_logits = {
                 arm: logits[local_index, arm_index]
@@ -745,8 +991,7 @@ def _run_query_interventions(
                 )
                 correct_sign_energy = direct_contribution[support][sign_correct].sum()
                 reconstruction = case["reconstructions"][arm]
-                all_rows.append(
-                    {
+                row = {
                         "query_position": query,
                         "head": case["head"],
                         "component_kind": case["component_kind"],
@@ -760,6 +1005,16 @@ def _run_query_interventions(
                         "support_sha256": _tensor_sha256(support),
                         "edge_vector_sha256": _tensor_sha256(case["vector"]),
                         "reconstruction_sha256": _tensor_sha256(reconstruction),
+                        "candidate_probability_support_overlap": case[
+                            "candidate_probability_support_overlap"
+                        ],
+                        "candidate_adjacent_support_overlap": case[
+                            "candidate_adjacent_support_overlap"
+                        ],
+                        "candidate_adjacent_sign_agreement": case[
+                            "candidate_adjacent_sign_agreement"
+                        ],
+                        **case["control_audit"],
                         "direct_full_energy": direct_terms["full_energy"],
                         "direct_reconstructed_energy": direct_terms[
                             "reconstructed_energy"
@@ -797,17 +1052,59 @@ def _run_query_interventions(
                             ]
                         ),
                     }
-                )
+                if any(
+                    isinstance(value, float) and not math.isfinite(value)
+                    for value in row.values()
+                ):
+                    raise BasisValidityFailure("nonfinite finite-intervention metric")
+                all_rows.append(row)
         del suffix_hidden, hidden, logits
 
+    _atomic_torch(
+        checkpoint_path,
+        {
+            "schema_version": SCHEMA_VERSION,
+            "block_id": block_id,
+            "query_position": query,
+            "input_ids_sha256": _token_ids_sha256(token_ids),
+            "arms": list(ARMS),
+            "case_order": [
+                {
+                    "head": int(case["head"]),
+                    "component_kind": str(case["component_kind"]),
+                    "edge_vector_sha256": _tensor_sha256(case["vector"]),
+                    "reconstruction_sha256": {
+                        arm: _tensor_sha256(case["reconstructions"][arm])
+                        for arm in PROGRAM_ARMS
+                    },
+                    "support_sha256": {
+                        arm: _tensor_sha256(case["supports"][arm])
+                        for arm in PROGRAM_ARMS
+                    },
+                }
+                for case in cases
+            ],
+            "chunks": checkpoint_chunks,
+        },
+    )
     validity = {
         "maximum_realized_shift_absolute_error": maximum_shift_error,
+        "maximum_realized_shift_relative_l2_error": maximum_shift_relative_l2_error,
+        "maximum_same_batch_natural_absolute_error": maximum_same_batch_natural_error,
+        "maximum_same_batch_natural_relative_l2_error": (
+            maximum_same_batch_natural_relative_l2
+        ),
         "maximum_natural_hidden_absolute_error": maximum_natural_error,
         "maximum_natural_hidden_relative_l2_error": maximum_natural_relative_l2,
         "minimum_natural_hidden_cosine": minimum_natural_cosine,
     }
     if (
         maximum_shift_error > MAX_REALIZED_SHIFT_ABSOLUTE_ERROR
+        or maximum_shift_relative_l2_error > MAX_REALIZED_SHIFT_RELATIVE_L2_ERROR
+        or maximum_same_batch_natural_error
+        > MAX_SAME_BATCH_NATURAL_ABSOLUTE_ERROR
+        or maximum_same_batch_natural_relative_l2
+        > MAX_SAME_BATCH_NATURAL_RELATIVE_L2_ERROR
         or maximum_natural_error > MAX_NATURAL_HIDDEN_ABSOLUTE_ERROR
         or maximum_natural_relative_l2 > MAX_NATURAL_HIDDEN_RELATIVE_L2_ERROR
         or minimum_natural_cosine < MIN_NATURAL_HIDDEN_COSINE
@@ -817,6 +1114,7 @@ def _run_query_interventions(
         "seconds": time.monotonic() - started,
         "cuda_peak_allocated_bytes": peak_allocated,
         "chunks": math.ceil(len(cases) / CASES_PER_CHUNK),
+        "intervention_checkpoint_sha256": _sha256(checkpoint_path),
     }
 
 
@@ -876,6 +1174,19 @@ def _block_metrics(
                 suffix_reconstructed = sums["suffix_reconstructed_energy"]
                 direct_kl = sums["direct_kl_ablation"]
                 suffix_kl = sums["kl_ablation"]
+                if direct_kl <= MIN_KL_DENOMINATOR or suffix_kl <= MIN_KL_DENOMINATOR:
+                    raise BasisValidityFailure(
+                        f"degenerate KL denominator for {block_id}/{program}/{kind}"
+                    )
+                if (
+                    direct_full <= MIN_FINITE_ENERGY
+                    or suffix_full <= MIN_FINITE_ENERGY
+                    or direct_reconstructed <= MIN_FINITE_ENERGY
+                    or suffix_reconstructed <= MIN_FINITE_ENERGY
+                ):
+                    raise BasisValidityFailure(
+                        f"zero reconstructed Fisher energy for {block_id}/{program}/{kind}"
+                    )
                 kind_metrics.append(
                     {
                         "direct_fisher_recovery": 1.0
@@ -894,16 +1205,10 @@ def _block_metrics(
                             sums["direct_selected_energy"],
                             "sign",
                         ),
-                        "direct_kl_recovery": (
-                            1.0 - sums["direct_kl_replacement"] / direct_kl
-                            if direct_kl > MIN_KL_DENOMINATOR
-                            else math.nan
-                        ),
-                        "suffix_kl_recovery": (
-                            1.0 - sums["kl_replacement"] / suffix_kl
-                            if suffix_kl > MIN_KL_DENOMINATOR
-                            else math.nan
-                        ),
+                        "direct_kl_recovery": 1.0
+                        - sums["direct_kl_replacement"] / direct_kl,
+                        "suffix_kl_recovery": 1.0
+                        - sums["kl_replacement"] / suffix_kl,
                         "suffix_tv_recovery": 1.0
                         - _ratio(sums["tv_replacement"], sums["tv_ablation"], "tv"),
                         "residual_l2_energy_fraction": _ratio(
@@ -986,6 +1291,7 @@ def _aggregate(
     }
     for comparator in (
         "probability_reference",
+        "sign_only_control",
         "wrong_sign_control",
         "adjacent_support_control",
     ):
@@ -1059,6 +1365,11 @@ def _scientific_endpoint(
             "direct_fisher_recovery",
             gates["wrong_sign_advantage"],
         ),
+        "relative_magnitude_advantage": contrast(
+            "sign_only_control",
+            "direct_fisher_recovery",
+            gates["relative_magnitude_advantage"],
+        ),
         "adjacent_support_advantage": contrast(
             "adjacent_support_control",
             "direct_fisher_recovery",
@@ -1073,10 +1384,14 @@ def _scientific_endpoint(
         endpoint = "LOCAL_ONLY_NO_PROPAGATION"
     elif not passed["probability_support_advantage"]:
         endpoint = "NO_SUPPORT_ADVANTAGE"
+    elif not passed["adjacent_support_advantage"]:
+        endpoint = "ADJACENT_SUPPORT_CONTROL_FAIL"
     elif not passed["wrong_sign_advantage"]:
         endpoint = "DIRECTIONAL_CONTROL_FAIL"
+    elif not passed["relative_magnitude_advantage"]:
+        endpoint = "MAGNITUDE_UNRESOLVED"
     else:
-        endpoint = "ADJACENT_SUPPORT_CONTROL_FAIL"
+        endpoint = "L10_SPARSE_EDGE_CAUSAL_COMPRESSION_PASS"
     return endpoint, passed
 
 
@@ -1153,6 +1468,10 @@ def run(
             source_mode=source_mode,
             prior_checkpoint_dir=prior_checkpoint_dir,
             expected_checkpoint_hashes=expected_checkpoint_hashes,
+            checkpoint_path=output_dir
+            / "checkpoints"
+            / "acquisition"
+            / f"{block_id}.pt",
         )
         prepared[block_id] = (baseline, components)
         acquisition_rows.append(
@@ -1189,10 +1508,16 @@ def run(
             rows, identity, runtime = _run_query_interventions(
                 model=model,
                 input_ids=input_ids,
+                token_ids=token_ids,
+                block_id=block_id,
                 baseline=baseline,
                 query=query,
                 cases=cases,
                 unembedding=unembedding,
+                checkpoint_path=output_dir
+                / "checkpoints"
+                / "interventions"
+                / f"{block_id}_q{query}.pt",
             )
             for row in rows:
                 row["block_id"] = block_id
@@ -1239,8 +1564,29 @@ def run(
             row["maximum_projection_idempotence_relative_error"]
             for row in basis_audits
         ),
+        "maximum_control_norm_relative_error": max(
+            row["maximum_control_norm_relative_error"] for row in basis_audits
+        ),
+        "maximum_control_profile_error": max(
+            row["maximum_control_profile_error"] for row in basis_audits
+        ),
+        "minimum_control_selected_sign_agreement": min(
+            row["minimum_control_selected_sign_agreement"] for row in basis_audits
+        ),
         "maximum_realized_shift_absolute_error": max(
             row["maximum_realized_shift_absolute_error"] for row in identity_audits
+        ),
+        "maximum_realized_shift_relative_l2_error": max(
+            row["maximum_realized_shift_relative_l2_error"]
+            for row in identity_audits
+        ),
+        "maximum_same_batch_natural_absolute_error": max(
+            row["maximum_same_batch_natural_absolute_error"]
+            for row in identity_audits
+        ),
+        "maximum_same_batch_natural_relative_l2_error": max(
+            row["maximum_same_batch_natural_relative_l2_error"]
+            for row in identity_audits
         ),
         "maximum_natural_hidden_absolute_error": max(
             row["maximum_natural_hidden_absolute_error"] for row in identity_audits
@@ -1313,6 +1659,7 @@ def run(
         "acquisition.csv",
         "summary.json",
     )
+    checkpoints = sorted((output_dir / "checkpoints").rglob("*.pt"))
     _atomic_json(
         output_dir / "manifest.json",
         {
@@ -1324,7 +1671,11 @@ def run(
             "outputs_sha256": {
                 name: _sha256(output_dir / name) for name in output_names
             },
-            "raw_activation_outputs_written": 0,
+            "checkpoint_sha256": {
+                str(path.relative_to(output_dir)): _sha256(path)
+                for path in checkpoints
+            },
+            "raw_activation_outputs_written": len(checkpoints),
         },
     )
     return summary
