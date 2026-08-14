@@ -1,12 +1,12 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: ov-gpt2-l10-causal-dev-20260814-001
+  name: ov-gpt2-l10-causal-dev-20260814-002
   namespace: sbg-mechanistic-interpretability
   labels:
     app.kubernetes.io/name: ov-probe
     ov-probe.openai.com/experiment: gpt2-l10-causal-sparse-replacement-development
-    ov-probe.openai.com/source: 5dd46f56bcfd3b8eb91c2cfe1b8a999962edbf74
+    ov-probe.openai.com/source: e8c9bb78d62cf3daa3d68630263494f046b5f9c7
 spec:
   backoffLimit: 0
   ttlSecondsAfterFinished: 86400
@@ -16,7 +16,7 @@ spec:
       labels:
         app.kubernetes.io/name: ov-probe
         ov-probe.openai.com/experiment: gpt2-l10-causal-sparse-replacement-development
-        ov-probe.openai.com/source: 5dd46f56bcfd3b8eb91c2cfe1b8a999962edbf74
+        ov-probe.openai.com/source: e8c9bb78d62cf3daa3d68630263494f046b5f9c7
       annotations:
         sidecar.istio.io/inject: "false"
     spec:
@@ -41,14 +41,14 @@ spec:
             - |
               set -euo pipefail
               data=/home/jovyan/susmered-datavol-1/attention-head-program-synthesis
-              src="$data/source/ov_probe/5dd46f56bcfd3b8eb91c2cfe1b8a999962edbf74"
+              src="$data/source/ov_probe/e8c9bb78d62cf3daa3d68630263494f046b5f9c7"
               venv="$data/gpu-venv"
               protocol="$src/data/gpt2_l10_causal_sparse_replacement_development_protocol.json"
               corpus="$src/data/gpt2_l10_edge_pareto_wikitext_blocks.json"
               prior="$src/results/experiments/gpt2_l10_edge_support_sign_pareto"
               checkpoints="$prior/fresh_evaluation/checkpoints"
               raw="$data/corpora/wikitext/b08601e04326c79dfdd32d625aee71d232d685c3/test-00000-of-00001.parquet"
-              output="$data/artifacts/ov/gpt2_l10_causal_sparse_replacement_development_20260814_001"
+              output="$data/artifacts/ov/gpt2_l10_causal_sparse_replacement_development_20260814_002"
 
               export PIP_USER=false
               export PYTHONNOUSERSITE=1
@@ -89,7 +89,7 @@ spec:
                 --output-dir "$output" \
                 --cache-dir "$HF_HUB_CACHE" \
                 --local-files-only \
-                --analysis-source-commit 5dd46f56bcfd3b8eb91c2cfe1b8a999962edbf74
+                --analysis-source-commit e8c9bb78d62cf3daa3d68630263494f046b5f9c7
           resources:
             requests:
               cpu: "4"
