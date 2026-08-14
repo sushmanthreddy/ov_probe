@@ -1,0 +1,122 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ov-gpt2-l10-causal-replacement-20260814-001
+  namespace: sbg-mechanistic-interpretability
+  labels:
+    app.kubernetes.io/name: ov-probe
+    ov-probe.openai.com/experiment: gpt2-l10-causal-sparse-replacement
+    ov-probe.openai.com/source: b5501957a51151db9cfbc9d0af0941181befc21d
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  activeDeadlineSeconds: 7200
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ov-probe
+        ov-probe.openai.com/experiment: gpt2-l10-causal-sparse-replacement
+        ov-probe.openai.com/source: b5501957a51151db9cfbc9d0af0941181befc21d
+      annotations:
+        sidecar.istio.io/inject: "false"
+    spec:
+      serviceAccountName: default
+      restartPolicy: Never
+      terminationGracePeriodSeconds: 60
+      nodeSelector:
+        cisco.aiaas/workload: gpuaas
+      tolerations:
+        - key: cisco.aiaas/workload
+          operator: Equal
+          value: gpuaas
+          effect: NoSchedule
+      containers:
+        - name: experiment
+          image: ghcr.io/kubeflow/kubeflow/notebook-servers/jupyter-pytorch-cuda-full@sha256:526cd83a1e3e27ab061de49fe6752fa6e0602d13ea671c3b469bdd34230ea5bc
+          imagePullPolicy: IfNotPresent
+          command:
+            - bash
+            - -lc
+          args:
+            - |
+              set -euo pipefail
+              data=/home/jovyan/susmered-datavol-1/attention-head-program-synthesis
+              source_commit=b5501957a51151db9cfbc9d0af0941181befc21d
+              src="$data/source/ov_probe/$source_commit"
+              venv="$data/gpu-venv"
+              protocol="$src/data/gpt2_l10_causal_sparse_replacement_protocol.json"
+              corpus="$src/data/gpt2_l10_causal_replacement_wikitext_blocks.json"
+              prior="$src"
+              raw="$data/corpora/wikitext/b08601e04326c79dfdd32d625aee71d232d685c3/validation-00000-of-00001.parquet"
+              output="$data/artifacts/ov/gpt2_l10_causal_sparse_replacement_20260814_001"
+
+              export PIP_USER=false
+              export PYTHONNOUSERSITE=1
+              export PYTHONUNBUFFERED=1
+              export PYTHONPATH="$src"
+              export HF_HOME="$data/cache/huggingface"
+              export HF_HUB_CACHE="$HF_HOME/hub"
+              export HF_DATASETS_CACHE="$HF_HOME/datasets"
+              export HF_ASSETS_CACHE="$HF_HOME/assets"
+              export TRANSFORMERS_CACHE="$HF_HOME/transformers"
+              export TORCH_HOME="$data/cache/torch"
+              export PYTORCH_KERNEL_CACHE_PATH="$TORCH_HOME/kernels"
+              export XDG_CACHE_HOME="$data/cache/xdg"
+              export TRITON_CACHE_DIR="$data/cache/triton"
+              export NUMBA_CACHE_DIR="$data/cache/numba"
+              export HF_HUB_OFFLINE=1
+              export TRANSFORMERS_OFFLINE=1
+              export TOKENIZERS_PARALLELISM=false
+
+              if [[ ! -d "$src" ]]; then
+                echo >&2 "missing immutable source snapshot: $src"
+                exit 66
+              fi
+              if [[ -e "$output" ]]; then
+                echo >&2 "refusing existing artifact: $output"
+                exit 64
+              fi
+              printf '%s  %s\n' \
+                7402f49e71b86601c357af27d53450641b224416c0f3f73962ca9c62787c9418 \
+                "$src/ovprobe/gpt2_l10_causal_sparse_replacement_gpu_experiment.py" \
+                | sha256sum -c -
+              printf '%s  %s\n' \
+                d322d4b2cef348517f43897a508f41bcd68007490937ed57a18b2ea7165501a3 \
+                "$protocol" \
+                | sha256sum -c -
+              cd "$src"
+              nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader
+              exec timeout --signal=TERM --kill-after=30s 90m \
+                "$venv/bin/python" \
+                -m ovprobe.gpt2_l10_causal_sparse_replacement_gpu_experiment \
+                --protocol "$protocol" \
+                --corpus "$corpus" \
+                --prior-result-dir "$prior" \
+                --prior-checkpoint-dir "$prior" \
+                --raw-corpus "$raw" \
+                --output-dir "$output" \
+                --cache-dir "$HF_HUB_CACHE" \
+                --local-files-only \
+                --analysis-source-commit "$source_commit"
+          resources:
+            requests:
+              cpu: "4"
+              memory: 64Gi
+              nvidia.com/gpu: "1"
+            limits:
+              cpu: "4"
+              memory: 64Gi
+              nvidia.com/gpu: "1"
+          volumeMounts:
+            - name: data-volume
+              mountPath: /home/jovyan/susmered-datavol-1
+            - name: dshm
+              mountPath: /dev/shm
+      volumes:
+        - name: data-volume
+          persistentVolumeClaim:
+            claimName: susmered-datavol-1
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Gi
