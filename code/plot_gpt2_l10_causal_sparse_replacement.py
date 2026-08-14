@@ -200,6 +200,91 @@ def plot_controls(summary: dict[str, object], output: Path) -> None:
     plt.close(figure)
 
 
+def plot_magnitude_controls(summary: dict[str, object], output: Path) -> None:
+    aggregates = summary["aggregates"]
+    paired = summary["paired_contrasts"]
+    arm_keys = ["candidate", "sign_only_control", "wrong_sign_control"]
+    arm_labels = [
+        "Candidate amplitudes + signs",
+        "Correct signs, equal magnitudes",
+        "Adjacent-head signs",
+    ]
+    arm_records = [aggregates[key]["direct_fisher_recovery"] for key in arm_keys]
+    arm_values, arm_errors = _error_bars(arm_records)
+    contrast_keys = ["sign_only_control", "wrong_sign_control"]
+    contrast_labels = ["Candidate − equal magnitude", "Candidate − wrong signs"]
+    contrast_records = [
+        paired[key]["direct_fisher_recovery"] for key in contrast_keys
+    ]
+    contrast_values, contrast_errors = _error_bars(contrast_records)
+
+    figure, axes = plt.subplots(1, 2, figsize=(13.2, 4.8))
+    left, right = axes
+    positions = np.arange(len(arm_labels))
+    bars = left.barh(
+        positions,
+        arm_values,
+        xerr=arm_errors,
+        color=[
+            COLORS["candidate"],
+            "#14B8A6",
+            COLORS["wrong_sign_control"],
+        ],
+        alpha=0.9,
+        error_kw={"ecolor": "#0F172A", "capsize": 4, "lw": 1.2},
+    )
+    left.axvline(0.0, color=COLORS["gate"], lw=1.0)
+    left.set_yticks(positions, arm_labels)
+    left.invert_yaxis()
+    left.set_xlim(-1.0, 0.62)
+    left.set_xlabel("Direct Fisher recovery")
+    left.set_title("Norm-matched intervention arms", loc="left", fontweight="bold")
+    left.grid(axis="x", alpha=0.22)
+    for bar, value in zip(bars, arm_values, strict=True):
+        left.text(
+            value + (0.04 if value >= 0 else -0.04),
+            float(bar.get_y() + bar.get_height() / 2),
+            f"{value:.3f}",
+            ha="left" if value >= 0 else "right",
+            va="center",
+            fontsize=9,
+        )
+
+    positions = np.arange(len(contrast_labels))
+    bars = right.barh(
+        positions,
+        contrast_values,
+        xerr=contrast_errors,
+        color=["#14B8A6", COLORS["wrong_sign_control"]],
+        alpha=0.9,
+        error_kw={"ecolor": "#0F172A", "capsize": 4, "lw": 1.2},
+    )
+    right.set_yticks(positions, contrast_labels)
+    right.invert_yaxis()
+    right.set_xlim(0.0, 1.35)
+    right.set_xlabel("Paired direct-Fisher improvement")
+    right.set_title("Both amplitudes and directions matter", loc="left", fontweight="bold")
+    right.grid(axis="x", alpha=0.22)
+    _label_bars(right, bars, contrast_values)
+    figure.suptitle(
+        "Matching residual norm does not rescue simplified signed coordinates",
+        x=0.055,
+        ha="left",
+        fontsize=15,
+        fontweight="bold",
+    )
+    figure.text(
+        0.055,
+        0.01,
+        "Exploratory development run 009 · N=32 reused blocks · all three arms retain residual-L2 fraction 0.1291",
+        fontsize=9,
+        color="#475569",
+    )
+    figure.tight_layout(rect=(0, 0.045, 1, 0.91))
+    figure.savefig(output, dpi=180, bbox_inches="tight")
+    plt.close(figure)
+
+
 def plot_identity(identity_csv: Path, failure: dict[str, object], output: Path) -> None:
     with identity_csv.open(newline="", encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle))
@@ -280,6 +365,7 @@ def plot_identity(identity_csv: Path, failure: dict[str, object], output: Path) 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--development-summary", type=Path, required=True)
+    parser.add_argument("--refined-development-summary", type=Path)
     parser.add_argument("--development-identity", type=Path, required=True)
     parser.add_argument("--fresh-failure", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
@@ -289,6 +375,13 @@ def main() -> None:
     args.output_dir.mkdir(parents=True, exist_ok=True)
     plot_recovery(summary, args.output_dir / "causal_development_recovery.png")
     plot_controls(summary, args.output_dir / "causal_control_contrasts.png")
+    if args.refined_development_summary is not None:
+        refined = json.loads(
+            args.refined_development_summary.read_text(encoding="utf-8")
+        )
+        plot_magnitude_controls(
+            refined, args.output_dir / "causal_magnitude_direction_controls.png"
+        )
     plot_identity(
         args.development_identity,
         failure,

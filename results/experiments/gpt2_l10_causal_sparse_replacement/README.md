@@ -87,6 +87,17 @@ word labels alone are not sufficient; their signed amplitudes matter.
 
 ![Control contrasts](figs/causal_control_contrasts.png)
 
+An additional exploratory development run repaired the intervention-norm
+confound in the magnitude controls. With every arm norm-matched to the
+candidate, keeping the correct signs but flattening selected magnitudes gave
+recovery `-0.2566`; keeping the candidate magnitude profile but substituting
+adjacent-head signs gave `-0.6496`. Candidate gains were `+0.6060` and
+`+0.9990`, respectively, with 31/32 blocks positive in each comparison. This
+shows that both the direction and the non-uniform amplitude profile matter.
+It remains development-only and does not change the failed fresh-run status.
+
+![Norm-matched magnitude and direction controls](figs/causal_magnitude_direction_controls.png)
+
 ## Why confirmation stopped
 
 Fresh Job `ov-gpt2-l10-causal-replacement-20260814-001` ran on one NVIDIA
@@ -131,6 +142,8 @@ unexposed corpus. It should not retune or rerun on these 32 primaries.
 
 - `PREREGISTRATION.md`: human-readable frozen protocol.
 - `development_run_003/`: complete development metrics and audits.
+- `development_run_009/`: exploratory norm-matched magnitude/direction
+  controls; tensor caches removed after metric archival.
 - `fresh_evaluation_failed_run_001/`: compact technical-abort record and pod
   log; no raw activations.
 - `figs/`: the three figures above.

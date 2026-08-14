@@ -1388,3 +1388,54 @@ development data before acquiring a new corpus? Will the development recovery
 and head-specific support gains reproduce on genuinely new blocks after that
 infrastructure is fixed? Can a text-only program predict the selected signed
 coordinates without reading the natural edge vector?
+
+## [2026-08-14] Norm-matched controls require both OV-coordinate amplitude and direction
+
+### OBSERVED
+
+Exploratory Kubernetes Job `ov-gpt2-l10-causal-dev-20260814-009` reused the
+32 development blocks on one H200. It evaluated 1,536 edge cases and 7,680
+program/control rows with no primary acceptance test. The candidate result
+reproduced run 003: direct Fisher recovery `0.34938`, suffix recovery
+`0.34209`, and residual-L2 energy fraction `0.12910`.
+
+The repaired sign-only and wrong-sign controls were each residual-norm matched
+to the candidate. Candidate support with correct signs but equal selected
+magnitudes achieved direct recovery `-0.25661` (95% interval
+`[-0.38754,-0.12940]`). The candidate contrast was `+0.60599` (one-sided
+lower `+0.51415`; 31/32 blocks positive). Candidate support and absolute
+selected profile with cyclic adjacent-head signs achieved `-0.64964`
+(`[-0.84753,-0.47629]`); the candidate contrast was `+0.99902` (lower
+`+0.85067`; 31/32 positive).
+
+All repaired numerical audits passed. Maximum control norm relative error was
+`3.87e-16`, maximum control selected-profile error `4.13e-13`, minimum
+intended-sign agreement `1.0`, and maximum scale-aware realized-shift error
+`5.12e-8`. Runtime was 47.45 seconds and peak allocated GPU memory was 1.80
+GiB. The 64 raw intervention checkpoints written by this exploratory runner
+(860,329,472 bytes) were deleted from the PVC artifact and never retained in
+the repository result after scalar metric archival. Run 009 exactly repeated
+the same protocol and reused sample as run 008, so it adds no independent
+evidence; run 009 is the canonical compact archive.
+
+### INTERPRETATION
+
+Inference, development-only: matching total reconstruction energy does not
+make simplified signed-coordinate programs faithful. Correct token labels and
+signs with a flat magnitude profile are worse than ablation, as are the
+candidate magnitudes paired with adjacent-head directions. The useful target
+therefore includes a non-uniform signed amplitude for each selected token,
+not merely a token set or a sign set. This is a sharper proposed OV program
+output format: a sparse list of `(token_id, signed_amplitude)` pairs.
+
+This post-stop exploratory result cannot repair the already exposed fresh
+evaluation and is not evidence of generalization. No additional confirmation
+is authorized on those blocks.
+
+### OPEN QUESTIONS
+
+Can a text-only synthesizer predict the sparse signed amplitudes without
+reading `B @ e`? Would quantizing the amplitudes into a small discrete codebook
+retain causal fidelity while making the target easier to synthesize? A new
+confirmation would require an independently frozen numerical audit and a new
+unexposed corpus.

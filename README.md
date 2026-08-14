@@ -79,11 +79,20 @@ aggregate was written. It is neither a confirmatory pass nor a basis
 rejection. The full result, stopping rationale, and mentor-facing plots are in
 `results/experiments/gpt2_l10_causal_sparse_replacement/`.
 
+A final exploratory development control, evaluated only on the reused
+blocks, norm-matched reconstruction energy. Correct signs with flattened
+magnitudes scored `-0.257` direct Fisher recovery, while the candidate scored
+`0.349`; adjacent-head signs scored `-0.650`. This isolates both signed
+direction and non-uniform amplitude as necessary parts of the candidate
+coordinate target, but does not supply fresh confirmation.
+
 ### Finite OV-basis follow-up
 
 ![Causal sparse-basis development recovery](results/experiments/gpt2_l10_causal_sparse_replacement/figs/causal_development_recovery.png)
 
 ![Causal sparse-basis identity audit](results/experiments/gpt2_l10_causal_sparse_replacement/figs/causal_identity_audit.png)
+
+![Norm-matched causal controls](results/experiments/gpt2_l10_causal_sparse_replacement/figs/causal_magnitude_direction_controls.png)
 
 ### Latest OV readout result
 
