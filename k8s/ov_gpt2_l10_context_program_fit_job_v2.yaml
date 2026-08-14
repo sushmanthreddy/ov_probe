@@ -65,10 +65,10 @@ spec:
               export HF_HUB_OFFLINE=1
               export TRANSFORMERS_OFFLINE=1
               export TOKENIZERS_PARALLELISM=false
-              export OMP_NUM_THREADS=8
-              export MKL_NUM_THREADS=8
-              export OPENBLAS_NUM_THREADS=8
-              export NUMEXPR_NUM_THREADS=8
+              export OMP_NUM_THREADS=4
+              export MKL_NUM_THREADS=4
+              export OPENBLAS_NUM_THREADS=4
+              export NUMEXPR_NUM_THREADS=4
 
               if [[ ! -d "$src" ]]; then
                 echo >&2 "missing immutable source snapshot: $src"
@@ -102,11 +102,11 @@ spec:
                 --analysis-source-commit "$source_commit"
           resources:
             requests:
-              cpu: "8"
+              cpu: "4"
               memory: 64Gi
               nvidia.com/gpu: "1"
             limits:
-              cpu: "8"
+              cpu: "4"
               memory: 64Gi
               nvidia.com/gpu: "1"
           volumeMounts:
