@@ -68,7 +68,8 @@ MAX_SELECTED_VALUE_RELATIVE_ERROR = 1e-10
 MAX_PROJECTION_IDEMPOTENCE_RELATIVE_ERROR = 1e-10
 MAX_PROJECTION_NORM_INFLATION = 1e-10
 MAX_REALIZED_SHIFT_ABSOLUTE_ERROR = 2e-6
-MAX_NATURAL_HIDDEN_ABSOLUTE_ERROR = 2e-5
+MAX_NATURAL_HIDDEN_ABSOLUTE_ERROR = 1e-3
+MAX_NATURAL_HIDDEN_RELATIVE_L2_ERROR = 1e-5
 MIN_NATURAL_HIDDEN_COSINE = 0.999999
 MIN_FINITE_ENERGY = 1e-24
 MIN_KL_DENOMINATOR = 1e-15
@@ -552,6 +553,7 @@ def _run_query_interventions(
     all_rows: list[dict[str, Any]] = []
     maximum_shift_error = 0.0
     maximum_natural_error = 0.0
+    maximum_natural_relative_l2 = 0.0
     minimum_natural_cosine = 1.0
     peak_allocated = 0
     started = time.monotonic()
@@ -611,6 +613,14 @@ def _run_query_interventions(
         natural_flat = natural_hidden.double().reshape(len(chunk), -1)
         expected_flat = expected_hidden.double().expand_as(natural_hidden).reshape(
             len(chunk), -1
+        )
+        relative_l2 = torch.linalg.vector_norm(
+            natural_flat - expected_flat, dim=1
+        ) / torch.linalg.vector_norm(expected_flat, dim=1).clamp_min(
+            torch.finfo(torch.float64).tiny
+        )
+        maximum_natural_relative_l2 = max(
+            maximum_natural_relative_l2, float(relative_l2.max())
         )
         cosines = torch.nn.functional.cosine_similarity(natural_flat, expected_flat)
         minimum_natural_cosine = min(minimum_natural_cosine, float(cosines.min()))
@@ -723,11 +733,13 @@ def _run_query_interventions(
     validity = {
         "maximum_realized_shift_absolute_error": maximum_shift_error,
         "maximum_natural_hidden_absolute_error": maximum_natural_error,
+        "maximum_natural_hidden_relative_l2_error": maximum_natural_relative_l2,
         "minimum_natural_hidden_cosine": minimum_natural_cosine,
     }
     if (
         maximum_shift_error > MAX_REALIZED_SHIFT_ABSOLUTE_ERROR
         or maximum_natural_error > MAX_NATURAL_HIDDEN_ABSOLUTE_ERROR
+        or maximum_natural_relative_l2 > MAX_NATURAL_HIDDEN_RELATIVE_L2_ERROR
         or minimum_natural_cosine < MIN_NATURAL_HIDDEN_COSINE
     ):
         raise BasisValidityFailure(f"intervention identity gate failed: {validity}")
@@ -1150,6 +1162,10 @@ def run(
         ),
         "maximum_natural_hidden_absolute_error": max(
             row["maximum_natural_hidden_absolute_error"] for row in identity_audits
+        ),
+        "maximum_natural_hidden_relative_l2_error": max(
+            row["maximum_natural_hidden_relative_l2_error"]
+            for row in identity_audits
         ),
         "minimum_natural_hidden_cosine": min(
             row["minimum_natural_hidden_cosine"] for row in identity_audits
