@@ -101,7 +101,7 @@ MAX_PROJECTION_IDEMPOTENCE_RELATIVE_ERROR = 1e-10
 MAX_PROJECTION_NORM_INFLATION = 1e-10
 MAX_CONTROL_NORM_RELATIVE_ERROR = 1e-12
 MAX_REALIZED_SHIFT_ABSOLUTE_ERROR = 1e-3
-MAX_REALIZED_SHIFT_RELATIVE_L2_ERROR = 2e-6
+MAX_REALIZED_SHIFT_RELATIVE_L2_ERROR = 5e-7
 MAX_SAME_BATCH_NATURAL_ABSOLUTE_ERROR = 1e-7
 MAX_SAME_BATCH_NATURAL_RELATIVE_L2_ERROR = 1e-8
 MAX_NATURAL_HIDDEN_ABSOLUTE_ERROR = 1e-3
@@ -854,9 +854,11 @@ def _run_query_interventions(
             observed["maximum_shift_error"] = float(realized_error.abs().max())
             error_norms = torch.linalg.vector_norm(realized_error.double(), dim=1)
             intended_norms = torch.linalg.vector_norm(intended.double(), dim=1)
-            nonzero = intended_norms > math.sqrt(MIN_FINITE_ENERGY)
+            before_norms = torch.linalg.vector_norm(before.double(), dim=1)
+            arithmetic_scales = torch.maximum(intended_norms, before_norms)
+            nonzero = arithmetic_scales > math.sqrt(MIN_FINITE_ENERGY)
             observed["maximum_shift_relative_l2_error"] = (
-                float((error_norms[nonzero] / intended_norms[nonzero]).max())
+                float((error_norms[nonzero] / arithmetic_scales[nonzero]).max())
                 if bool(nonzero.any())
                 else 0.0
             )

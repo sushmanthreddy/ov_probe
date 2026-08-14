@@ -44,6 +44,7 @@
     "cases_per_chunk": 8,
     "equation": "c_proj_output[:, q, :] += reconstructed_edge - natural_edge",
     "finite_scale": 1.0,
+    "identity_audit": "realized-shift L2 error divided per row by max(pre-hook activation L2, intended-shift L2), plus an absolute error cap",
     "site": "transformer.h[10].attn.c_proj output at q",
     "suffix": "q through token 63"
   },
