@@ -1,0 +1,138 @@
+{
+  "analysis_fingerprint": "f0d4ef3b46c233072afd3bc5ce917b64b3b09b6d9a8dc8ea2ddb9bcad450c0b1",
+  "analysis_name": "gpt2-l10-context-sparse-program-fit-v2",
+  "analysis_source_commit": "5433fcd06728b58c0439fde7785a226e7980b7d2",
+  "input_sha256": {
+    "corpus": "c0e90de8b7dfd21194f86644537ed3e4c83ac2f0307f95bf3d75b246c22b2cc0",
+    "model_asset/config.json": "0daed7749b4f02b8f76240d5444551d7b08712dab4d0adb8239c56ba823bb7b4",
+    "model_asset/merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+    "model_asset/model.safetensors": "248dfc3911869ec493c76e65bf2fcf7f615828b0254c12b473182f0f81d3a707",
+    "model_asset/tokenizer.json": "8414cab924d8b9b33013f0d221c5862f365ee9be39c5c2bfae8a5a9e970478a6",
+    "model_asset/vocab.json": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783",
+    "protocol": "c0fc24b7a7265a44ebda12e5b9ff46fda612bdca0d8549ed766fcc1c22b8b6f3",
+    "source/code/prepare_gpt2_l10_context_program_corpus.py": "ecdf7ba0f4b90d4992efe15c584b2221051857c2c1be7f3ac8256892ac7ca43a",
+    "source/ovprobe/gpt2_jacobian_gpu_experiment.py": "85447fcfbb88a8297c3e1d12c78c68974ff5b6ef010a0accdab6dcee4bd94950",
+    "source/ovprobe/gpt2_l10_context_program.py": "5cc21b2461022d762c9d6d5caf74563b8a7e4d8e2b50fae5a5cce344c627bdc0",
+    "source/ovprobe/gpt2_l10_context_program_fit_gpu_experiment.py": "e3fde9f51ef5e937c8b0b52e0f044461a4f36d019b14ddf2ec17a2494bf33254",
+    "source/ovprobe/gpt2_ov_symbolic_readout_gpu_experiment.py": "676deb3f4b6f7358078294a52e292c83aab1f06e19b0bd38d7f6856ce01f065f"
+  },
+  "opened_outcome_roles": [
+    "fit",
+    "selection"
+  ],
+  "protocol": {
+    "analysis_name": "gpt2-l10-context-sparse-program-fit-v2",
+    "claim_boundary": "Development-only selection of an activation-conditioned, human-readable sparse OV coordinate program for GPT-2 layer 10. The program sees only input-token metadata, the QK argmax source and attention probability, and query/source pre-OV logit-lens probabilities. This phase is not a finite causal result, does not inspect causal-development or untouched-final outcomes, and is not a raw-text-only, whole-head, QK+OV, generation, or cross-model characterization.",
+    "corpus": {
+      "authorized_roles": [
+        "fit",
+        "selection"
+      ],
+      "forbidden_roles": [
+        "causal_development",
+        "untouched_final",
+        "technical_reserve"
+      ],
+      "manifest_sha256": "c0e90de8b7dfd21194f86644537ed3e4c83ac2f0307f95bf3d75b246c22b2cc0",
+      "protocol_name": "gpt2-l10-context-sparse-program-development-v1",
+      "role_counts": {
+        "causal_development": 64,
+        "fit": 512,
+        "selection": 64,
+        "technical_reserve": 8,
+        "untouched_final": 64
+      }
+    },
+    "executed_source_sha256": {
+      "source/code/prepare_gpt2_l10_context_program_corpus.py": "ecdf7ba0f4b90d4992efe15c584b2221051857c2c1be7f3ac8256892ac7ca43a",
+      "source/ovprobe/gpt2_jacobian_gpu_experiment.py": "85447fcfbb88a8297c3e1d12c78c68974ff5b6ef010a0accdab6dcee4bd94950",
+      "source/ovprobe/gpt2_l10_context_program.py": "5cc21b2461022d762c9d6d5caf74563b8a7e4d8e2b50fae5a5cce344c627bdc0",
+      "source/ovprobe/gpt2_l10_context_program_fit_gpu_experiment.py": "e3fde9f51ef5e937c8b0b52e0f044461a4f36d019b14ddf2ec17a2494bf33254",
+      "source/ovprobe/gpt2_ov_symbolic_readout_gpu_experiment.py": "676deb3f4b6f7358078294a52e292c83aab1f06e19b0bd38d7f6856ce01f065f"
+    },
+    "feature_boundary": {
+      "allowed": [
+        "input token IDs and causal-prefix occurrence features",
+        "query and source positions",
+        "layer-10 QK argmax source and its attention probability",
+        "query/source logit-lens probabilities computed from layer-10 resid_pre",
+        "support identity and rank derived only from those pre-OV probabilities",
+        "head identity through a separately fitted program per head"
+      ],
+      "forbidden": [
+        "V or any natural OV edge vector as predictor input",
+        "natural sparse coordinates or edge norms as predictor input",
+        "max-edge-norm source selection",
+        "post-attention or final-model probabilities as predictor input",
+        "per-example oracle norm matching"
+      ]
+    },
+    "fit": {
+      "baselines": [
+        "static_head_query_rank_mean",
+        "position_only_ridge",
+        "cyclic_wrong_head",
+        "exact_support_ceiling"
+      ],
+      "clip_quantiles": [
+        0.005,
+        0.995
+      ],
+      "ridge_alpha": 10.0,
+      "ridge_preference_tolerance": 0.005,
+      "selection_metric": "equal-block-mean residual_l2_energy_recovery",
+      "tree_max_depth": 4,
+      "tree_min_samples_leaf": 128
+    },
+    "model": {
+      "asset_sha256": {
+        "config.json": "0daed7749b4f02b8f76240d5444551d7b08712dab4d0adb8239c56ba823bb7b4",
+        "merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+        "model.safetensors": "248dfc3911869ec493c76e65bf2fcf7f615828b0254c12b473182f0f81d3a707",
+        "tokenizer.json": "8414cab924d8b9b33013f0d221c5862f365ee9be39c5c2bfae8a5a9e970478a6",
+        "vocab.json": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783"
+      },
+      "id": "openai-community/gpt2",
+      "layer": 10,
+      "queries": [
+        31,
+        47
+      ],
+      "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e"
+    },
+    "output_format": "For each head and QK-selected edge, emit exactly 20 (token_id, attention-normalized signed_coordinate) pairs, where each coordinate targets the unit source write's projection onto that token's tied-unembedding row. A fixed FP64 minimum-norm decoder lifts the coordinates into residual space, after which the known QK attention probability supplies the edge scale.",
+    "phase": "development_fit_selection",
+    "program": {
+      "basis": "selected_unembedding_rows",
+      "decoder": "fp64_thin_qr_minimum_norm",
+      "maximum_basis_condition": 100000000.0,
+      "mixed_support_rule": "maximum_query_or_source_probability",
+      "rank_relative_tolerance": 1e-12,
+      "reads_final_output_probabilities": false,
+      "reads_natural_ov_as_input": false,
+      "source_rule": "qk_argmax_attention",
+      "supports": [
+        "query",
+        "source",
+        "mixed"
+      ],
+      "top_k": 20,
+      "unit_target": "V_source_head @ W_O_head"
+    },
+    "schema_version": 1,
+    "selection_policy": "Fit Ridge, depth-4 tree, static, and position-only models on 512 whole-document blocks. On 64 separate whole-document blocks, choose support and Ridge/tree family independently per head by equal-block residual-L2 recovery; select Ridge whenever it is within 0.005 of that head's best candidate. Do not refit on selection blocks.",
+    "software": {
+      "numpy": "2.2.6",
+      "scikit-learn": "1.6.1",
+      "torch": "2.5.1+cu124",
+      "transformers": "5.9.0"
+    },
+    "stopping_rule": "Run acquisition and frozen model selection once. Export the selected pure-Python program and descriptive selection metrics. Do not inspect or intervene on causal-development or untouched-final blocks in this phase."
+  },
+  "schema_version": 1,
+  "unopened_outcome_roles": [
+    "causal_development",
+    "untouched_final",
+    "technical_reserve"
+  ]
+}

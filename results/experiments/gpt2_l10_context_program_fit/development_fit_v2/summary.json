@@ -1,0 +1,155 @@
+{
+  "analysis_fingerprint": "f0d4ef3b46c233072afd3bc5ce917b64b3b09b6d9a8dc8ea2ddb9bcad450c0b1",
+  "analysis_name": "gpt2-l10-context-sparse-program-fit-v2",
+  "claim_boundary": "This development result selects a context-to-coordinate program on GPT-2 layer 10. It is not a finite causal result and does not open the causal-development or untouched-final roles.",
+  "counts": {
+    "fit_blocks": 512,
+    "fit_cases": 12288,
+    "fit_coordinate_rows": 737280,
+    "forbidden_role_blocks_opened": 0,
+    "selection_blocks": 64,
+    "selection_case_arm_rows": 7680,
+    "selection_cases": 1536
+  },
+  "cuda": {
+    "device_name": "NVIDIA H200",
+    "maximum_peak_allocated_bytes": 906795008
+  },
+  "information_boundary": {
+    "final_output_probabilities_read": false,
+    "max_edge_norm_source_read": false,
+    "program_inputs": [
+      "input token IDs and positions",
+      "layer-10 QK argmax source and attention probability",
+      "query/source pre-OV logit-lens probabilities from resid_pre"
+    ],
+    "target_only": [
+      "V[source, head] @ W_O[head]",
+      "selected unembedding-row coordinates"
+    ]
+  },
+  "phase": "development_fit_selection",
+  "program_export_replay_audit": {
+    "absolute_tolerance": 1e-12,
+    "comparisons_per_arm": {
+      "position_baseline": 30720,
+      "selected_program": 30720,
+      "static_baseline": 30720
+    },
+    "exact_matches_per_arm": {
+      "position_baseline": 26601,
+      "selected_program": 24251,
+      "static_baseline": 30720
+    },
+    "maximum_absolute_error": {
+      "position_baseline": 1.7763568394002505e-15,
+      "selected_program": 3.552713678800501e-15,
+      "static_baseline": 0.0
+    },
+    "passed": true,
+    "program_sha256": "437f2eec85f94f704e51896cc8dc074098dfbe31cbcfb0d0d1ce07c90f88d69d",
+    "seconds": 0.6474242666736245,
+    "selection_cases_replayed": 1536
+  },
+  "runtime_seconds": 52.110844912938774,
+  "schema_version": 1,
+  "scientific_endpoint": "DEVELOPMENT_PROGRAM_SELECTED",
+  "selected_models": {
+    "0": {
+      "kind": "tree",
+      "support": "mixed"
+    },
+    "1": {
+      "kind": "ridge",
+      "support": "mixed"
+    },
+    "10": {
+      "kind": "ridge",
+      "support": "mixed"
+    },
+    "11": {
+      "kind": "tree",
+      "support": "query"
+    },
+    "2": {
+      "kind": "ridge",
+      "support": "query"
+    },
+    "3": {
+      "kind": "ridge",
+      "support": "source"
+    },
+    "4": {
+      "kind": "tree",
+      "support": "source"
+    },
+    "5": {
+      "kind": "tree",
+      "support": "source"
+    },
+    "6": {
+      "kind": "ridge",
+      "support": "mixed"
+    },
+    "7": {
+      "kind": "ridge",
+      "support": "mixed"
+    },
+    "8": {
+      "kind": "tree",
+      "support": "mixed"
+    },
+    "9": {
+      "kind": "tree",
+      "support": "source"
+    }
+  },
+  "selection_aggregates": {
+    "cyclic_wrong_head": {
+      "block_head_rows": 768,
+      "maximum_block_head_recovery": 0.04706373203878178,
+      "mean_equal_block_head_recovery": -0.05586954582052709,
+      "median_block_head_recovery": -0.02703814177364794,
+      "minimum_block_head_recovery": -0.3547037942644049
+    },
+    "exact_support_ceiling": {
+      "block_head_rows": 768,
+      "maximum_block_head_recovery": 0.32110783181549185,
+      "mean_equal_block_head_recovery": 0.05803564671222989,
+      "median_block_head_recovery": 0.04015655885545716,
+      "minimum_block_head_recovery": 0.006651616757368584
+    },
+    "position_only_ridge": {
+      "block_head_rows": 768,
+      "maximum_block_head_recovery": 0.10276848973581287,
+      "mean_equal_block_head_recovery": -0.0004802685318025687,
+      "median_block_head_recovery": -3.595711150883307e-05,
+      "minimum_block_head_recovery": -0.09472262092760642
+    },
+    "selected_program": {
+      "block_head_rows": 768,
+      "maximum_block_head_recovery": 0.12498695040973162,
+      "mean_equal_block_head_recovery": 0.027298321313046787,
+      "median_block_head_recovery": 0.011617990871922723,
+      "minimum_block_head_recovery": -0.0871425241723709
+    },
+    "static_head_query_rank_mean": {
+      "block_head_rows": 768,
+      "maximum_block_head_recovery": 0.12590091112188329,
+      "mean_equal_block_head_recovery": -0.007578611156657943,
+      "median_block_head_recovery": -0.0009501506818490046,
+      "minimum_block_head_recovery": -0.22067374845840293
+    }
+  },
+  "selection_policy": {
+    "metric": "equal-block-mean residual-L2 energy recovery",
+    "ridge_preference_tolerance": 0.005,
+    "selection_is_development_only": true
+  },
+  "software": {
+    "numpy": "2.2.6",
+    "scikit-learn": "1.6.1",
+    "torch": "2.5.1+cu124",
+    "transformers": "5.9.0"
+  }
+}

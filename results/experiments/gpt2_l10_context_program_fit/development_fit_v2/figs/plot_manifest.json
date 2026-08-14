@@ -1,0 +1,29 @@
+{
+  "note": "Visualization only: no model calls, refitting, token/sample text, or new inferential analysis. Negative recoveries are preserved.",
+  "outputs_sha256": {
+    "context_program_complexity_clipping.png": "95b7ddb9b8a452ae95e2aef1bc13470bfa56fe24d8b8b9518d9d77028c31b576",
+    "context_program_global_arms.png": "cd98c7b269db0ff8994da96a7190a27eb1868f2e73f9637ba860ab4be5ccdeb2",
+    "context_program_per_head.png": "0029b8f6e176bf81d502cfb5bd47a6e03e176119b53bd3111b66c63df4396525"
+  },
+  "plot_analysis_name": "gpt2-l10-context-program-fit-plots-v2",
+  "plots_written": [
+    "context_program_per_head.png",
+    "context_program_global_arms.png",
+    "context_program_complexity_clipping.png"
+  ],
+  "result_inputs_sha256": {
+    "result/manifest.json": "fb7f16d1566689697dbd32d798a1cd2a608be384048387d6bd897fde8a65ec4a",
+    "result/selected_models.csv": "d9335ed07b6e6daa0965df8e20355c67fddf1628a3e4bf3e60d606adc1de5ca2",
+    "result/selection_block_rows.csv": "7ee6f5e8770b7002d93656ba31512efaf38cae2891497cc0f2f76e58d5c4a4f5",
+    "result/summary.json": "20ab2d7b256fc0bbbf14cf442ba0dbac74b901524fc43b1b91480e21f9e14f13",
+    "result/synthesized_program.py": "437f2eec85f94f704e51896cc8dc074098dfbe31cbcfb0d0d1ce07c90f88d69d",
+    "result/training_clipping.csv": "c7366ffa2a5e53b98d6cb7081cc6a0a30b5153ae01ac989085820842e60513a0"
+  },
+  "schema_version": 1,
+  "source_analysis_fingerprint": "f0d4ef3b46c233072afd3bc5ce917b64b3b09b6d9a8dc8ea2ddb9bcad450c0b1",
+  "source_analysis_name": "gpt2-l10-context-sparse-program-fit-v2",
+  "source_scientific_endpoint": "DEVELOPMENT_PROGRAM_SELECTED",
+  "source_sha256": {
+    "code/plot_gpt2_l10_context_program_fit.py": "2eac2add75f172ad436f2a06bf90df34bd87e9930052098ec6421d8c7ab4e048"
+  }
+}

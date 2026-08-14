@@ -1,0 +1,22 @@
+{
+  "absolute_tolerance": 1e-12,
+  "comparisons_per_arm": {
+    "position_baseline": 30720,
+    "selected_program": 30720,
+    "static_baseline": 30720
+  },
+  "exact_matches_per_arm": {
+    "position_baseline": 26601,
+    "selected_program": 24251,
+    "static_baseline": 30720
+  },
+  "maximum_absolute_error": {
+    "position_baseline": 1.7763568394002505e-15,
+    "selected_program": 3.552713678800501e-15,
+    "static_baseline": 0.0
+  },
+  "passed": true,
+  "program_sha256": "437f2eec85f94f704e51896cc8dc074098dfbe31cbcfb0d0d1ce07c90f88d69d",
+  "seconds": 0.6474242666736245,
+  "selection_cases_replayed": 1536
+}
