@@ -374,6 +374,28 @@ richer learned or semantic support predictor and clear the same held-out gates
 before composition or scaling. Complete artifacts are in
 `results/experiments/gpt2_ov_symbolic_readout/`.
 
+The post-hoc support/sign decomposition sharpens that next step. Tier A left
+`10.73` percentage points of direct-position oracle support unexplained.
+Direct-DLA ranking lost `6.83` support points overall, but the real OV sign
+readout beat its same-support scrambled control by `18.95` points. At layer 10,
+Tier-A and direct-DLA sign correctness rose to `82.56%` and `92.82%`, while
+direct-DLA support was only `0.47` points below probability and the paired CI
+crossed zero. A non-preregistered net-signed-capture diagnostic consequently
+favored direct-DLA by `2.02` points overall and `4.30` points at layer 10. This
+does not revise the failed primary outcome; it localizes a late-layer
+support/sign trade-off.
+
+The bounded next protocol is `gpt2-l10-edge-support-sign-pareto-v1`. Freeze
+validation-only coefficients `beta=0.5` for maximum-attention edges,
+`beta=1.0` for maximum-edge-norm edges, and `beta=0` for whole heads, with
+`gamma=0` and direct-DLA sign. Evaluate only layer 10 at q31/q47 on genuinely
+fresh prompt blocks. Require support non-inferiority to probability-only,
+`>=85%` sign correctness with a CI lower bound above `80%`, and positive paired
+net-signed-capture improvement. Until that fresh run passes, this remains a
+proposed diagnostic extension rather than an accepted readout. The exploratory
+figures and complete block-level outputs are in
+`results/experiments/gpt2_ov_symbolic_readout/exploratory_failure_analysis/`.
+
 ## Final LayerNorm is not additive attribution
 
 The pinned Jacobian-Lens `HFLensModel.unembed` applies the model's final norm

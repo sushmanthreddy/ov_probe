@@ -1131,3 +1131,68 @@ fresh corpus while retaining an executable-program interface? Does separating
 support selection from signed magnitude prediction outperform the current
 single formula? If a new OV readout clears the same held-out gates, the next
 steps are causal QK+OV composition and only then cross-model replication.
+
+## [2026-08-14] Post-hoc anatomy isolates a late-layer sign signal
+
+### OBSERVED
+
+A reproducible exploratory analysis reaggregated the immutable 8,640
+program-case rows without fitting or selecting a new program. It retained the
+original estimand—median component cases inside each of eight prompt blocks,
+then an equal block mean—and exposed all eight block values in the figures.
+The frozen Tier-A support left `10.73` percentage points of adaptive-oracle
+top-20 capture unexplained (95% paired block-bootstrap CI
+`7.14`--`14.33`). Direct-DLA magnitude ranking lost `6.83` points relative to
+probability support (`-9.71`--`-4.21`). In contrast, the real Tier-A sign rule
+beat a scrambled head/context sign rule on identical probability support by
+`18.95` points (`12.73`--`27.56`). Each of these paired directions held in all
+eight blocks, giving the minimum two-sided exact sign-flip value
+`2/256=0.0078125`.
+
+The layer decomposition localized the separation. At layers 2 and 6, Tier-A
+support was `48.38%` and `48.61%`, but direct-DLA support fell to `38.72%` and
+`37.74%`. At layer 10, probability and direct-DLA support were similar
+(`41.63%` and `41.15%`; paired difference `-0.47` points, CI
+`-2.71`--`1.82`), while Tier-A and direct-DLA-selected sign correctness rose to
+`82.56%` and `92.82%`. The same-support scrambled sign control was `45.44%`.
+The layer-10 Tier-A sign lift was `37.12` points (`28.92`--`46.54`) and
+positive in all blocks.
+
+For diagnosis, the analysis introduced
+`net_signed_capture = top20_capture * (2 * sign_correctness - 1)` at the
+component-case level. Direct-DLA improved this non-preregistered metric from
+`14.61%` to `16.63%`, a paired `+2.02` points (`1.28`--`2.61`), positive in
+seven blocks with exact sign-flip `p=0.015625`. The layer-10 gain was `+4.30`
+points (`1.43`--`6.97`); layers 2 and 6 did not improve.
+
+No exploratory layer-head cell met the `0.88` oracle-support-ratio gate. Five
+of 36 met the `0.80` sign point threshold, all at layer 10, but the minimum
+possible two-sided eight-block sign-flip value cannot clear the first 36-cell
+Holm threshold. Block `test_03` was unusually easy at `94.24%` Tier-A capture;
+leaving it out reduced the overall estimate from `45.92%` to `39.02%`.
+
+### INTERPRETATION
+
+Inference, exploratory on this retrospective corpus: support prediction and
+sign prediction should be treated as separate research problems. The current
+direct OV projection contains a useful late-layer directional signal and can
+reduce wrong-sign energy, but neither global DLA magnitude nor a static token
+dictionary solves context-dependent support. The small signed-effect gain is
+not grounds to reverse the failed preregistered verdict because its metric was
+defined after evaluation and support still fails.
+
+Validation-only strata provide a bounded next hypothesis. At layer 10 with
+`gamma=0`, `beta=0.5` improved maximum-attention-edge validation support by
+`5.58` points over probability, and `beta=1.0` improved maximum-edge-norm
+support by `5.59` points; whole heads still preferred `beta=0`. These fixed
+coefficients can be evaluated on genuinely fresh blocks with support
+non-inferiority and sign gates. Only after such a readout passes should QK+OV
+composition resume.
+
+### OPEN QUESTIONS
+
+Does the layer-10 edge trade-off reproduce on fresh prompts, or is it a
+four-validation-block fluctuation? Can a semantic or learned support predictor
+close the `10.73`-point oracle gap without hiding complexity in an opaque
+decoder? Does the late-layer sign signal survive finite interventions and
+transfer across model families?

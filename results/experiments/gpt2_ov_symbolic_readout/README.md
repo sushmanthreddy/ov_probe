@@ -25,6 +25,81 @@ ranking support by direct-DLA magnitude reduced top-20 capture to `39.09%`.
 Thus the compact adaptive core found in the preceding oracle analysis remains
 unpredicted by this program family.
 
+## Visual summary
+
+![Overview of validation selection, held-out capture, layer support, and sign correctness](exploratory_failure_analysis/ov_symbolic_readout_overview.png)
+
+The figure keeps the two distinct questions separate. Token **support** asks
+whether the program found the vocabulary coordinates carrying causal energy;
+**sign** asks whether it correctly predicted promotion or suppression on the
+coordinates it selected. The adaptive oracle captured `56.65%`, leaving Tier A
+`10.73` percentage points of support headroom (95% paired block-bootstrap CI
+`7.14`--`14.33`). Adding DLA magnitude reduced support by `6.83` points
+(`-9.71`--`-4.21`), while Tier-A signs beat a same-support scrambled control by
+`18.95` points (`12.73`--`27.56`). Each paired direction held in all eight
+blocks; the exact two-sided eight-block sign-flip value is `2/256=0.0078125`.
+
+## Exploratory failure anatomy
+
+![Block sensitivity, layer-head gate map, and paired layer contrasts](exploratory_failure_analysis/ov_symbolic_readout_failure_anatomy.png)
+
+Layer 10 is qualitatively different. Probability-selected Tier A still
+captured only `41.63%` versus a `53.61%` adaptive oracle, but its sign
+correctness reached `82.56%`; direct-DLA-selected signs reached `92.82%`, while
+the scrambled control fell to `45.44%`. The Tier-A sign lift over scrambling
+was `37.12` points (`28.92`--`46.54`) and positive in all eight blocks. In
+contrast, DLA support was `9.66` and `10.87` points worse than probability in
+layers 2 and 6, but only `0.47` points worse at layer 10, whose CI crossed zero.
+
+Across 36 exploratory layer-head cells, none reached the `0.88` oracle-support
+ratio gate. Five cells reached the `0.80` sign point threshold, all in layer
+10, but no head claim is supportable: eight blocks give a minimum two-sided
+sign-flip value of `0.0078125`, already above the first 36-cell Holm threshold.
+Block `test_03` is also unusually easy (`94.24%` Tier-A capture); removing it
+reduces the equal-block estimate from `45.92%` to `39.02%`.
+
+### A small secondary improvement
+
+![Exploratory net-signed-capture trade-off](exploratory_failure_analysis/ov_symbolic_readout_signed_tradeoff.png)
+
+For failure localization, the follow-up defines a non-preregistered metric at
+the component-case level:
+
+```text
+net_signed_capture = top20_capture * (2 * sign_correctness - 1)
+```
+
+It rewards correctly signed captured Fisher energy and subtracts wrong-sign
+captured energy. Direct-DLA ranking improved this score from `14.61%` to
+`16.63%`: `+2.02` points (95% block-bootstrap CI `1.28`--`2.61`), positive in
+seven of eight blocks with exact sign-flip `p=0.015625`. The gain was
+concentrated at layer 10 (`+4.30` points, `1.43`--`6.97`) and does not overturn
+the failed preregistered support result. It is a hypothesis generator for the
+next experiment, not a newly accepted OV program.
+
+## Next bounded experiment
+
+The validation-only table suggests a narrow follow-up rather than another
+global grammar sweep. At layer 10 with `gamma=0`, the best validation weights
+were `beta=0.5` for the maximum-attention edge (`+5.58` support points over
+`beta=0`), `beta=1.0` for the maximum-edge-norm edge (`+5.59` points), and
+`beta=0` for whole heads. Freeze this executable program before collecting
+genuinely fresh blocks:
+
+```python
+score = log_probability + beta_by_component * log(abs(centered_dla) + 1e-12)
+selected_tokens = top_k(score, 20)
+direction = sign(centered_dla[selected_tokens])
+```
+
+The proposed `gpt2-l10-edge-support-sign-pareto-v1` run needs only layers 10,
+q31/q47, and fresh prompts. Its gates are support non-inferiority to
+probability-only (paired CI lower bound above `-2` points), sign correctness at
+least `85%` with CI lower bound above `80%`, and positive net-signed-capture
+improvement. It remains **proposed, not run**. Passing would establish only a
+useful late-layer signed edge readout—not full OV replacement or QK+OV
+faithfulness.
+
 ## Contents
 
 - `synthesis/summary.json`: synthesis counts, selected formulas, validity, and
@@ -38,4 +113,6 @@ unpredicted by this program family.
   intervals, acceptance checks, and claim boundary.
 - `retrospective_evaluation/test_case_metrics.csv`: all 8,640 program-case
   metric rows.
+- `exploratory_failure_analysis/`: reproducible figures, block-level strata,
+  derived metrics, uncertainty, and the proposed follow-up specification.
 - Both phase manifests bind their retained files by SHA-256.

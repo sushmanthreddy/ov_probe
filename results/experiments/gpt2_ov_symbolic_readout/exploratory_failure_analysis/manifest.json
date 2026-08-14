@@ -1,0 +1,22 @@
+{
+  "analysis_name": "gpt2-ov-symbolic-readout-failure-anatomy-v1",
+  "input_sha256": {
+    "code/plot_ov_symbolic_readout.py": "efc0e25bc981f7841e626f38221505c54fe64031dd7211f5a250bf84f990b532",
+    "retrospective_evaluation/config.json": "237d95855508f4d229ec0023db09eb8df079dbc14b594109f86d79b1915e3d95",
+    "retrospective_evaluation/summary.json": "c76cd132cb0eb8089504ad696e2a8ef5bc4e21f9aab1ed0bd35f3ee7cf1f53d7",
+    "retrospective_evaluation/test_case_metrics.csv": "7731eb7db1d9e3ea8a81b5d1a9895dff9a4ed0f786437f328431112f8ed8be3d",
+    "synthesis/formula_candidates.csv": "b182190cfd23e43fa22de1080426fb07f08e6f1b53da65e8a057fc04704b54b6",
+    "synthesis/formula_validation_cases.csv": "6ad31b126149ddd272eb7970bd6779c9072794221d297556f1255e53a1b170f6"
+  },
+  "outputs_sha256": {
+    "ov_symbolic_readout_failure_anatomy.png": "83547df67e47ca39c0185306b35ae28b5c548886ccd1e88bc4058310409235f8",
+    "ov_symbolic_readout_failure_anatomy.svg": "8f6c49f9e9f986b5b2b30f6443267009d1549ddcfbf7c45fabedb558a6a7e46b",
+    "ov_symbolic_readout_overview.png": "9b23b7dfd04c72c0cf4d52203609d589a572601337102ab133a9d5aba8b31db0",
+    "ov_symbolic_readout_overview.svg": "0b971f8c2508e1bc7d767060f924d8623e80488cc2bad71d649d2bb61758284a",
+    "ov_symbolic_readout_signed_tradeoff.png": "d3541cc8f2b2e7006346f6ac965eeff3b330deeac2afab2bd6320f9250673222",
+    "ov_symbolic_readout_signed_tradeoff.svg": "8a081ae0e4683b9f25c4e43a2fd8db3e43bb171777bdccf0ed04f7fce173b63b",
+    "strata.csv": "e8e753025eea0607ac3f88f5a6b5cd5c6cc4162d6b56bfcd8363144e5582063a",
+    "summary.json": "7fcb11b453686620b2bf00caa81c585ad91fba20942b80ac328ccf8f068f3ddf"
+  },
+  "schema_version": 1
+}

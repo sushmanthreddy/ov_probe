@@ -57,6 +57,20 @@ exactly matching the probability-only baseline and failing all five acceptance
 gates. Full artifacts and the executable program are in
 `results/experiments/gpt2_ov_symbolic_readout/`.
 
+### OV readout visual summary
+
+![OV symbolic readout overview](results/experiments/gpt2_ov_symbolic_readout/exploratory_failure_analysis/ov_symbolic_readout_overview.png)
+
+The post-hoc failure analysis localizes the missing capability more precisely.
+Tier A leaves `10.73` percentage points of adaptive-oracle support unexplained;
+ranking by DLA magnitude loses `6.83` points of support, but real OV signs beat
+the same-support scrambled control by `18.95` points. A secondary, explicitly
+exploratory net-signed-capture score improves by `2.02` points under DLA
+ranking, concentrated at layer 10. This motivates a narrow fresh-block
+layer-10 edge experiment before any QK+OV composition. Figures, block-level
+uncertainty, and the proposed protocol are documented in the experiment
+directory.
+
 ## Notes
 
 - Paths in notebooks are set relative to `code/` (for example, `../data`, `../results`).
