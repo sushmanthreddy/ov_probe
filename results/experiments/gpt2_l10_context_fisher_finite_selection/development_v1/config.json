@@ -1,0 +1,164 @@
+{
+  "analysis_fingerprint": "148f15305b8d81371a873686e2bda1153af8ae1647d2849807d48c00e668d152",
+  "analysis_name": "gpt2-l10-context-fisher-finite-selection-v1",
+  "analysis_source_commit": "bdf34460df93897655f42c6a65bef5ee5e8610b5",
+  "frozen_head_scales": {
+    "0": 0.24950616272927142,
+    "1": 0.4073798708128491,
+    "2": 2.0,
+    "3": 1.130638551332344,
+    "4": 0.3361859700650391,
+    "5": 0.504021022282651,
+    "6": 1.0869216136462105,
+    "7": 0.7565751016913986,
+    "8": 0.3842621046161717,
+    "9": 0.8990454315634094,
+    "10": 0.45652019567418645,
+    "11": 0.5890063822125856
+  },
+  "input_sha256": {
+    "calibrated_program": "7467ed58e18a7b26a8d20bb670faffd0823c26f4a8270510afdf5d5b68eca79e",
+    "calibration_freeze": "7a45a54c1151b9edab9e5fc36d5768d11ce16dc5c6354686296da4633fa18d3a",
+    "calibration_manifest": "1caa44a56a89ba6e8085531f920ad94bb089533861679a4f9ffa1bcb32ef8fa5",
+    "calibration_summary": "b178d90596838fb1f8a3dfce0dbc0405ff5efc1102df8ddd09dd1fe5330f2379",
+    "corpus": "c0e90de8b7dfd21194f86644537ed3e4c83ac2f0307f95bf3d75b246c22b2cc0",
+    "fit_manifest": "fb7f16d1566689697dbd32d798a1cd2a608be384048387d6bd897fde8a65ec4a",
+    "model_asset/config.json": "0daed7749b4f02b8f76240d5444551d7b08712dab4d0adb8239c56ba823bb7b4",
+    "model_asset/merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+    "model_asset/model.safetensors": "248dfc3911869ec493c76e65bf2fcf7f615828b0254c12b473182f0f81d3a707",
+    "model_asset/tokenizer.json": "8414cab924d8b9b33013f0d221c5862f365ee9be39c5c2bfae8a5a9e970478a6",
+    "model_asset/vocab.json": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783",
+    "prediction_freeze": "82a3f297049b265cf4eb4c0375843bb5dabf753890f81b6dad954d7b0039d1dc",
+    "protocol": "8da1f57de293b9ad43610a7a14caab969eaf846f668a5e7608d5c0160beb83f9",
+    "raw_corpus": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+    "source/code/prepare_gpt2_l10_context_program_corpus.py": "ecdf7ba0f4b90d4992efe15c584b2221051857c2c1be7f3ac8256892ac7ca43a",
+    "source/ovprobe/gpt2_l10_context_fisher_finite_selection_gpu_experiment.py": "3c625653efb2de196ba9b2c93700747e632c6bd63893999b2d4a61f3c673107b",
+    "source/ovprobe/gpt2_l10_context_program.py": "5cc21b2461022d762c9d6d5caf74563b8a7e4d8e2b50fae5a5cce344c627bdc0",
+    "source/ovprobe/gpt2_l10_context_program_causal_gpu_experiment.py": "ec9cdcd9d296aa24cf972c7c1d0356eca2081f880271d4f5c438f649c54e9b29",
+    "source/ovprobe/gpt2_ov.py": "23dbbf3c2f3afbf8c23954d2420734c487a70255abfe8d874f61e82b249e54bf"
+  },
+  "protocol": {
+    "analysis_name": "gpt2-l10-context-fisher-finite-selection-v1",
+    "bootstrap": {
+      "draws": 20000,
+      "seed": 2026081416
+    },
+    "calibration_artifact": {
+      "analysis_fingerprint": "11b51bb5898515a1d04705cdccb283d776a7c7a98cecfe5b6d39b580875bac22",
+      "artifact_directory_basename": "gpt2_l10_context_fisher_calibration_20260814_001",
+      "scientific_endpoint": "SELECTION_PROXY_COMPLETE",
+      "sealed_output_sha256": {
+        "calibrated_program.py": "7467ed58e18a7b26a8d20bb670faffd0823c26f4a8270510afdf5d5b68eca79e",
+        "calibration_freeze.json": "7a45a54c1151b9edab9e5fc36d5768d11ce16dc5c6354686296da4633fa18d3a",
+        "manifest.json": "1caa44a56a89ba6e8085531f920ad94bb089533861679a4f9ffa1bcb32ef8fa5",
+        "prediction_freeze.json": "82a3f297049b265cf4eb4c0375843bb5dabf753890f81b6dad954d7b0039d1dc",
+        "summary.json": "b178d90596838fb1f8a3dfce0dbc0405ff5efc1102df8ddd09dd1fe5330f2379"
+      }
+    },
+    "claim_boundary": "Development-only finite-intervention confirmation of twelve already frozen Fisher scalars around the already frozen GPT-2 layer-10 context program. It compares calibrated and unscaled single-edge replacements on the same 64 selection blocks used for the linearized proxy. It does not refit, retune, or select any parameter; does not open causal-development, untouched-final, or technical-reserve tensors; and is not fresh final evidence, a raw-text-only program, whole-head interpretation, full OV grounding, QK+OV composition, generation evaluation, or cross-model evidence.",
+    "corpus": {
+      "authorized_roles": [
+        "selection"
+      ],
+      "forbidden_roles": [
+        "fit",
+        "causal_development",
+        "untouched_final",
+        "technical_reserve"
+      ],
+      "manifest_sha256": "c0e90de8b7dfd21194f86644537ed3e4c83ac2f0307f95bf3d75b246c22b2cc0",
+      "partition_ordered_token_window_hash_sha256": {
+        "causal_development": "55b01c15ac152dc34916ffe82eab55f309cb89722efa1c8b5e535f129d824fe8",
+        "fit": "e17197c5db94afb7f82ff726229a57188023a33c651053488ad4f64d1e5b64d5",
+        "selection": "6cb2b10dbf919a7bd875fcae73daaba70d329ab2246ab255c5a37f82e3acad98",
+        "technical_reserve": "d0632bdbbb266f5e7b63d4c9d72ceb11a590033d290cfc46142977c5a56e0e91",
+        "untouched_final": "6c526b6ab37fb3c51b4caadbe734b86c3f3b4180cfb71a845886ea4f6bfee44b"
+      },
+      "protocol_name": "gpt2-l10-context-sparse-program-development-v1",
+      "raw_corpus_sha256": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "role_counts": {
+        "causal_development": 64,
+        "fit": 512,
+        "selection": 64,
+        "technical_reserve": 8,
+        "untouched_final": 64
+      },
+      "selection_fingerprint": "87c14fcbd173b3e8a589a7ab6823452511cc2e478255239646e825a97aa51ccf"
+    },
+    "executed_source_sha256": {
+      "source/code/prepare_gpt2_l10_context_program_corpus.py": "ecdf7ba0f4b90d4992efe15c584b2221051857c2c1be7f3ac8256892ac7ca43a",
+      "source/ovprobe/gpt2_l10_context_fisher_finite_selection_gpu_experiment.py": "3c625653efb2de196ba9b2c93700747e632c6bd63893999b2d4a61f3c673107b",
+      "source/ovprobe/gpt2_l10_context_program.py": "5cc21b2461022d762c9d6d5caf74563b8a7e4d8e2b50fae5a5cce344c627bdc0",
+      "source/ovprobe/gpt2_l10_context_program_causal_gpu_experiment.py": "ec9cdcd9d296aa24cf972c7c1d0356eca2081f880271d4f5c438f649c54e9b29",
+      "source/ovprobe/gpt2_ov.py": "23dbbf3c2f3afbf8c23954d2420734c487a70255abfe8d874f61e82b249e54bf"
+    },
+    "finite_selection_gate": {
+      "direct_fisher_paired_one_sided_95pct_lower": 0.0,
+      "direct_kl_paired_one_sided_95pct_lower": 0.0,
+      "resampling_unit": "block",
+      "suffix_fisher_paired_one_sided_95pct_lower": -0.01
+    },
+    "inference": {
+      "acceptance_rule": "Pass only if the frozen per-head Fisher-scaled program minus the identical unscaled program has a strictly positive one-sided 95% block-bootstrap lower bound for direct Fisher recovery, a strictly positive lower bound for direct KL recovery, and a suffix Fisher lower bound strictly greater than -0.01.",
+      "bootstrap_lower_quantile": 0.05,
+      "multiple_comparison_policy": "Exactly three predeclared gates define one finite-method decision. Per-head, suffix-KL, residual, TV, cosine, and coordinate results are descriptive.",
+      "paired_direction": "calibrated_recovery_minus_unscaled_recovery",
+      "resampling": "Use one seed-2026081416 matrix of 20,000 draws, each sampling all 64 selection blocks with replacement. Preserve both queries and all twelve heads within each block and share the draws across arms and metrics."
+    },
+    "intervention": {
+      "arms": [
+        "natural",
+        "ablation",
+        "context_program",
+        "unscaled_program"
+      ],
+      "cases_per_chunk": 8,
+      "primary_alias": "context_program is the frozen per-head Fisher-calibrated program",
+      "replacement_site": "zero-indexed layer 10 attention c_proj output at the selected query row",
+      "unscaled_alias": "unscaled_program is the exact same frozen base reconstruction with scalar one"
+    },
+    "leakage_firewall": {
+      "finite_input_freeze": "Rehash all 64 upstream selection prediction checkpoints and allowed-feature artifacts, validate and execute the frozen calibrated program, bind its twelve scales, and write a finite-input freeze before loading any selection target tensor in this process.",
+      "finite_target_phase": "Only after that local freeze, load the 64 hash-pinned selection target artifacts, form natural edges, and perform finite interventions. No predictor is called and no scale is fitted, clipped, selected, or changed; the frozen scales are only applied to the already frozen base reconstructions.",
+      "forbidden_tensor_roles": [
+        "fit",
+        "causal_development",
+        "untouched_final",
+        "technical_reserve"
+      ],
+      "root_manifest_exception": "Completed calibration and fit root manifests and scalar JSON summaries may be read for provenance and expected hashes before the local freeze; no forbidden-role tensor file may be opened."
+    },
+    "model": {
+      "asset_sha256": {
+        "config.json": "0daed7749b4f02b8f76240d5444551d7b08712dab4d0adb8239c56ba823bb7b4",
+        "merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+        "model.safetensors": "248dfc3911869ec493c76e65bf2fcf7f615828b0254c12b473182f0f81d3a707",
+        "tokenizer.json": "8414cab924d8b9b33013f0d221c5862f365ee9be39c5c2bfae8a5a9e970478a6",
+        "vocab.json": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783"
+      },
+      "id": "openai-community/gpt2",
+      "layer": 10,
+      "queries": [
+        31,
+        47
+      ],
+      "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e"
+    },
+    "output_format": "For each frozen QK-selected edge, compare the base and per-head Fisher-scaled twenty-coordinate program reconstructions through exact finite downstream GPT-2 computation. Report block-pooled direct and suffix Fisher/KL recovery and paired calibrated-minus-unscaled inference.",
+    "phase": "development_finite_selection",
+    "schema_version": 1,
+    "software": {
+      "numpy": "2.2.6",
+      "torch": "2.5.1+cu124",
+      "transformers": "5.9.0"
+    },
+    "stopping_rule": "Run all and only the 64 selection blocks once with the frozen four-arm method. Do not tune or retry based on scientific outcomes. If any primary gate fails, terminate this scalar-calibration branch without opening untouched-final. If all gates pass, the method may be considered for a separately frozen one-time untouched-final evaluation; this protocol itself does not authorize that evaluation.",
+    "upstream_fit_artifact": {
+      "artifact_directory_basename": "gpt2_l10_context_program_fit_20260814_003",
+      "manifest_sha256": "fb7f16d1566689697dbd32d798a1cd2a608be384048387d6bd897fde8a65ec4a",
+      "scientific_endpoint": "DEVELOPMENT_PROGRAM_SELECTED"
+    }
+  },
+  "schema_version": 1,
+  "upstream_calibration_analysis_fingerprint": "11b51bb5898515a1d04705cdccb283d776a7c7a98cecfe5b6d39b580875bac22"
+}
