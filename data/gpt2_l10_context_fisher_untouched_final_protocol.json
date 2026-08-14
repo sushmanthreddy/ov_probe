@@ -117,7 +117,7 @@
   },
   "executed_source_sha256": {
     "source/code/prepare_gpt2_l10_context_program_corpus.py": "ecdf7ba0f4b90d4992efe15c584b2221051857c2c1be7f3ac8256892ac7ca43a",
-    "source/ovprobe/gpt2_l10_context_fisher_untouched_final_gpu_experiment.py": "d6739f0e6876c53a0b6e58be886a17186662c7c49b5a8aa21c43e4532ac1a341",
+    "source/ovprobe/gpt2_l10_context_fisher_untouched_final_gpu_experiment.py": "d7adc3ddcd9d4963f8920d66fd184b77630cd25a278608785665ac3e082c107b",
     "source/ovprobe/gpt2_l10_context_program.py": "5cc21b2461022d762c9d6d5caf74563b8a7e4d8e2b50fae5a5cce344c627bdc0",
     "source/ovprobe/gpt2_l10_context_program_causal_gpu_experiment.py": "ec9cdcd9d296aa24cf972c7c1d0356eca2081f880271d4f5c438f649c54e9b29",
     "source/ovprobe/gpt2_ov.py": "23dbbf3c2f3afbf8c23954d2420734c487a70255abfe8d874f61e82b249e54bf"
@@ -170,7 +170,7 @@
     "bootstrap_lower_quantile": 0.05,
     "multiple_comparison_policy": "Exactly six predeclared gates define one final method decision. Per-head, suffix-KL, residual, TV, cosine, coordinate, and all other results are descriptive.",
     "paired_direction": "calibrated_recovery_minus_unscaled_recovery",
-    "resampling": "Use one seed-2026081417 matrix of 20,000 draws, each sampling all 64 untouched-final blocks with replacement. Preserve both queries and all twelve heads within each block and share the draws across arms and metrics."
+    "resampling": "For all block-pooled arm aggregates, paired contrasts, and the six primary gates, use one seed-2026081417 matrix of 20,000 draws, each sampling all 64 untouched-final blocks with replacement. Preserve both queries and all twelve heads within each block and share this matrix across arms and metrics. Descriptive per-head intervals use 20,000 block draws with deterministic seed 2026081417 + head + 1 and are outside the terminal decision."
   },
   "intervention": {
     "arms": [

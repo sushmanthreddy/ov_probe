@@ -1706,6 +1706,12 @@ def run(
             "draws": BOOTSTRAP_DRAWS,
             "seed": BOOTSTRAP_SEED,
             "shared_index_matrix_sha256": bootstrap_index_sha,
+            "shared_index_matrix_scope": (
+                "block_pooled_aggregates_and_paired_contrasts"
+            ),
+            "descriptive_per_head_seed_rule": (
+                "bootstrap_seed_plus_head_plus_one"
+            ),
         },
         "counts": {
             "independent_untouched_final_blocks": EXPECTED_BLOCKS,
