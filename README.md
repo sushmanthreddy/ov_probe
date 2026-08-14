@@ -68,31 +68,32 @@ replacement or complete attention-head program. See
 `results/experiments/gpt2_l10_edge_support_sign_pareto/` for the frozen
 protocol, complete results, plots, and claim boundary.
 
-The finite-intervention follow-up then tested whether 20 selected lexical
-coordinates are a causally sufficient OV basis. On 32 development blocks it
-recovered `34.94%` of direct and `34.21%` of suffix Fisher effect while
-retaining only `12.91%` of residual L2 energy; correct-head support beat
-probability support by `+3.45` points and adjacent-head support by `+4.80`
-points. The frozen fresh run is technically inconclusive: it stopped after 11
-blocks on an absolute float32 no-op identity gate, before any scientific
-aggregate was written. It is neither a confirmatory pass nor a basis
-rejection. The full result, stopping rationale, and mentor-facing plots are in
-`results/experiments/gpt2_l10_causal_sparse_replacement/`.
+The finite-intervention follow-up now reaches the terminal positive endpoint
+`L10_SPARSE_EDGE_CAUSAL_COMPRESSION_PASS`. After an earlier corpus was exposed
+by a purely numerical abort, a separately frozen second-generation protocol
+was evaluated once on 32 new disjoint WikiText blocks. The 20-token
+probability-centered basis recovered `33.26%` of direct Fisher effect,
+`32.27%` of direct KL effect, and `31.11%` of suffix Fisher effect while
+retaining only `12.36%` of residual L2 energy. All seven preregistered point
+and one-sided lower-bound gates passed.
 
-A final exploratory development control, evaluated only on the reused
-blocks, norm-matched reconstruction energy. Correct signs with flattened
-magnitudes scored `-0.257` direct Fisher recovery, while the candidate scored
-`0.349`; adjacent-head signs scored `-0.650`. This isolates both signed
-direction and non-uniform amplitude as necessary parts of the candidate
-coordinate target, but does not supply fresh confirmation.
+The control pattern is especially informative. Candidate recovery beat
+probability support by `+3.12` points and adjacent-head support by `+4.73`
+points. At matched reconstruction norm, correct signs with equal magnitudes
+scored `-0.316`, while adjacent-head signs scored `-0.793`; candidate gains
+were `+0.649` and `+1.126`. This confirms that a useful OV target must retain
+the selected token IDs and their non-uniform signed amplitudes. It remains an
+activation-conditional basis result, not text-to-OV program synthesis or a
+whole-head characterization. Complete outputs, provenance, and plots are in
+`results/experiments/gpt2_l10_causal_sparse_replacement/`.
 
 ### Finite OV-basis follow-up
 
-![Causal sparse-basis development recovery](results/experiments/gpt2_l10_causal_sparse_replacement/figs/causal_development_recovery.png)
+![Causal sparse-basis confirmatory gates](results/experiments/gpt2_l10_causal_sparse_replacement/figs/causal_confirmatory_primary_gates.png)
 
-![Causal sparse-basis identity audit](results/experiments/gpt2_l10_causal_sparse_replacement/figs/causal_identity_audit.png)
+![Causal sparse-basis arm comparison](results/experiments/gpt2_l10_causal_sparse_replacement/figs/causal_confirmatory_arm_comparison.png)
 
-![Norm-matched causal controls](results/experiments/gpt2_l10_causal_sparse_replacement/figs/causal_magnitude_direction_controls.png)
+![Development and confirmation stability](results/experiments/gpt2_l10_causal_sparse_replacement/figs/causal_development_confirmation_stability.png)
 
 ### Latest OV readout result
 

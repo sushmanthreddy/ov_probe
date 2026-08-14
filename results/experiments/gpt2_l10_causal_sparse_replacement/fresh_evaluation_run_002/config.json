@@ -1,0 +1,241 @@
+{
+  "analysis_fingerprint": "e309ef236031f6e1afbef75f38b9b9282bf98bfa05d465dc8c54ae4cf1bc3f52",
+  "analysis_name": "gpt2-l10-edge-causal-sparse-replacement-v3",
+  "analysis_source_commit": "7398e535ddf44dd45a713b73765ac334caf03159",
+  "input_sha256": {
+    "corpus": "27673ad805a231f7bb9b85c1525abd3a0fce1f81cd81799d4ff92f956d7ef0e4",
+    "model_asset/config.json": "0daed7749b4f02b8f76240d5444551d7b08712dab4d0adb8239c56ba823bb7b4",
+    "model_asset/merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+    "model_asset/model.safetensors": "248dfc3911869ec493c76e65bf2fcf7f615828b0254c12b473182f0f81d3a707",
+    "model_asset/tokenizer.json": "8414cab924d8b9b33013f0d221c5862f365ee9be39c5c2bfae8a5a9e970478a6",
+    "model_asset/vocab.json": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783",
+    "prior/data/gpt2_l10_causal_replacement_wikitext_blocks.json": "d6af49b9dfac671a77df7a8bea3a4b83631e978cd97885fc940d67d2e845881e",
+    "prior/data/gpt2_l10_causal_sparse_replacement_development_protocol_v3.json": "8a3e8bc41df97a325a1646144e0cbacf1ae73b81e258adebd1ba7ff595aa251e",
+    "prior/data/gpt2_l10_edge_pareto_protocol.json": "21789d3f1f0b2d8753466afca1d27ae9abcdf501c73fef5861dd4e9280d60553",
+    "prior/results/experiments/gpt2_l10_causal_sparse_replacement/development_run_009/manifest.json": "0620d2afacdbcb38396b54662c1618a87daacff0344ad8395a6f0a31be024009",
+    "prior/results/experiments/gpt2_l10_causal_sparse_replacement/development_run_009/source_manifest_before_retention_cleanup.json": "79c77afe9bf166ea049b814922b85431f8f6d0718b7b9b4ec7dfcaeab1d98e20",
+    "prior/results/experiments/gpt2_l10_causal_sparse_replacement/development_run_009/summary.json": "fcfe3ad347419b450c39cc9c0dc6583e860248284082df50017b31ba74264f02",
+    "prior/results/experiments/gpt2_l10_causal_sparse_replacement/fresh_evaluation_failed_run_001/failure.json": "70795478180a1d8de47491268287dd6914201191b96a185a9fc956c415554c04",
+    "prior/results/experiments/gpt2_l10_causal_sparse_replacement/fresh_evaluation_failed_run_001/manifest.json": "8987fdc822c903343f6c8b5482a6ac54c4376da3d9839ad75981385701dbc4b5",
+    "prior/results/experiments/gpt2_l10_edge_support_sign_pareto/fresh_evaluation/manifest.json": "81ee86a7915ed9bb0d12e936f3ce930bdfe4c57dd480ef8f5e12e0602c511434",
+    "prior/results/experiments/gpt2_l10_edge_support_sign_pareto/fresh_evaluation/summary.json": "b1adc22e25883ac87a5b60347c1be92e3bb6535d231922b2ec47f9e7ed270e73",
+    "protocol": "da39dda5c982e63b1f4da102a046679f65b9ab62baa0e4a3a31046f45eb14b05",
+    "raw_corpus": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+    "source/code/prepare_gpt2_l10_causal_replacement_corpus.py": "81de27d22d1e5bed995195bdcd0f46210877ae8d8face4d3d49ea87dc5b465b2",
+    "source/ovprobe/gpt2_jacobian_gpu_experiment.py": "85447fcfbb88a8297c3e1d12c78c68974ff5b6ef010a0accdab6dcee4bd94950",
+    "source/ovprobe/gpt2_l10_causal_sparse_replacement_gpu_experiment.py": "93b1c5895c3096dc274c5081433967e23d2a3402e1eaae492c01259a9b81b826",
+    "source/ovprobe/gpt2_l10_edge_support_sign_pareto_gpu_experiment.py": "e6042b3d06c9f4e8bd48e6d15fe932124c0af2f796c33717a14454197bd7d259",
+    "source/ovprobe/gpt2_ov_symbolic_readout_gpu_experiment.py": "676deb3f4b6f7358078294a52e292c83aab1f06e19b0bd38d7f6856ce01f065f"
+  },
+  "protocol": {
+    "analysis_name": "gpt2-l10-edge-causal-sparse-replacement-v3",
+    "bootstrap": {
+      "algorithm": "one shared paired block-resample matrix reused for every interval",
+      "draws": 20000,
+      "one_sided_lower": "fifth percentile",
+      "seed": 2026081401
+    },
+    "claim_boundary": "Second-generation confirmation of activation-conditional finite causal sufficiency and compression of a 20-token probability-centered tied-unembedding basis for GPT-2 layer-10 selected OV edges at q31/q47; not an autonomous text-to-OV program, a whole-head replacement, a generation result, QK+OV composition, or a cross-model result.",
+    "corpus": {
+      "analysis_blocks": [
+        "causal2_00",
+        "causal2_01",
+        "causal2_02",
+        "causal2_03",
+        "causal2_04",
+        "causal2_05",
+        "causal2_06",
+        "causal2_07",
+        "causal2_08",
+        "causal2_09",
+        "causal2_10",
+        "causal2_11",
+        "causal2_12",
+        "causal2_13",
+        "causal2_14",
+        "causal2_15",
+        "causal2_16",
+        "causal2_17",
+        "causal2_18",
+        "causal2_19",
+        "causal2_20",
+        "causal2_21",
+        "causal2_22",
+        "causal2_23",
+        "causal2_24",
+        "causal2_25",
+        "causal2_26",
+        "causal2_27",
+        "causal2_28",
+        "causal2_29",
+        "causal2_30",
+        "causal2_31"
+      ],
+      "manifest": "data/gpt2_l10_causal_replacement_wikitext_blocks_v2_sealed.json",
+      "manifest_sha256": "27673ad805a231f7bb9b85c1525abd3a0fce1f81cd81799d4ff92f956d7ef0e4",
+      "protocol_name": "gpt2-l10-edge-causal-sparse-replacement-v2",
+      "selection_builder_sha256": "81de27d22d1e5bed995195bdcd0f46210877ae8d8face4d3d49ea87dc5b465b2",
+      "technical_reserve_blocks": [
+        "causal2_32",
+        "causal2_33",
+        "causal2_34",
+        "causal2_35",
+        "causal2_36",
+        "causal2_37",
+        "causal2_38",
+        "causal2_39"
+      ]
+    },
+    "endpoint_precedence": [
+      "VALIDITY_FAILURE",
+      "SPARSE_TOKEN_BASIS_REJECTED",
+      "LOCAL_ONLY_NO_PROPAGATION",
+      "NO_SUPPORT_ADVANTAGE",
+      "ADJACENT_SUPPORT_CONTROL_FAIL",
+      "DIRECTIONAL_CONTROL_FAIL",
+      "MAGNITUDE_UNRESOLVED",
+      "L10_SPARSE_EDGE_CAUSAL_COMPRESSION_PASS"
+    ],
+    "frozen_prior_inputs": {
+      "data/gpt2_l10_causal_replacement_wikitext_blocks.json": "d6af49b9dfac671a77df7a8bea3a4b83631e978cd97885fc940d67d2e845881e",
+      "data/gpt2_l10_causal_sparse_replacement_development_protocol_v3.json": "8a3e8bc41df97a325a1646144e0cbacf1ae73b81e258adebd1ba7ff595aa251e",
+      "data/gpt2_l10_edge_pareto_protocol.json": "21789d3f1f0b2d8753466afca1d27ae9abcdf501c73fef5861dd4e9280d60553",
+      "results/experiments/gpt2_l10_causal_sparse_replacement/development_run_009/manifest.json": "0620d2afacdbcb38396b54662c1618a87daacff0344ad8395a6f0a31be024009",
+      "results/experiments/gpt2_l10_causal_sparse_replacement/development_run_009/source_manifest_before_retention_cleanup.json": "79c77afe9bf166ea049b814922b85431f8f6d0718b7b9b4ec7dfcaeab1d98e20",
+      "results/experiments/gpt2_l10_causal_sparse_replacement/development_run_009/summary.json": "fcfe3ad347419b450c39cc9c0dc6583e860248284082df50017b31ba74264f02",
+      "results/experiments/gpt2_l10_causal_sparse_replacement/fresh_evaluation_failed_run_001/failure.json": "70795478180a1d8de47491268287dd6914201191b96a185a9fc956c415554c04",
+      "results/experiments/gpt2_l10_causal_sparse_replacement/fresh_evaluation_failed_run_001/manifest.json": "8987fdc822c903343f6c8b5482a6ac54c4376da3d9839ad75981385701dbc4b5",
+      "results/experiments/gpt2_l10_edge_support_sign_pareto/fresh_evaluation/manifest.json": "81ee86a7915ed9bb0d12e936f3ce930bdfe4c57dd480ef8f5e12e0602c511434",
+      "results/experiments/gpt2_l10_edge_support_sign_pareto/fresh_evaluation/summary.json": "b1adc22e25883ac87a5b60347c1be92e3bb6535d231922b2ec47f9e7ed270e73"
+    },
+    "inference": {
+      "aggregation": "Within each block and edge kind, pool Fisher, KL, and control numerators and denominators over q31/q47 and all 12 heads before forming ratios; average the two edge-kind ratios; give all 32 blocks equal weight.",
+      "independent_units": "32 prompt blocks",
+      "multiple_gates": "all seven primary gates are conjunctive; the pass is an intersection-union claim",
+      "no_early_stopping": true,
+      "one_sided_primary_confidence": 0.95
+    },
+    "intervention": {
+      "arms": [
+        "natural",
+        "ablation",
+        "candidate",
+        "probability_reference",
+        "sign_only_control",
+        "wrong_sign_control",
+        "adjacent_support_control"
+      ],
+      "cases_per_chunk": 8,
+      "checkpoint_policy": "persist one acquired natural baseline/component plan per block and one raw shift/suffix-hidden checkpoint per block/query; require the exact 96-file inventory and hash every file",
+      "equation": "c_proj_output[:, q, :] += reconstructed_edge - natural_edge",
+      "finite_scale": 1.0,
+      "identity_audit": "realized-shift L2 error divided per row by max(pre-hook activation L2, intended-shift L2), plus an absolute error cap",
+      "site": "transformer.h[10].attn.c_proj output at q",
+      "suffix": "q through token 63"
+    },
+    "model": {
+      "asset_sha256": {
+        "config.json": "0daed7749b4f02b8f76240d5444551d7b08712dab4d0adb8239c56ba823bb7b4",
+        "merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+        "model.safetensors": "248dfc3911869ec493c76e65bf2fcf7f615828b0254c12b473182f0f81d3a707",
+        "tokenizer.json": "8414cab924d8b9b33013f0d221c5862f365ee9be39c5c2bfae8a5a9e970478a6",
+        "vocab.json": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783"
+      },
+      "id": "openai-community/gpt2",
+      "layer": 10,
+      "queries": [
+        31,
+        47
+      ],
+      "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e"
+    },
+    "numerical_gates": {
+      "all_tensors_logits_and_metrics_finite": true,
+      "basis_full_rank": 20,
+      "maximum_basis_condition": 100000000.0,
+      "maximum_control_norm_relative_error": 1e-12,
+      "maximum_control_profile_error": 1e-10,
+      "maximum_natural_hidden_absolute_error": 0.01,
+      "maximum_natural_hidden_relative_l2_error": 1e-05,
+      "maximum_projection_idempotence_relative_error": 1e-10,
+      "maximum_projection_norm_inflation": 1e-10,
+      "maximum_q_orthogonality_error": 1e-10,
+      "maximum_realized_shift_absolute_error": 0.001,
+      "maximum_realized_shift_relative_l2_error": 5e-07,
+      "maximum_same_batch_natural_absolute_error": 1e-07,
+      "maximum_same_batch_natural_relative_l2_error": 1e-08,
+      "maximum_selected_value_relative_error": 1e-10,
+      "minimum_control_selected_sign_agreement": 1.0,
+      "minimum_fisher_energy": 1e-24,
+      "minimum_kl_denominator": 1e-15,
+      "minimum_natural_hidden_cosine": 0.999999,
+      "rank_relative_tolerance": 1e-12
+    },
+    "phase": "fresh_confirmatory_evaluation",
+    "primary_gates": {
+      "adjacent_support_advantage": {
+        "minimum_one_sided_lower": 0.0,
+        "minimum_point_improvement": 0.02
+      },
+      "direct_fisher_absolute": {
+        "minimum_one_sided_lower": 0.1,
+        "minimum_point_estimate": 0.2
+      },
+      "direct_kl_absolute": {
+        "minimum_one_sided_lower": 0.1,
+        "minimum_point_estimate": 0.2
+      },
+      "probability_support_advantage": {
+        "minimum_one_sided_lower": 0.0,
+        "minimum_point_improvement": 0.02
+      },
+      "relative_magnitude_advantage": {
+        "minimum_one_sided_lower": 0.0,
+        "minimum_point_improvement": 0.03
+      },
+      "suffix_fisher_absolute": {
+        "minimum_one_sided_lower": 0.0,
+        "minimum_point_estimate": 0.1
+      },
+      "wrong_sign_advantage": {
+        "minimum_one_sided_lower": 0.0,
+        "minimum_point_improvement": 0.05
+      }
+    },
+    "program": {
+      "activation_conditional_inputs": "the natural next-token probability vector p and the natural selected edge vector e",
+      "adjacent_support_control": "support selected by head (h+1) mod 12 for the same edge kind, followed by the identical exact-amplitude projection of e",
+      "basis": "B = (W_U - probability @ W_U)[selected_token_ids]",
+      "betas": {
+        "max_attention_edge": 0.5,
+        "max_edge_norm_edge": 1.0
+      },
+      "candidate_lift": "If B.T = Q R is a reduced FP64 QR, reconstruct e_hat = Q solve(R.T, B e).",
+      "candidate_score": "log(probability) + beta_by_edge_kind * log(abs(centered_direct_ov_logit) + 1e-12)",
+      "controls": {
+        "sign_only_control": "candidate support; deterministic candidate signs (zero maps to +1); uniform absolute selected amplitudes; FP64 lift; positive rescale to the candidate reconstruction residual-L2 norm",
+        "wrong_sign_control": "candidate support; deterministic adjacent-head signs (zero maps to +1); candidate relative absolute selected-amplitude profile; FP64 lift; positive rescale to the candidate reconstruction residual-L2 norm"
+      },
+      "edge_selection": "for each head/query, separately evaluate the natural max-attention edge and natural max-edge-norm edge",
+      "legacy_arm_labels": {
+        "sign_only_control": "uniform-magnitude norm-matched control",
+        "wrong_sign_control": "adjacent-head-sign norm-matched control"
+      },
+      "probability_control": "top-20 natural next-token probabilities with the identical exact-amplitude projection of e",
+      "tau": 1e-12,
+      "top_k": 20
+    },
+    "schema_version": 1,
+    "source_mode": "acquire",
+    "stopping_rule": "After exactly the 32 locked second-generation primary blocks, write one endpoint and terminate this k=20 centered-token-basis branch; never retune, rerun, or substitute blocks after observing any result.",
+    "technical_policy": {
+      "fresh_only": true,
+      "ordinary_kubernetes_retries": 0,
+      "outcome_driven_exclusion": false,
+      "reserve_policy": "The eight second-generation sealed reserves are provenance-only and unused. Any failure aborts rather than changing the locked 32-block analysis set.",
+      "runtime_failure_endpoint": "TECHNICALLY_INCOMPLETE",
+      "validity_failure_endpoint": "VALIDITY_FAILURE"
+    }
+  },
+  "schema_version": 1
+}

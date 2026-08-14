@@ -1439,3 +1439,87 @@ reading `B @ e`? Would quantizing the amplitudes into a small discrete codebook
 retain causal fidelity while making the target easier to synthesize? A new
 confirmation would require an independently frozen numerical audit and a new
 unexposed corpus.
+
+## [2026-08-14] A sparse lexical OV basis passes finite causal confirmation
+
+### OBSERVED
+
+After the user authorized a new GPT-2-only branch, the numerical protocol was
+repaired on development data and the already exposed first-generation
+primaries were excluded permanently. A deterministic second-generation corpus
+was then sealed from pinned WikiText train shard 0. Its 32 primary and eight
+unused reserve blocks have zero heading or 16-token overlap with 104 prior
+blocks and 100 generic prompts, and zero pairwise 16-token overlap. The
+manifest, builder, raw shard, tokenizer assets, protocol, runner, model assets,
+and source snapshot were all hash-bound before any new OV outcome was opened.
+
+Kubernetes Job `ov-gpt2-l10-causal-replacement-20260814-002` ran once with
+zero retries on one NVIDIA H200 from immutable source commit
+`7398e535ddf44dd45a713b73765ac334caf03159`. It evaluated 32 independent
+64-token blocks, 1,536 selected-edge cases, 7,680 program/control rows, and
+192 finite forward chunks. All seven primary gates and all numerical gates
+passed, producing terminal endpoint
+`L10_SPARSE_EDGE_CAUSAL_COMPRESSION_PASS`.
+
+Candidate direct Fisher recovery was `0.33260` (one-sided 95% lower `0.22042`,
+two-sided interval `[0.19797,0.45677]`), direct KL recovery `0.32274` (lower
+`0.20876`, interval `[0.18589,0.44993]`), and suffix Fisher recovery `0.31110`
+(lower `0.19236`, interval `[0.16689,0.44249]`). The candidate retained
+`0.12355` residual-L2 energy, captured `0.63445` direct Fisher support, and
+reached `0.87905` selected-sign correctness.
+
+Direct Fisher recovery improved over probability-selected support by
+`0.03119` (lower `0.01577`, interval `[0.01310,0.05233]`; 21/32 positive) and
+over adjacent-head-selected support by `0.04730` (lower `0.02558`, interval
+`[0.02171,0.07550]`; 21/32 positive). The norm-matched controls were much
+sharper. Correct candidate signs with uniform selected magnitudes scored
+`-0.31643`; the candidate gain was `+0.64904` (lower `+0.52460`; 31/32
+positive). Candidate relative magnitudes with adjacent-head signs scored
+`-0.79302`; the candidate gain was `+1.12562` (lower `+0.92013`; 31/32
+positive).
+
+The fresh central estimates closely matched development: direct Fisher,
+direct KL, and suffix Fisher declined only `0.01678`, `0.01538`, and `0.03099`.
+Fresh block heterogeneity was larger. Absolute recovery remained positive on
+28/32 blocks; the valid lower-tail block `causal2_05` scored `-0.9070` direct
+Fisher recovery and was retained. Every leave-one-block-out point estimate
+remained above its frozen point gate. Probability-support advantage was the
+least robust descriptive component: deleting its two largest positive blocks
+post hoc reduces its mean to `0.01958`, just below the `0.02` point gate.
+
+Numerical validity was strong: maximum basis condition `87,131.57`, control
+norm error `3.20e-16`, selected-profile error `1.40e-12`, scale-aware
+realized-shift error `7.01e-8`, and exact same-batch natural equality. All nine
+output hashes and the exact 96-file acquisition/intervention checkpoint
+inventory independently matched. Runtime was 46.69 seconds with 1.80 GiB peak
+allocated GPU memory.
+
+### INTERPRETATION
+
+Inference, high confidence within the frozen estimand: 20
+probability-centered tied-unembedding coordinates are a causally useful basis
+for selected GPT-2-small layer-10 OV edges at q31/q47. Roughly one eighth of
+residual energy carries roughly one third of the direct and downstream finite
+effect. The support comparisons show a modest correct-head selection benefit,
+while the norm-matched controls show a large, reproducible requirement for
+the specific non-uniform signed amplitude profile. A concrete synthesized OV
+target can therefore be a sparse list of `(token_id, signed_amplitude)` pairs.
+
+This does not complete program synthesis. The present encoder consumes the
+natural next-token distribution and natural edge coordinates, so it is an
+activation-conditional compression ceiling rather than a text-to-OV Python
+program. It covers two selected edge definitions at two positions in one late
+layer, not whole heads, all contexts, generation, QK+OV composition, early
+layers, or other models. The probability-support contrast also merits more
+caution than the highly stable magnitude/direction contrasts.
+
+The frozen stopping rule now terminates this k=20 centered-token-basis branch.
+No tuning, rerun, or reserve substitution is permitted on these 32 primaries.
+
+### OPEN QUESTIONS
+
+Can a text-only or context-only synthesizer predict the 20 signed amplitudes
+without reading the target edge? Can amplitude quantization or a small
+discrete codebook preserve the confirmed causal effect while making program
+generation easier? How should multiple validated edge programs be aggregated
+into a whole-head OV program before any QK composition is attempted?

@@ -2,34 +2,29 @@
 
 ## Outcome
 
-The development result is promising, but the fresh confirmation is
-**technically inconclusive**.
+The terminal endpoint is
+**`L10_SPARSE_EDGE_CAUSAL_COMPRESSION_PASS`**.
 
-On 32 development blocks, a 20-token probability-centered unembedding basis
-causally recovered about one third of a selected layer-10 OV edge's finite
-effect while retaining only 12.9% of its residual-vector L2 energy. The
-candidate also beat probability-only and adjacent-head support controls.
+On 32 sealed second-generation blocks, a 20-token
+probability-centered tied-unembedding basis recovered about one third of the
+finite causal effect of selected GPT-2-small layer-10 OV edges while retaining
+only about one eighth of their residual-vector energy. All seven frozen
+primary gates and all numerical-validity gates passed.
 
-The frozen 32-block fresh run stopped after 11 fully evaluated blocks because
-one no-op batch exceeded the absolute numerical identity threshold. It wrote
-no scientific table or aggregate. Therefore there is no confirmatory pass or
-fail, and the fresh abort is not evidence that the basis itself is bad.
-
-![Development recovery](figs/causal_development_recovery.png)
+![Fresh primary gates](figs/causal_confirmatory_primary_gates.png)
 
 ## What the experiment does
 
-For every GPT-2-small layer-10 head at query positions 31 and 47, two natural
-attention edges are selected: the maximum-attention edge and the
-maximum-edge-norm edge. For a natural edge vector `e`, the program selects 20
-tokens by
+For every layer-10 head at query positions 31 and 47, two natural attention
+edges are selected: the maximum-attention edge and maximum-edge-norm edge. For
+a natural edge `e`, the program selects 20 tokens by
 
 ```python
 score = log(p_token) + beta * log(abs(centered_direct_ov_logit) + 1e-12)
 ```
 
-where `beta=0.5` or `1.0` for the two edge definitions. If `B` contains the
-selected probability-centered tied-unembedding rows, an FP64 thin QR lift
+where `beta=0.5` and `1.0` for the two edge definitions. If `B` contains the
+selected probability-centered tied-unembedding rows, an FP64 thin-QR lift
 constructs the minimum-norm residual vector matching those 20 coordinates:
 
 ```python
@@ -37,115 +32,137 @@ Q, R = qr(B.T)
 e_hat = Q @ solve(R.T, B @ e)
 ```
 
-The model then receives the full finite replacement
-`c_proj_output[:, q, :] += e_hat - e`. This directly tests whether a small,
-word-shaped coordinate system is causally sufficient for these OV writes.
-It is still activation-conditional: it reads `p` and `B @ e`, so it is a
-basis-sufficiency ceiling rather than an autonomous Python program.
+The full finite replacement is applied at the actual causal site:
 
-## How much data was used
+```python
+c_proj_output[:, q, :] += e_hat - e
+```
 
-| Phase | Independent blocks | Tokens | Edge cases | Program/control rows | Role |
+This tests whether a small word-shaped coordinate system is causally
+sufficient for these edge writes. It remains activation-conditional because
+it reads the natural `p` and `B @ e`. It is a target-format and compression
+result, not an autonomous text-to-OV program.
+
+## Experimental sequence and data
+
+| Phase | Independent blocks | Tokens | Edge cases | Program/control rows | Status |
 |---|---:|---:|---:|---:|---|
-| Development run 003 | 32 | 2,048 | 1,536 | 6,144 | Gate setting only |
-| Fresh run 001 requested | 32 | 2,048 | 1,536 | 6,144 planned | Confirmation |
-| Fresh run 001 completed | 11 | 704 | 528 | 2,112 computed before abort | No aggregate retained |
-| Fresh technical reserves | 8 | 512 | — | — | Never used |
+| Development run 003 | 32 | 2,048 | 1,536 | 6,144 | Initial gate setting |
+| Development run 009 | 32 reused | 2,048 | 1,536 | 7,680 | Norm-matched control refinement |
+| First-generation fresh run 001 | 32 requested; 11 intervened | 2,048 requested | 528 intervened | 2,112 computed | Numerical abort; no scientific aggregate |
+| Second-generation fresh run 002 | 32 | 2,048 | 1,536 | 7,680 | **Final pass** |
+| Second-generation reserves | 8 | 512 | — | — | Sealed and unused |
 
-The 32 fresh primaries and eight reserves came from distinct WikiText
-validation articles and had zero contiguous 16-token overlap with prior
-experiment blocks, earlier fresh blocks, the complete generic corpus, or one
-another. All 32 primaries were acquired in memory before evaluation began;
-the failed run retained no activations or tensor checkpoints.
+Run 001 exposed its original validation-split primaries before failing a
+batch-versus-single absolute float32 identity check. Those blocks were never
+reused. Run 002 instead used a new deterministic 32+8 sample from the pinned
+first WikiText train shard. Its selector checked 104 prior blocks and all 100
+generic prompts and found zero selected heading overlap, zero prior/generic
+16-token overlap, and zero pairwise 16-token overlap among the new blocks.
 
-## Development results
+## Final fresh results
 
-All intervals below are 20,000-draw paired block-bootstrap intervals with
-`N=32` blocks as the independent unit.
+All intervals use one shared 20,000-draw paired block bootstrap with the 32
+prompt blocks as independent units.
 
-| Candidate metric | Estimate | Two-sided 95% CI |
-|---|---:|---:|
-| Direct Fisher recovery | 0.3494 | [0.2788, 0.4209] |
-| Suffix Fisher recovery | 0.3421 | [0.2717, 0.4142] |
-| Direct KL recovery | 0.3381 | [0.2655, 0.4123] |
-| Suffix KL recovery | 0.3314 | [0.2587, 0.4058] |
-| Direct support capture | 0.6175 | [0.5716, 0.6626] |
-| Selected-sign correctness | 0.8654 | [0.8228, 0.8983] |
-| Residual L2 energy retained | 0.1291 | [0.1078, 0.1542] |
+| Primary gate | Estimate | One-sided 95% lower | Two-sided 95% CI | Positive blocks |
+|---|---:|---:|---:|---:|
+| Direct Fisher recovery | 0.3326 | 0.2204 | [0.1980, 0.4568] | — |
+| Direct KL recovery | 0.3227 | 0.2088 | [0.1859, 0.4499] | — |
+| Suffix Fisher recovery | 0.3111 | 0.1924 | [0.1669, 0.4425] | — |
+| Candidate − probability support | +0.0312 | +0.0158 | [+0.0131, +0.0523] | 21/32 |
+| Candidate − adjacent-head support | +0.0473 | +0.0256 | [+0.0217, +0.0755] | 21/32 |
+| Candidate − equal magnitudes | +0.6490 | +0.5246 | [+0.5003, +0.8012] | 31/32 |
+| Candidate − adjacent-head signs | +1.1256 | +0.9201 | [+0.8823, +1.3836] | 31/32 |
 
-The control comparisons isolate what matters:
+The candidate retained residual-L2 energy fraction `0.1236` (95% CI
+`[0.1091,0.1395]`), captured `0.6344` of direct Fisher support
+(`[0.5738,0.6977]`), and reached `0.8791` selected-sign correctness
+(`[0.8226,0.9204]`). Its direct Fisher recovery was `0.3326`, versus `0.3014`
+for probability support and `0.2853` for adjacent-head support.
 
-| Paired direct-Fisher contrast | Estimate | Two-sided 95% CI | Positive blocks |
-|---|---:|---:|---:|
-| Candidate − probability support | +0.0345 | [0.0140, 0.0574] | 24/32 |
-| Candidate − adjacent-head support | +0.0480 | [0.0230, 0.0731] | 27/32 |
-| Candidate − adjacent-head signs | +2.6830 | [1.7413, 4.0964] | 32/32 |
+Recovery was positive on 28/32 blocks. The retained lower-tail block
+`causal2_05` scored `-0.9070` direct Fisher recovery but passed all numerical
+checks; no exclusion was made. Every leave-one-block-out point estimate still
+clears its corresponding frozen point gate. The probability-support contrast
+is the most top-tail-sensitive secondary result: deleting its two largest
+positive blocks post hoc would reduce its mean to `0.0196`, just below the
+`0.02` point threshold. The frozen all-block bootstrap result remains the
+primary analysis.
 
-The wrong-sign control itself had recovery `-2.3336`: replacing the edge with
-the wrong directions was substantially worse than zero ablation. Thus the
-word labels alone are not sufficient; their signed amplitudes matter.
+The norm-matched controls identify what the representation must preserve.
+Candidate support and correct signs with equal magnitudes achieved `-0.3164`
+recovery; the candidate magnitude profile with adjacent-head signs achieved
+`-0.7930`. Since all three reconstructions have the same residual norm,
+neither total energy, token labels plus signs, nor token labels plus unsigned
+magnitudes explains the result. The non-uniform signed amplitude profile does
+causal work.
 
-![Control contrasts](figs/causal_control_contrasts.png)
+![Fresh intervention arms](figs/causal_confirmatory_arm_comparison.png)
 
-An additional exploratory development run repaired the intervention-norm
-confound in the magnitude controls. With every arm norm-matched to the
-candidate, keeping the correct signs but flattening selected magnitudes gave
-recovery `-0.2566`; keeping the candidate magnitude profile but substituting
-adjacent-head signs gave `-0.6496`. Candidate gains were `+0.6060` and
-`+0.9990`, respectively, with 31/32 blocks positive in each comparison. This
-shows that both the direction and the non-uniform amplitude profile matter.
-It remains development-only and does not change the failed fresh-run status.
+The fresh absolute estimates closely reproduce the development values, with
+overlapping uncertainty intervals and no parameter update between samples.
 
-![Norm-matched magnitude and direction controls](figs/causal_magnitude_direction_controls.png)
+![Development versus fresh confirmation](figs/causal_development_confirmation_stability.png)
 
-## Why confirmation stopped
+## Numerical validity and provenance
 
-Fresh Job `ov-gpt2-l10-causal-replacement-20260814-001` ran on one NVIDIA
-H200 from immutable source `b5501957a51151db9cfbc9d0af0941181befc21d`,
-with zero pod restarts and no reserve substitution. It stopped at the frozen
-no-op identity audit:
+Final Job `ov-gpt2-l10-causal-replacement-20260814-002` ran once on an NVIDIA
+H200 from source commit `7398e535ddf44dd45a713b73765ac334caf03159`.
+Core runtime was 46.69 seconds and peak allocated memory was 1.80 GiB. The
+protocol SHA-256 was
+`da39dda5c982e63b1f4da102a046679f65b9ab62baa0e4a3a31046f45eb14b05`;
+the sealed corpus SHA-256 was
+`27673ad805a231f7bb9b85c1525abd3a0fce1f81cd81799d4ff92f956d7ef0e4`.
 
-| Numerical check | Observed | Gate | Result |
-|---|---:|---:|---|
-| Realized patch absolute error | 9.54e-7 | ≤ 1e-5 | Pass |
-| No-op hidden relative L2 | 2.18e-6 | ≤ 1e-5 | Pass |
-| No-op hidden cosine | 0.9999999999976 | ≥ 0.999999 | Pass |
-| No-op hidden maximum absolute error | 0.00146484 | ≤ 0.001 | **Fail** |
+Maximum basis condition number was `87,131.57`; maximum control norm error
+`3.20e-16`; maximum selected-profile error `1.40e-12`; minimum intended-sign
+agreement `1.0`; and maximum scale-aware realized-shift error `7.01e-8`.
+The same-batch natural arm was exact. All nine output hashes and all 96 raw
+checkpoint hashes were independently verified, with the exact inventory of
+32 acquisition and 64 intervention files present.
 
-The absolute discrepancy is consistent with scale-dependent float32
-batch-versus-single kernel drift because the relative and cosine checks are
-extremely tight. That interpretation cannot override a preregistered gate.
-No final case CSV, bootstrap, gate decision, or scientific endpoint exists.
+The earlier run 001 remains a genuine technical abort, not a negative
+scientific result. It failed only the old absolute no-op cap (`0.00146484`
+observed versus `0.001`) while relative error and cosine passed. The repaired
+protocol was developed before selecting the second-generation corpus: it uses
+same-batch equality as the strict no-op identity, retains relative/cosine
+batch-versus-single gates, and treats `0.01` only as a gross absolute cap.
 
-![Identity audit](figs/causal_identity_audit.png)
+## What this means for the OV project
 
-This identity-audit failure family had already stopped three development
-attempts under different fixes. Following the standing stopping rule, this
-branch terminates without another threshold relaxation or retry. The exposed
-fresh blocks must not be reused for a later confirmation.
+The experiment supplies a concrete, causally validated OV output format:
 
-## Bottom line for the OV project
+```python
+[(token_id_1, signed_amplitude_1), ..., (token_id_20, signed_amplitude_20)]
+```
 
-The experiment narrows the answer to the project's central question. A small
-probability-centered lexical basis is a plausible target representation for
-late GPT-2 OV edges: in development, 20 token coordinates preserve much more
-causal effect than their Euclidean energy and carry head-specific support and
-direction. What remains unestablished is fresh generalization and autonomous
-prediction of those signed coordinates from text.
+For the selected late GPT-2 edge estimand, that format captures substantial
+downstream behavior and is more faithful than plausible-token, neighboring
+support, equal-magnitude, or wrong-direction controls. This directly supports
+grounding OV synthesis in a sparse probability-centered lexical basis.
 
-A future, separately preregistered branch should first freeze a
-batch-invariant no-op audit entirely on development data (for example, a
-same-batch duplicate-natural comparison plus relative error), then use a new
-unexposed corpus. It should not retune or rerun on these 32 primaries.
+The remaining open problem is prediction. The current encoder sees the
+natural activation and therefore does not translate text alone into those 20
+signed amplitudes. It also covers selected edges rather than every edge or a
+whole head. Consequently this is not full attention-head characterization,
+QK+OV composition, generation faithfulness, an early-layer solution, or a
+cross-model result.
+
+The frozen stopping rule terminates this k=20 basis-validation branch. Any
+next branch should predict or discretize signed amplitudes from context without
+reading the target edge and must use new data; these 32 primary blocks cannot
+be used for tuning.
 
 ## Artifacts
 
-- `PREREGISTRATION.md`: human-readable frozen protocol.
-- `development_run_003/`: complete development metrics and audits.
-- `development_run_009/`: exploratory norm-matched magnitude/direction
-  controls; tensor caches removed after metric archival.
-- `fresh_evaluation_failed_run_001/`: compact technical-abort record and pod
-  log; no raw activations.
-- `figs/`: the three figures above.
-- `../../../data/gpt2_l10_causal_sparse_replacement_protocol.json`:
-  hash-frozen machine protocol.
+- `fresh_evaluation_run_002/`: complete final scalar, row-level, audit, config,
+  summary, and hash-manifest outputs.
+- `development_run_009/`: canonical exploratory norm-matched development
+  result.
+- `fresh_evaluation_failed_run_001/`: compact first-generation numerical-abort
+  record.
+- `figs/`: development, abort-diagnostic, and final confirmation figures.
+- `PREREGISTRATION.md`: historical first-generation human-readable protocol.
+- `../../../data/gpt2_l10_causal_sparse_replacement_protocol.json`: terminal
+  second-generation machine protocol.

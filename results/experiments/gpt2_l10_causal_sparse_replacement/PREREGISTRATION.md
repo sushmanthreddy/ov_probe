@@ -1,7 +1,17 @@
-# GPT-2 layer-10 causal sparse-token-basis experiment
+# GPT-2 layer-10 causal sparse-token-basis experiment: run-001 protocol
 
-Status before validation-split intervention acquisition: **frozen and not
-run**.
+> **Historical first-generation protocol.** This document records run 001,
+> which ended in a numerical abort before scientific aggregation. It is not
+> the exact specification for the later user-authorized second-generation
+> run 002: that run used the machine protocol at
+> `data/gpt2_l10_causal_sparse_replacement_protocol.json` (SHA-256
+> `da39dda5c982e63b1f4da102a046679f65b9ab62baa0e4a3a31046f45eb14b05`),
+> bootstrap seed `2026081401`, seven arms/gates, and the sealed WikiText train
+> shard corpus. See `fresh_evaluation_run_002/README.md` for its complete
+> human-readable record.
+
+Historical status before run-001 validation-split intervention acquisition:
+**frozen and not run**.
 
 ## Question and claim boundary
 
