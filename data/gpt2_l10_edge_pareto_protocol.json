@@ -1,0 +1,104 @@
+{
+  "analysis_name": "gpt2-l10-edge-support-sign-pareto-v1",
+  "bootstrap": {
+    "algorithm": "one shared paired resample-index matrix with replacement of the 32 complete block-level aggregates, reused for every interval",
+    "draws": 20000,
+    "one_sided_lower": "fifth percentile",
+    "seed": 20260814
+  },
+  "claim_boundary": "GPT-2 layer-10 edge readout on fresh WikiText blocks; not an OV replacement, QK+OV composition, or cross-model result",
+  "components": {
+    "candidate": {
+      "max_attention_edge": 0.5,
+      "max_edge_norm_edge": 1.0
+    },
+    "descriptive_dla_weighted_beta": 2.0,
+    "probability_reference_beta": 0.0,
+    "whole_head_negative_control_beta": 0.0
+  },
+  "corpus": {
+    "manifest": "data/gpt2_l10_edge_pareto_wikitext_blocks.json",
+    "manifest_sha256": "8e3c68453d839b94b3977fba82978793bc351ef7c7c82b666a9dae37e7d623a3",
+    "primary_blocks": 32,
+    "technical_reserve_blocks": 8
+  },
+  "frozen_prior_inputs": {
+    "exploratory_failure_analysis/manifest.json": "2d5946c9f232d9593178181451a9d66be2a713c9c6a78d56504a4b94e424f136",
+    "exploratory_failure_analysis/summary.json": "7fcb11b453686620b2bf00caa81c585ad91fba20942b80ac328ccf8f068f3ddf",
+    "synthesis/formula_candidates.csv": "b182190cfd23e43fa22de1080426fb07f08e6f1b53da65e8a057fc04704b54b6",
+    "synthesis/formula_validation_cases.csv": "6ad31b126149ddd272eb7970bd6779c9072794221d297556f1255e53a1b170f6",
+    "synthesis/summary.json": "5c7386fb8f20101a94f5ce0adce7e1a41f6bc14a5a91d289a8e52db618acc611"
+  },
+  "inference": {
+    "aggregation": "within each block, median over 12 heads and q31/q47 separately for each edge kind, then mean the two kind medians; equal weight over blocks",
+    "comparators": "all gates use strict greater-than for lower bounds and greater-than-or-equal for point thresholds",
+    "descriptive_missing_value_rule": "an absent positive or negative selected-energy stratum is null; exclude it only from that descriptive block/kind summary, report the defined-block count, and do not bootstrap an aggregate unless all 32 blocks are defined",
+    "independent_units": "32 prompt blocks",
+    "no_early_stopping": true,
+    "one_sided_primary_confidence": 0.95
+  },
+  "model": {
+    "id": "openai-community/gpt2",
+    "layer": 10,
+    "queries": [
+      31,
+      47
+    ],
+    "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e"
+  },
+  "numerical_gates": {
+    "maximum_primal_relative_l2_error": 1e-05,
+    "maximum_probability_flow_relative_error": 1e-05,
+    "maximum_probability_sum_error": 2e-06,
+    "maximum_sign_relative_l2_error": 1e-05,
+    "minimum_primal_cosine": 0.999999,
+    "minimum_sign_cosine": 0.999999
+  },
+  "primary_gates": {
+    "candidate_sign_correctness": {
+      "minimum_one_sided_ci_lower": 0.8,
+      "minimum_point_estimate": 0.85
+    },
+    "net_signed_capture_improvement": {
+      "minimum_one_sided_ci_lower": 0.0,
+      "minimum_point_improvement": 0.03
+    },
+    "support_noninferiority": {
+      "minimum_one_sided_ci_lower": -0.02
+    },
+    "wrong_head_sign_control": {
+      "minimum_one_sided_lift_ci_lower": 0.0
+    }
+  },
+  "program": {
+    "direction": "sign(centered_direct_ov_logit)",
+    "relation_gamma": 0.0,
+    "score": "log(probability) + beta_by_component * log(abs(centered_direct_ov_logit) + tau)",
+    "tau": 1e-12,
+    "top_k": 20,
+    "top_k_descriptive": 100
+  },
+  "schema_version": 1,
+  "stopping_rule": "Write exactly one scientific endpoint after 32 technically valid blocks; never retune beta or add outcome-driven blocks",
+  "technical_policy": {
+    "maximum_identical_attempts_per_gpu_call": 3,
+    "replacement_order": "fresh_32 through fresh_39, in committed order",
+    "replacement_reasons": [
+      "baseline or component acquisition raises a narrowly classified CUDA-runtime error on three identical attempts",
+      "exact JVP acquisition raises a narrowly classified CUDA-runtime error on three identical attempts",
+      "a block-specific exact-JVP primal or sign numerical gate fails"
+    ],
+    "resume_policy": "fresh-only: any nonempty output directory is rejected, so an interrupted invocation cannot receive additional attempts or change block selection",
+    "rule": "finish with the first 32 technically valid blocks in committed primary-then-reserve order; never inspect scientific metrics before replacement is complete and never replace based on outcomes",
+    "terminal_failure": "TECHNICALLY_INCOMPLETE if fewer than 32 valid blocks remain after all eight reserves"
+  },
+  "wrong_head_control": {
+    "direction_source": "centered DLA of head (h+1) mod 12",
+    "same": [
+      "block",
+      "query",
+      "component_kind",
+      "candidate-selected token support"
+    ]
+  }
+}
