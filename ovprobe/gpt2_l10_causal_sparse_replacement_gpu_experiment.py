@@ -257,14 +257,33 @@ def _baseline_and_components(
     block_id: str,
     source_mode: str,
     prior_checkpoint_dir: Path,
+    expected_checkpoint_hashes: dict[str, str] | None,
     checkpoint_dir: Path,
 ) -> tuple[torch.Tensor, dict[int, list[dict[str, Any]]], dict[str, Any]]:
     started = time.monotonic()
     if source_mode == "archived":
         baseline_path = prior_checkpoint_dir / "baselines" / f"{block_id}.pt"
         component_path = prior_checkpoint_dir / "components" / f"{block_id}.pt"
+        if expected_checkpoint_hashes is None:
+            raise RuntimeError("archived source requires checkpoint hash manifest")
+        expected_paths = {
+            baseline_path: f"checkpoints/baselines/{block_id}.pt",
+            component_path: f"checkpoints/components/{block_id}.pt",
+        }
+        for path, relative in expected_paths.items():
+            expected_hash = expected_checkpoint_hashes.get(relative)
+            if expected_hash is None or _sha256(path) != expected_hash:
+                raise RuntimeError(f"archived checkpoint hash mismatch: {path}")
         baseline_payload = torch.load(baseline_path, map_location="cpu", weights_only=True)
         component_payload = torch.load(component_path, map_location="cpu", weights_only=True)
+        expected_input_hash = _token_ids_sha256(token_ids)
+        if (
+            baseline_payload.get("input_ids_sha256") != expected_input_hash
+            or component_payload.get("input_ids_sha256") != expected_input_hash
+            or baseline_payload.get("call_id") != f"l10_edge_baseline_{block_id}"
+            or component_payload.get("call_id") != f"l10_edge_components_{block_id}"
+        ):
+            raise RuntimeError(f"archived checkpoint identity mismatch: {block_id}")
         baseline = baseline_payload["sequence"]
         components = component_payload["components"]
         source_hashes = {
@@ -1020,6 +1039,12 @@ def run(
     unembedding = model.lm_head.weight.detach().double()
     requested = tuple(str(value) for value in protocol["corpus"]["analysis_blocks"])
     source_mode = str(protocol["source_mode"])
+    expected_checkpoint_hashes: dict[str, str] | None = None
+    if source_mode == "archived":
+        prior_manifest = _read_json(prior_result_dir / "fresh_evaluation/manifest.json")
+        expected_checkpoint_hashes = prior_manifest.get("checkpoint_sha256")
+        if not isinstance(expected_checkpoint_hashes, dict) or not expected_checkpoint_hashes:
+            raise RuntimeError("prior manifest has no checkpoint hash map")
     acquisition_rows: list[dict[str, Any]] = []
     prepared: dict[str, tuple[torch.Tensor, dict[int, list[dict[str, Any]]]]] = {}
     for block_id in requested:
@@ -1032,6 +1057,7 @@ def run(
             block_id=block_id,
             source_mode=source_mode,
             prior_checkpoint_dir=prior_checkpoint_dir,
+            expected_checkpoint_hashes=expected_checkpoint_hashes,
             checkpoint_dir=output_dir / "checkpoints" / "acquisition",
         )
         prepared[block_id] = (baseline, components)
@@ -1129,6 +1155,11 @@ def run(
             row["minimum_natural_hidden_cosine"] for row in identity_audits
         ),
     }
+    primary_acceptance = (
+        {"passed": None, "status": "not_evaluated_development"}
+        if protocol["phase"] == "development"
+        else {"passed": all(gate_results.values()), **gate_results}
+    )
     summary = {
         "schema_version": SCHEMA_VERSION,
         "analysis_name": protocol["analysis_name"],
@@ -1136,7 +1167,7 @@ def run(
         "phase": protocol["phase"],
         "validity_passed": True,
         "scientific_endpoint": endpoint,
-        "primary_acceptance": {"passed": all(gate_results.values()), **gate_results},
+        "primary_acceptance": primary_acceptance,
         "aggregates": aggregates,
         "paired_contrasts": paired,
         "numerical_validity": validity,
