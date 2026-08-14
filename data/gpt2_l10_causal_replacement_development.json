@@ -1,0 +1,44 @@
+{
+  "analysis": "development-only magnitude convention and projection audit",
+  "basis": "probability-centered tied-unembedding rows selected by the frozen layer-10 edge program",
+  "candidate_formula": "top20(log(p) + beta_kind * log(abs(centered_direct_ov_logit) + 1e-12))",
+  "development_cases": {
+    "max_attention_edge": 768,
+    "max_edge_norm_edge": 768
+  },
+  "development_corpus": "the completed 32-block GPT-2 layer-10 edge corpus; never part of the new confirmation sample",
+  "fixed_sign_only_amplitude": "sign(y_i) * scale_by_kind * edge_l2_norm",
+  "inputs_sha256": {
+    "prior_artifact_manifest": "81ee86a7915ed9bb0d12e936f3ce930bdfe4c57dd480ef8f5e12e0602c511434",
+    "prior_artifact_summary": "b1adc22e25883ac87a5b60347c1be92e3bb6535d231922b2ec47f9e7ed270e73",
+    "prior_corpus_manifest": "8e3c68453d839b94b3977fba82978793bc351ef7c7c82b666a9dae37e7d623a3",
+    "prior_machine_protocol": "21789d3f1f0b2d8753466afca1d27ae9abcdf501c73fef5861dd4e9280d60553",
+    "tied_model_weights": "248dfc3911869ec493c76e65bf2fcf7f615828b0254c12b473182f0f81d3a707"
+  },
+  "max_attention_edge": {
+    "basis_condition_max": 22869.291724338218,
+    "basis_condition_median": 11.068488375157564,
+    "residual_energy_fraction_mean": 0.06893242089842123,
+    "residual_energy_fraction_median": 0.04834311233349996,
+    "rms_centered_dla_per_edge_l2_mean": 0.20484611630492364,
+    "rms_centered_dla_per_edge_l2_median": 0.1806507019249754,
+    "rms_centered_dla_per_edge_l2_range": [
+      0.03882690387164391,
+      0.7072991959336062
+    ]
+  },
+  "max_edge_norm_edge": {
+    "basis_condition_max": 20556.91852609909,
+    "basis_condition_median": 11.639025160021166,
+    "residual_energy_fraction_mean": 0.09856892518079356,
+    "residual_energy_fraction_median": 0.07039757219614048,
+    "rms_centered_dla_per_edge_l2_mean": 0.2576063498623275,
+    "rms_centered_dla_per_edge_l2_median": 0.22544458489946573,
+    "rms_centered_dla_per_edge_l2_range": [
+      0.05317785904658387,
+      0.7264905034701126
+    ]
+  },
+  "scale_selection_rule": "For each edge, compute RMS of its 20 selected centered-DLA amplitudes divided by edge L2 norm; freeze the within-kind median over 32 blocks, q31/q47, and 12 heads.",
+  "status": "frozen before any new validation-split model outcome is acquired"
+}

@@ -47,12 +47,17 @@ SCHEMA_VERSION = 1
 TARGET_LAYER = 10
 EDGE_KINDS = ("max_attention_edge", "max_edge_norm_edge")
 FROZEN_BETAS = {"max_attention_edge": 0.5, "max_edge_norm_edge": 1.0}
+SIGN_ONLY_SCALES = {
+    "max_attention_edge": 0.1806507019249754,
+    "max_edge_norm_edge": 0.22544458489946573,
+}
 TOP_K = 20
 ARMS = (
     "natural",
     "ablation",
     "candidate",
     "probability_reference",
+    "sign_only_control",
     "wrong_sign_control",
     "adjacent_support_control",
 )
@@ -217,6 +222,8 @@ def _validate_protocol(
         or int(protocol.get("model", {}).get("layer", -1)) != TARGET_LAYER
         or tuple(protocol.get("model", {}).get("queries", ())) != QUERY_POSITIONS
         or protocol.get("program", {}).get("betas") != FROZEN_BETAS
+        or protocol.get("program", {}).get("sign_only_scales")
+        != SIGN_ONLY_SCALES
         or int(protocol.get("program", {}).get("top_k", -1)) != TOP_K
         or protocol.get("intervention", {}).get("arms") != list(ARMS)
         or int(protocol.get("intervention", {}).get("cases_per_chunk", -1))
@@ -467,8 +474,25 @@ def _prepare_query_cases(
         wrong_sign, wrong_sign_audit = _lift(
             basis=basis_candidate, vector=vector, target=wrong_target
         )
+        candidate_signs = torch.sign(candidate_values)
+        if bool((candidate_signs == 0).any()):
+            raise BasisValidityFailure("zero candidate sign on candidate support")
+        sign_only_target = (
+            candidate_signs
+            * SIGN_ONLY_SCALES[kind]
+            * torch.linalg.vector_norm(vector)
+        )
+        sign_only, sign_only_audit = _lift(
+            basis=basis_candidate, vector=vector, target=sign_only_target
+        )
         audits.extend(
-            (candidate_audit, probability_audit, adjacent_audit, wrong_sign_audit)
+            (
+                candidate_audit,
+                probability_audit,
+                adjacent_audit,
+                sign_only_audit,
+                wrong_sign_audit,
+            )
         )
         cases.append(
             {
@@ -484,12 +508,14 @@ def _prepare_query_cases(
                 "supports": {
                     "candidate": candidate_support,
                     "probability_reference": probability_support,
+                    "sign_only_control": candidate_support,
                     "wrong_sign_control": candidate_support,
                     "adjacent_support_control": adjacent_support,
                 },
                 "reconstructions": {
                     "candidate": candidate,
                     "probability_reference": probability,
+                    "sign_only_control": sign_only,
                     "wrong_sign_control": wrong_sign,
                     "adjacent_support_control": adjacent,
                 },
@@ -916,6 +942,7 @@ def _aggregate(
     }
     for comparator in (
         "probability_reference",
+        "sign_only_control",
         "wrong_sign_control",
         "adjacent_support_control",
     ):
@@ -989,6 +1016,16 @@ def _scientific_endpoint(
             "direct_fisher_recovery",
             gates["wrong_sign_advantage"],
         ),
+        "sign_only_advantage": contrast(
+            "sign_only_control",
+            "direct_fisher_recovery",
+            gates["sign_only_advantage"],
+        ),
+        "adjacent_support_advantage": contrast(
+            "adjacent_support_control",
+            "direct_fisher_recovery",
+            gates["adjacent_support_advantage"],
+        ),
     }
     if all(passed.values()):
         endpoint = "L10_SPARSE_EDGE_CAUSAL_COMPRESSION_PASS"
@@ -998,8 +1035,12 @@ def _scientific_endpoint(
         endpoint = "LOCAL_ONLY_NO_PROPAGATION"
     elif not passed["probability_support_advantage"]:
         endpoint = "NO_SUPPORT_ADVANTAGE"
-    else:
+    elif not passed["wrong_sign_advantage"]:
         endpoint = "DIRECTIONAL_CONTROL_FAIL"
+    elif not passed["sign_only_advantage"]:
+        endpoint = "MAGNITUDE_UNRESOLVED"
+    else:
+        endpoint = "ADJACENT_SUPPORT_CONTROL_FAIL"
     return endpoint, passed
 
 
