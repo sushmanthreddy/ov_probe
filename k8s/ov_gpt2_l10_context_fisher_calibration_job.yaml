@@ -1,0 +1,139 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ov-gpt2-l10-context-fisher-cal-20260814-001
+  namespace: sbg-mechanistic-interpretability
+  labels:
+    app.kubernetes.io/name: ov-probe
+    ov-probe.openai.com/experiment: gpt2-l10-context-fisher-calibration-v1
+    ov-probe.openai.com/source: 587a95e8a27e788fe63f227a7ec034e5cbbefbce
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  activeDeadlineSeconds: 21600
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ov-probe
+        ov-probe.openai.com/experiment: gpt2-l10-context-fisher-calibration-v1
+        ov-probe.openai.com/source: 587a95e8a27e788fe63f227a7ec034e5cbbefbce
+      annotations:
+        sidecar.istio.io/inject: "false"
+    spec:
+      serviceAccountName: default
+      restartPolicy: Never
+      terminationGracePeriodSeconds: 60
+      nodeSelector:
+        cisco.aiaas/workload: gpuaas
+      tolerations:
+        - key: cisco.aiaas/workload
+          operator: Equal
+          value: gpuaas
+          effect: NoSchedule
+      containers:
+        - name: experiment
+          image: ghcr.io/kubeflow/kubeflow/notebook-servers/jupyter-pytorch-cuda-full@sha256:526cd83a1e3e27ab061de49fe6752fa6e0602d13ea671c3b469bdd34230ea5bc
+          imagePullPolicy: IfNotPresent
+          command:
+            - bash
+            - -lc
+          args:
+            - |
+              set -euo pipefail
+              data=/home/jovyan/susmered-datavol-1/attention-head-program-synthesis
+              source_commit=587a95e8a27e788fe63f227a7ec034e5cbbefbce
+              src="$data/source/ov_probe/$source_commit"
+              venv="$data/gpu-venv"
+              protocol="$src/data/gpt2_l10_context_fisher_calibration_protocol.json"
+              corpus="$src/data/gpt2_l10_context_program_wikitext_blocks.json"
+              raw_corpus="$data/corpora/wikitext/b08601e04326c79dfdd32d625aee71d232d685c3/train-00000-of-00002.parquet"
+              fit_archive="$src/results/experiments/gpt2_l10_context_program_fit/development_fit_v2"
+              fit_artifact="$data/artifacts/ov/gpt2_l10_context_program_fit_20260814_003"
+              output="$data/artifacts/ov/gpt2_l10_context_fisher_calibration_20260814_001"
+
+              export PIP_USER=false
+              export PYTHONNOUSERSITE=1
+              export PYTHONUNBUFFERED=1
+              export PYTHONPATH="$src"
+              export HF_HOME="$data/cache/huggingface"
+              export HF_HUB_CACHE="$HF_HOME/hub"
+              export HF_DATASETS_CACHE="$HF_HOME/datasets"
+              export HF_ASSETS_CACHE="$HF_HOME/assets"
+              export TRANSFORMERS_CACHE="$HF_HOME/transformers"
+              export TORCH_HOME="$data/cache/torch"
+              export PYTORCH_KERNEL_CACHE_PATH="$TORCH_HOME/kernels"
+              export XDG_CACHE_HOME="$data/cache/xdg"
+              export TRITON_CACHE_DIR="$data/cache/triton"
+              export NUMBA_CACHE_DIR="$data/cache/numba"
+              export HF_HUB_OFFLINE=1
+              export TRANSFORMERS_OFFLINE=1
+              export TOKENIZERS_PARALLELISM=false
+              export OMP_NUM_THREADS=4
+              export MKL_NUM_THREADS=4
+              export OPENBLAS_NUM_THREADS=4
+              export NUMEXPR_NUM_THREADS=4
+
+              if [[ ! -d "$src" ]]; then
+                echo >&2 "missing immutable source snapshot: $src"
+                exit 66
+              fi
+              if [[ -e "$output" ]]; then
+                echo >&2 "refusing non-fresh artifact directory: $output"
+                exit 64
+              fi
+
+              cd "$src"
+              sha256sum -c <<'SHA256'
+              cbe80df782adb72fd8c89928fefd61b9ad49aa348ae34c43f5c1597d76a9fb22  ovprobe/gpt2_l10_context_program_fisher_calibration_gpu_experiment.py
+              ec9cdcd9d296aa24cf972c7c1d0356eca2081f880271d4f5c438f649c54e9b29  ovprobe/gpt2_l10_context_program_causal_gpu_experiment.py
+              5cc21b2461022d762c9d6d5caf74563b8a7e4d8e2b50fae5a5cce344c627bdc0  ovprobe/gpt2_l10_context_program.py
+              23dbbf3c2f3afbf8c23954d2420734c487a70255abfe8d874f61e82b249e54bf  ovprobe/gpt2_ov.py
+              ecdf7ba0f4b90d4992efe15c584b2221051857c2c1be7f3ac8256892ac7ca43a  code/prepare_gpt2_l10_context_program_corpus.py
+              1a2ac2158b326fb53c35df4613a026863856cfdfc2b6949a8f998c7b4210c27f  data/gpt2_l10_context_fisher_calibration_protocol.json
+              c0e90de8b7dfd21194f86644537ed3e4c83ac2f0307f95bf3d75b246c22b2cc0  data/gpt2_l10_context_program_wikitext_blocks.json
+              fb7f16d1566689697dbd32d798a1cd2a608be384048387d6bd897fde8a65ec4a  results/experiments/gpt2_l10_context_program_fit/development_fit_v2/manifest.json
+              20ab2d7b256fc0bbbf14cf442ba0dbac74b901524fc43b1b91480e21f9e14f13  results/experiments/gpt2_l10_context_program_fit/development_fit_v2/summary.json
+              69a0d4c69adc77655f17c1d5f5ab93e048ad7ea7e888cc3b9f4d8013f3a605ff  results/experiments/gpt2_l10_context_program_fit/development_fit_v2/program_export_replay_audit.json
+              437f2eec85f94f704e51896cc8dc074098dfbe31cbcfb0d0d1ce07c90f88d69d  results/experiments/gpt2_l10_context_program_fit/development_fit_v2/synthesized_program.py
+              fb7f16d1566689697dbd32d798a1cd2a608be384048387d6bd897fde8a65ec4a  /home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_l10_context_program_fit_20260814_003/manifest.json
+              74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212  /home/jovyan/susmered-datavol-1/attention-head-program-synthesis/corpora/wikitext/b08601e04326c79dfdd32d625aee71d232d685c3/train-00000-of-00002.parquet
+              SHA256
+
+              nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader
+              exec timeout --signal=TERM --kill-after=30s 350m \
+                "$venv/bin/python" \
+                -m ovprobe.gpt2_l10_context_program_fisher_calibration_gpu_experiment \
+                --protocol "$protocol" \
+                --corpus "$corpus" \
+                --raw-corpus "$raw_corpus" \
+                --fit-artifact-dir "$fit_artifact" \
+                --fit-artifact-manifest "$fit_artifact/manifest.json" \
+                --fit-manifest "$fit_archive/manifest.json" \
+                --fit-summary "$fit_archive/summary.json" \
+                --fit-replay-audit "$fit_archive/program_export_replay_audit.json" \
+                --output-dir "$output" \
+                --cache-dir "$HF_HUB_CACHE" \
+                --local-files-only \
+                --analysis-source-commit "$source_commit"
+          resources:
+            requests:
+              cpu: "4"
+              memory: 64Gi
+              nvidia.com/gpu: "1"
+            limits:
+              cpu: "4"
+              memory: 64Gi
+              nvidia.com/gpu: "1"
+          volumeMounts:
+            - name: data-volume
+              mountPath: /home/jovyan/susmered-datavol-1
+            - name: dshm
+              mountPath: /dev/shm
+      volumes:
+        - name: data-volume
+          persistentVolumeClaim:
+            claimName: susmered-datavol-1
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Gi
