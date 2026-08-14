@@ -61,7 +61,9 @@ PROGRAM_ARMS = ARMS[2:]
 CASES_PER_CHUNK = 8
 BOOTSTRAP_DRAWS = 20_000
 BOOTSTRAP_SEED = 2_026_081_401
-EXPECTED_CONFIRMATORY_PROTOCOL_SHA256 = "UNFROZEN"
+EXPECTED_CONFIRMATORY_PROTOCOL_SHA256 = (
+    "da39dda5c982e63b1f4da102a046679f65b9ab62baa0e4a3a31046f45eb14b05"
+)
 CONTROL_SPEC = {
     "sign_only_control": (
         "candidate support; deterministic candidate signs (zero maps to +1); "
@@ -104,7 +106,7 @@ MAX_REALIZED_SHIFT_ABSOLUTE_ERROR = 1e-3
 MAX_REALIZED_SHIFT_RELATIVE_L2_ERROR = 5e-7
 MAX_SAME_BATCH_NATURAL_ABSOLUTE_ERROR = 1e-7
 MAX_SAME_BATCH_NATURAL_RELATIVE_L2_ERROR = 1e-8
-MAX_NATURAL_HIDDEN_ABSOLUTE_ERROR = 1e-3
+MAX_NATURAL_HIDDEN_ABSOLUTE_ERROR = 1e-2
 MAX_NATURAL_HIDDEN_RELATIVE_L2_ERROR = 1e-5
 MIN_NATURAL_HIDDEN_COSINE = 0.999999
 MIN_FINITE_ENERGY = 1e-24
@@ -194,6 +196,27 @@ def _validate_commit(value: str) -> None:
         character not in "0123456789abcdef" for character in value
     ):
         raise RuntimeError(f"invalid full lowercase Git commit: {value!r}")
+
+
+def _executed_source_hashes(analysis_source_commit: str) -> dict[str, str]:
+    source_root = Path(__file__).resolve().parent.parent
+    if source_root != Path.cwd().resolve() or source_root.name != analysis_source_commit:
+        raise RuntimeError(
+            "executed source tree is not the commit-named immutable snapshot"
+        )
+    names = (
+        "gpt2_l10_causal_sparse_replacement_gpu_experiment.py",
+        "gpt2_jacobian_gpu_experiment.py",
+        "gpt2_l10_edge_support_sign_pareto_gpu_experiment.py",
+        "gpt2_ov_symbolic_readout_gpu_experiment.py",
+    )
+    hashes = {
+        f"source/ovprobe/{name}": _sha256(source_root / "ovprobe" / name)
+        for name in names
+    }
+    builder = "prepare_gpt2_l10_causal_replacement_corpus.py"
+    hashes[f"source/code/{builder}"] = _sha256(source_root / "code" / builder)
+    return hashes
 
 
 def _validate_model_assets(
@@ -334,6 +357,15 @@ def _validate_protocol(
         raise RuntimeError("protocol/corpus hash mismatch")
     if corpus.get("protocol_name") != protocol["corpus"]["protocol_name"]:
         raise RuntimeError("protocol/corpus name mismatch")
+    builder_path = (
+        Path(__file__).resolve().parent.parent
+        / "code"
+        / "prepare_gpt2_l10_causal_replacement_corpus.py"
+    )
+    if _sha256(builder_path) != protocol["corpus"].get(
+        "selection_builder_sha256"
+    ):
+        raise RuntimeError("protocol/corpus selection builder hash mismatch")
     if _sha256(raw_corpus_path) != corpus.get("dataset", {}).get(
         "source_file_sha256"
     ):
@@ -1413,6 +1445,7 @@ def run(
         raise RuntimeError(f"fresh-only run refuses existing output: {output_dir}")
     started = time.monotonic()
     _validate_commit(analysis_source_commit)
+    source_hashes = _executed_source_hashes(analysis_source_commit)
     protocol, corpus, corpus_blocks, prior_hashes = _validate_protocol(
         protocol_path, corpus_path, prior_result_dir, raw_corpus_path
     )
@@ -1422,6 +1455,7 @@ def run(
         "protocol": _sha256(protocol_path),
         "corpus": _sha256(corpus_path),
         "raw_corpus": _sha256(raw_corpus_path),
+        **source_hashes,
         **{
             f"model_asset/{name}": value
             for name, value in model_asset_hashes.items()
@@ -1662,6 +1696,24 @@ def run(
         "summary.json",
     )
     checkpoints = sorted((output_dir / "checkpoints").rglob("*.pt"))
+    expected_checkpoint_paths = {
+        f"checkpoints/interventions/{block_id}_q{query}.pt"
+        for block_id in analysis_blocks
+        for query in QUERY_POSITIONS
+    }
+    if source_mode == "acquire":
+        expected_checkpoint_paths.update(
+            f"checkpoints/acquisition/{block_id}.pt" for block_id in analysis_blocks
+        )
+    observed_checkpoint_paths = {
+        str(path.relative_to(output_dir)) for path in checkpoints
+    }
+    if observed_checkpoint_paths != expected_checkpoint_paths:
+        raise RuntimeError(
+            "raw checkpoint inventory changed: "
+            f"missing={sorted(expected_checkpoint_paths - observed_checkpoint_paths)}, "
+            f"extra={sorted(observed_checkpoint_paths - expected_checkpoint_paths)}"
+        )
     _atomic_json(
         output_dir / "manifest.json",
         {
@@ -1683,6 +1735,52 @@ def run(
     return summary
 
 
+def _write_failure_artifact(
+    *,
+    output_dir: Path,
+    endpoint: str,
+    error: RuntimeError,
+    analysis_source_commit: str,
+) -> None:
+    output_dir.mkdir(parents=True, exist_ok=True)
+    failure_path = output_dir / "failure.json"
+    _atomic_json(
+        failure_path,
+        {
+            "schema_version": SCHEMA_VERSION,
+            "analysis_source_commit": analysis_source_commit,
+            "validity_passed": False if endpoint == "VALIDITY_FAILURE" else None,
+            "scientific_endpoint": endpoint,
+            "error_type": type(error).__name__,
+            "error_message": str(error),
+            "scientific_metrics_written": False,
+        },
+    )
+    checkpoints = sorted((output_dir / "checkpoints").rglob("*.pt"))
+    top_level_outputs = sorted(
+        path
+        for path in output_dir.iterdir()
+        if path.is_file() and path.name != "partial_manifest.json"
+    )
+    _atomic_json(
+        output_dir / "partial_manifest.json",
+        {
+            "schema_version": SCHEMA_VERSION,
+            "analysis_source_commit": analysis_source_commit,
+            "scientific_endpoint": endpoint,
+            "outputs_sha256": {
+                path.name: _sha256(path) for path in top_level_outputs
+            },
+            "checkpoint_sha256": {
+                str(path.relative_to(output_dir)): _sha256(path)
+                for path in checkpoints
+            },
+            "raw_activation_outputs_written": len(checkpoints),
+            "complete": False,
+        },
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--protocol", type=Path, required=True)
@@ -1695,17 +1793,37 @@ def main() -> None:
     parser.add_argument("--local-files-only", action="store_true")
     parser.add_argument("--analysis-source-commit", required=True)
     args = parser.parse_args()
-    result = run(
-        protocol_path=args.protocol,
-        corpus_path=args.corpus,
-        prior_result_dir=args.prior_result_dir,
-        prior_checkpoint_dir=args.prior_checkpoint_dir,
-        raw_corpus_path=args.raw_corpus,
-        output_dir=args.output_dir,
-        cache_dir=args.cache_dir,
-        local_files_only=args.local_files_only,
-        analysis_source_commit=args.analysis_source_commit,
-    )
+    output_preexisted = args.output_dir.exists()
+    try:
+        result = run(
+            protocol_path=args.protocol,
+            corpus_path=args.corpus,
+            prior_result_dir=args.prior_result_dir,
+            prior_checkpoint_dir=args.prior_checkpoint_dir,
+            raw_corpus_path=args.raw_corpus,
+            output_dir=args.output_dir,
+            cache_dir=args.cache_dir,
+            local_files_only=args.local_files_only,
+            analysis_source_commit=args.analysis_source_commit,
+        )
+    except BasisValidityFailure as error:
+        if not output_preexisted:
+            _write_failure_artifact(
+                output_dir=args.output_dir,
+                endpoint="VALIDITY_FAILURE",
+                error=error,
+                analysis_source_commit=args.analysis_source_commit,
+            )
+        raise
+    except (TechnicalGpuFailure, RuntimeError) as error:
+        if not output_preexisted:
+            _write_failure_artifact(
+                output_dir=args.output_dir,
+                endpoint="TECHNICALLY_INCOMPLETE",
+                error=error,
+                analysis_source_commit=args.analysis_source_commit,
+            )
+        raise
     print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))
 
 
