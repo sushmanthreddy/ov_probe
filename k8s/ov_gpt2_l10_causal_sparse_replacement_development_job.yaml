@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: ov-gpt2-l10-causal-dev-20260814-008
+  name: ov-gpt2-l10-causal-dev-20260814-009
   namespace: sbg-mechanistic-interpretability
   labels:
     app.kubernetes.io/name: ov-probe
@@ -48,7 +48,7 @@ spec:
               prior="$src/results/experiments/gpt2_l10_edge_support_sign_pareto"
               checkpoints="$prior/fresh_evaluation/checkpoints"
               raw="$data/corpora/wikitext/b08601e04326c79dfdd32d625aee71d232d685c3/test-00000-of-00001.parquet"
-              output="$data/artifacts/ov/gpt2_l10_causal_sparse_replacement_development_20260814_008"
+              output="$data/artifacts/ov/gpt2_l10_causal_sparse_replacement_development_20260814_009"
 
               export PIP_USER=false
               export PYTHONNOUSERSITE=1
