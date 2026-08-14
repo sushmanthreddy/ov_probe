@@ -49,11 +49,10 @@ from ovprobe.gpt2_jacobian_gpu_experiment import (
 )
 from ovprobe.gpt2_l10_context_program import (
     FEATURE_NAMES,
+    LOG_PROBABILITY_FLOOR,
     SUPPORT_MODES,
-    build_allowed_feature_rows,
-    feature_matrix,
+    VOCAB_SIZE,
     lift_sparse_targets,
-    select_all_supports,
 )
 from ovprobe.gpt2_ov_symbolic_readout_gpu_experiment import _load_model
 
@@ -348,7 +347,46 @@ def _validate_protocol_and_corpus(
     return protocol, corpus, block_map, fit_ids, selection_ids
 
 
-def _feature_rows(
+def _validate_probability_vector_once(
+    name: str, probabilities: torch.Tensor
+) -> torch.Tensor:
+    if (
+        not torch.is_tensor(probabilities)
+        or probabilities.shape != (VOCAB_SIZE,)
+        or not probabilities.is_floating_point()
+    ):
+        raise ArtifactValidityFailure(
+            f"{name} must be a floating tensor with shape ({VOCAB_SIZE},)"
+        )
+    value = probabilities.detach().to(device="cpu", dtype=torch.float64).contiguous()
+    if not bool(torch.isfinite(value).all()) or bool((value < 0.0).any()):
+        raise ArtifactValidityFailure(f"{name} must be finite and nonnegative")
+    total = float(value.sum())
+    if not math.isclose(total, 1.0, rel_tol=1e-5, abs_tol=1e-5):
+        raise ArtifactValidityFailure(f"{name} must sum to one; observed {total!r}")
+    return value
+
+
+def _stable_descending_topk_prevalidated(
+    scores: torch.Tensor, k: int = TOP_K
+) -> tuple[int, ...]:
+    """Exact shared-module tie rule without repeating full-vector validation."""
+    boundary = torch.topk(scores, k, largest=True, sorted=False).values.min()
+    above = torch.nonzero(scores > boundary, as_tuple=False).flatten().tolist()
+    above.sort(key=lambda token_id: (-float(scores[token_id]), token_id))
+    if len(above) >= k:
+        return tuple(int(value) for value in above[:k])
+    remaining = k - len(above)
+    tied = torch.nonzero(scores == boundary, as_tuple=False).flatten()[:remaining]
+    selected = tuple(int(value) for value in above) + tuple(
+        int(value) for value in tied.tolist()
+    )
+    if len(selected) != k or len(set(selected)) != k:
+        raise ArtifactValidityFailure("stable support selection failed")
+    return selected
+
+
+def _prevalidated_feature_rows(
     *,
     support_mode: str,
     support: tuple[int, ...],
@@ -359,18 +397,59 @@ def _feature_rows(
     source: int,
     attention_probability: float,
 ) -> torch.Tensor:
-    named_rows = build_allowed_feature_rows(
-        token_ids=token_ids,
-        query_probabilities=query_probabilities,
-        source_probabilities=source_probabilities,
-        query_position=query,
-        source_position=source,
-        attention_probability=attention_probability,
-        support_mode=support_mode,
-        support_ids=support,
-        require_frozen_support=False,
-    )
-    result = torch.tensor(feature_matrix(named_rows), dtype=torch.float64)
+    if (
+        support_mode not in SUPPORTS
+        or len(support) != TOP_K
+        or len(set(support)) != TOP_K
+        or any(token_id < 0 or token_id >= VOCAB_SIZE for token_id in support)
+        or not 0 <= source <= query < len(token_ids)
+        or not math.isfinite(attention_probability)
+        or not 0.0 < attention_probability <= 1.0
+    ):
+        raise ArtifactValidityFailure("invalid prevalidated feature-row input")
+    query_token = token_ids[query]
+    source_token = token_ids[source]
+    prior_positions: dict[int, list[int]] = {}
+    for position, token_id in enumerate(token_ids[:query]):
+        prior_positions.setdefault(token_id, []).append(position)
+    mode_values = {
+        "query": (1.0, 0.0, 0.0),
+        "source": (0.0, 1.0, 0.0),
+        "mixed": (0.0, 0.0, 1.0),
+    }[support_mode]
+    rows: list[list[float]] = []
+    for rank, token_id in enumerate(support):
+        query_probability = float(query_probabilities[token_id])
+        source_probability = float(source_probabilities[token_id])
+        query_log_probability = math.log(
+            max(query_probability, LOG_PROBABILITY_FLOOR)
+        )
+        source_log_probability = math.log(
+            max(source_probability, LOG_PROBABILITY_FLOOR)
+        )
+        occurrences = prior_positions.get(token_id, ())
+        nearest_distance = query - occurrences[-1] if occurrences else query + 1
+        rows.append(
+            [
+                float(query),
+                float(source),
+                float(query - source),
+                attention_probability,
+                math.log(attention_probability),
+                float(rank),
+                query_log_probability,
+                source_log_probability,
+                query_log_probability - source_log_probability,
+                float(token_id == query_token),
+                float(token_id == source_token),
+                float(len(occurrences)),
+                float(nearest_distance),
+                mode_values[0],
+                mode_values[1],
+                mode_values[2],
+            ]
+        )
+    result = torch.tensor(rows, dtype=torch.float64)
     if result.shape != (TOP_K, len(FEATURE_NAMES)) or not bool(torch.isfinite(result).all()):
         raise ArtifactValidityFailure("nonfinite or malformed allowed feature rows")
     return result
@@ -384,7 +463,7 @@ def _case_key(
     query: int,
     head: int,
     source: int,
-    query_center: torch.Tensor,
+    query_center_sha256: str,
     support_token_ids: torch.Tensor,
     feature_rows: torch.Tensor,
 ) -> str:
@@ -397,7 +476,7 @@ def _case_key(
             "query": query,
             "head": head,
             "source": source,
-            "query_center_sha256": _tensor_sha256(query_center),
+            "query_center_sha256": query_center_sha256,
             "support_token_ids_sha256": _tensor_sha256(support_token_ids),
             "feature_rows_sha256": _tensor_sha256(feature_rows),
         }
@@ -415,7 +494,12 @@ def _acquire_block(
 ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
     started = time.monotonic()
     torch.cuda.reset_peak_memory_stats()
+    if len(token_ids) != MAX_SEQ_LEN or any(
+        token_id < 0 or token_id >= VOCAB_SIZE for token_id in token_ids
+    ):
+        raise ArtifactValidityFailure("invalid GPT-2 token block")
     input_ids = torch.tensor(token_ids, dtype=torch.long, device="cuda")[None, :]
+    forward_started = time.monotonic()
     captured, patterns = _capture_components(model, input_ids, (TARGET_LAYER,))
     tensors = captured[TARGET_LAYER]
     _require_identity(
@@ -424,18 +508,25 @@ def _acquire_block(
             tensors["resid_mid"], tensors["resid_pre"] + tensors["c_proj_output"]
         ),
     )
+    forward_seconds = time.monotonic() - forward_started
     resid_pre = tensors["resid_pre"]
+    prelens_started = time.monotonic()
     with torch.no_grad():
         preov_logits = model.lm_head(model.transformer.ln_f(resid_pre))
         preov_probabilities = torch.softmax(preov_logits.double(), dim=-1)[0]
     del preov_logits
     if preov_probabilities.shape != (MAX_SEQ_LEN, unembedding.shape[0]):
         raise ArtifactValidityFailure("pre-OV logit-lens shape changed")
+    torch.cuda.synchronize()
+    prelens_seconds = time.monotonic() - prelens_started
+    target_setup_started = time.monotonic()
     _, _, value_projection = tensors["qkv"].split(D_MODEL, dim=-1)
     values = value_projection.reshape(1, MAX_SEQ_LEN, N_HEADS, HEAD_DIM)
     output_weights = model.transformer.h[TARGET_LAYER].attn.c_proj.weight.detach().reshape(
         N_HEADS, HEAD_DIM, D_MODEL
     )
+    target_seconds = time.monotonic() - target_setup_started
+    feature_seconds = 0.0
     token_hash = _token_ids_sha256(token_ids)
     block_key = _fingerprint(
         {
@@ -451,33 +542,58 @@ def _acquire_block(
     target_cases: list[dict[str, Any]] = []
     for query in QUERY_POSITIONS:
         query_probabilities = preov_probabilities[query]
-        query_probabilities_cpu = query_probabilities.detach().cpu()
+        feature_started = time.monotonic()
+        query_probabilities_cpu = _validate_probability_vector_once(
+            "query probabilities", query_probabilities
+        )
+        query_support = _stable_descending_topk_prevalidated(
+            query_probabilities_cpu
+        )
         query_center_device = query_probabilities @ unembedding
         query_center = query_center_device.detach().cpu()
+        query_center_sha256 = _tensor_sha256(query_center)
         query_centers[str(query)] = query_center
         source_probability_cache: dict[int, torch.Tensor] = {
             query: query_probabilities_cpu
         }
+        source_support_cache: dict[int, tuple[int, ...]] = {
+            query: query_support
+        }
+        mixed_support_cache: dict[int, tuple[int, ...]] = {
+            query: query_support
+        }
+        feature_seconds += time.monotonic() - feature_started
         for head in range(N_HEADS):
+            feature_started = time.monotonic()
             attention = patterns[TARGET_LAYER][0, head, query, : query + 1]
             source = int(torch.argmax(attention))
             attention_probability = float(attention[source])
             if source < 0 or source > query or not math.isfinite(attention_probability):
                 raise ArtifactValidityFailure("invalid QK argmax source")
             if source not in source_probability_cache:
-                source_probability_cache[source] = (
-                    preov_probabilities[source].detach().cpu()
+                source_probability_cache[source] = _validate_probability_vector_once(
+                    "source probabilities", preov_probabilities[source]
+                )
+                source_support_cache[source] = _stable_descending_topk_prevalidated(
+                    source_probability_cache[source]
+                )
+                mixed_support_cache[source] = _stable_descending_topk_prevalidated(
+                    torch.maximum(
+                        query_probabilities_cpu, source_probability_cache[source]
+                    )
                 )
             source_probabilities_cpu = source_probability_cache[source]
-            supports = select_all_supports(
-                query_probabilities_cpu, source_probabilities_cpu
-            )
+            supports = {
+                "query": query_support,
+                "source": source_support_cache[source],
+                "mixed": mixed_support_cache[source],
+            }
             support_token_ids = torch.tensor(
                 [supports[name] for name in SUPPORTS], dtype=torch.int64
             )
             feature_rows = torch.stack(
                 [
-                    _feature_rows(
+                    _prevalidated_feature_rows(
                         support_mode=name,
                         support=supports[name],
                         query_probabilities=query_probabilities_cpu,
@@ -497,7 +613,7 @@ def _acquire_block(
                 query=query,
                 head=head,
                 source=source,
-                query_center=query_center,
+                query_center_sha256=query_center_sha256,
                 support_token_ids=support_token_ids,
                 feature_rows=feature_rows,
             )
@@ -512,20 +628,27 @@ def _acquire_block(
                     "feature_rows": feature_rows,
                 }
             )
+            feature_seconds += time.monotonic() - feature_started
             # This is the target-only side of the firewall.  No value-derived
             # scalar is copied into the allowed record above.
+            target_started = time.monotonic()
             unit_write_device = (
                 values[0, source, head].double() @ output_weights[head].double()
             )
+            coordinate_rows: list[torch.Tensor] = []
+            support_token_ids_device = support_token_ids.to(unembedding.device)
+            for name in SUPPORTS:
+                token_tensor = support_token_ids_device[SUPPORT_INDEX[name]]
+                basis = unembedding[token_tensor] - query_center_device
+                coordinate_rows.append(basis @ unit_write_device)
+            coordinates_device = torch.stack(coordinate_rows)
+            # Queue all four target computations before the first host transfer;
+            # this preserves each individual matmul while avoiding three extra
+            # CUDA synchronization points per case.
             unit_write = unit_write_device.detach().cpu()
+            coordinates = coordinates_device.detach().cpu()
             if unit_write.shape != (D_MODEL,) or not bool(torch.isfinite(unit_write).all()):
                 raise ArtifactValidityFailure("invalid unit source write")
-            coordinate_rows: list[torch.Tensor] = []
-            for name in SUPPORTS:
-                token_tensor = support_token_ids[SUPPORT_INDEX[name]].to(unembedding.device)
-                basis = unembedding[token_tensor] - query_center_device
-                coordinate_rows.append((basis @ unit_write_device).detach().cpu())
-            coordinates = torch.stack(coordinate_rows)
             if coordinates.shape != (len(SUPPORTS), TOP_K) or not bool(
                 torch.isfinite(coordinates).all()
             ):
@@ -537,6 +660,7 @@ def _acquire_block(
                     "coordinates": coordinates,
                 }
             )
+            target_seconds += time.monotonic() - target_started
     expected_cases = len(QUERY_POSITIONS) * N_HEADS
     if len(allowed_cases) != expected_cases or len(target_cases) != expected_cases:
         raise ArtifactValidityFailure("per-block case count changed")
@@ -564,6 +688,10 @@ def _acquire_block(
         "block_id": block_id,
         "role": role,
         "cases": expected_cases,
+        "forward_seconds": forward_seconds,
+        "prelens_seconds": prelens_seconds,
+        "features_seconds": feature_seconds,
+        "targets_seconds": target_seconds,
         "seconds": time.monotonic() - started,
         "cuda_peak_allocated_bytes": int(torch.cuda.max_memory_allocated()),
     }
@@ -623,12 +751,29 @@ def _materialize_artifacts(
         target_path = output_dir / "artifacts" / "targets" / f"{block_id}.pt"
         # The allowed file is closed before the target file is created.  The
         # fitting code below subsequently reloads and hash-checks both sides.
+        save_started = time.monotonic()
         _atomic_torch(allowed_path, allowed)
         _atomic_torch(target_path, target)
         allowed_relative = str(allowed_path.relative_to(output_dir))
         target_relative = str(target_path.relative_to(output_dir))
         allowed_hashes[allowed_relative] = _sha256(allowed_path)
         target_hashes[target_relative] = _sha256(target_path)
+        save_seconds = time.monotonic() - save_started
+        compute_seconds = float(runtime["seconds"])
+        categorized_compute = math.fsum(
+            float(runtime[name])
+            for name in (
+                "forward_seconds",
+                "prelens_seconds",
+                "features_seconds",
+                "targets_seconds",
+            )
+        )
+        runtime["uncategorized_compute_seconds"] = max(
+            0.0, compute_seconds - categorized_compute
+        )
+        runtime["save_seconds"] = save_seconds
+        runtime["seconds"] = compute_seconds + save_seconds
         acquisition_rows.append(runtime)
         _atomic_json(
             output_dir / "acquisition_progress.json",
