@@ -1,0 +1,17 @@
+{
+  "analysis_name": "gpt2-l10-edge-support-sign-pareto-v1",
+  "inputs_sha256": {
+    "fresh_evaluation/manifest.json": "81ee86a7915ed9bb0d12e936f3ce930bdfe4c57dd480ef8f5e12e0602c511434",
+    "fresh_evaluation/summary.json": "b1adc22e25883ac87a5b60347c1be92e3bb6535d231922b2ec47f9e7ed270e73"
+  },
+  "note": "Visualization only; no model calls, fitting, or new inference.",
+  "outputs_sha256": {
+    "gpt2_l10_edge_pareto_blocks.png": "168c96a6dae1a19d085adfdcc3437056f44fd97356b416fce055c889dacc79e8",
+    "gpt2_l10_edge_pareto_blocks.svg": "c33e79dcc2780f7eb72eee3aa93cde941567affb9b8d338f002e013c99a89134",
+    "gpt2_l10_edge_pareto_primary_gates.png": "09644e460f948190032f1f7ba7d7143eca043632a4a484d45e55e27f98e702c2",
+    "gpt2_l10_edge_pareto_primary_gates.svg": "7ae5f2f68d26027e12b6e168ae827e35cfa61cca3e8f7c40729f4f45fc9a3708",
+    "gpt2_l10_edge_pareto_tradeoff.png": "2e7c610ed0a1c5bfe4483f8a3cc7a0de7f043e06b8cc4af6daca4a24294a41ec",
+    "gpt2_l10_edge_pareto_tradeoff.svg": "d6b266395d49f3343b375cdf32a42f192eb5006bd090602a7790a8902c8dfd68"
+  },
+  "scientific_endpoint": "L10_EDGE_PARETO_PASS"
+}

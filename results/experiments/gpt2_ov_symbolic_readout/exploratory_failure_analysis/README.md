@@ -44,14 +44,16 @@ paired gain is `2.02` points (`1.28`--`2.61`), positive in seven of eight
 blocks with exact sign-flip `p=0.015625`. This is useful hypothesis-generation
 evidence, not a passed OV program: DLA still reduces ordinary support capture.
 
-## Proposed next experiment
+## Follow-up experiment
 
 `gpt2-l10-edge-support-sign-pareto-v1` freezes the validation-only layer-10
 weights `beta=0.5` for maximum-attention edges, `beta=1.0` for
-maximum-edge-norm edges, and `beta=0` for whole heads, with `gamma=0`. It must
-be evaluated on genuinely fresh prompt blocks. The required gates are support
-non-inferiority to probability, sign correctness at least `85%` with CI lower
-bound above `80%`, and positive paired net-signed-capture improvement.
+maximum-edge-norm edges, and `beta=0` for whole heads, with `gamma=0`. It was
+designed for genuinely fresh prompt blocks. That evaluation is now complete:
+all preregistered support, sign, net-gain, and wrong-head-control gates passed
+on 32 fresh WikiText blocks. See
+`results/experiments/gpt2_l10_edge_support_sign_pareto/`. The scalar-beta
+branch now terminates without retuning on those blocks.
 
 ## Reproduction
 

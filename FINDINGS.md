@@ -1196,3 +1196,78 @@ four-validation-block fluctuation? Can a semantic or learned support predictor
 close the `10.73`-point oracle gap without hiding complexity in an opaque
 decoder? Does the late-layer sign signal survive finite interventions and
 transfer across model families?
+
+## [2026-08-14] A frozen layer-10 edge program passes on fresh WikiText blocks
+
+### OBSERVED
+
+Kubernetes Job `ov-gpt2-l10-edge-pareto-20260814-001` ran from immutable
+source commit `7b24e40f25fdbf6af5c6f860c82b8e853ddfbf4b` on one NVIDIA H200. Its
+program, corpus, aggregation, bootstrap, and gates were hash-frozen before any
+fresh target JVP was acquired. The data comprised 32 independent 64-token
+blocks from distinct WikiText test articles, with zero 16-token-window overlap
+against prior experiment blocks, the complete generic corpus, or another
+selected block. The nested evaluation comprised 1,536 selected-edge cases,
+2,304 exact component cases including whole-head controls, and 6,912
+program/case rows.
+
+The endpoint was `L10_EDGE_PARETO_PASS`. Relative to probability-only support,
+the frozen candidate improved top-20 Fisher-energy capture by `0.0152905`
+(one-sided 95% lower `0.0091677`; two-sided interval
+`[0.0079605,0.0226846]`; 24/32 blocks positive). Candidate Fisher-weighted
+sign correctness was `0.8536282` (lower `0.8336735`; two-sided interval
+`[0.8294456,0.8752455]`), passing the `0.85` point and `0.80` lower-bound
+gates. Net signed capture improved by `0.0455988` (lower `0.0377068`;
+two-sided interval `[0.0360600,0.0550031]`; 30/32 positive), passing the
+`0.03` point-gain gate. On identical candidate-selected support, correct-head
+signs beat `(h+1) mod 12` wrong-head signs by `0.4039342` (lower `0.3671475`;
+two-sided interval `[0.3593752,0.4464059]`; 32/32 positive).
+
+The candidate's absolute top-20 capture was `0.5211751`, versus `0.5058846`
+for probability rank; net signed capture was `0.3073850`, versus `0.2617862`.
+The more aggressive descriptive `beta=2` program traded support down to
+`0.4765333` while raising sign correctness to `0.9064738`, confirming that the
+moderate validation-selected weights occupy the useful support/sign regime.
+Maximum-attention and maximum-edge-norm rules selected the same source for
+470/768 head/query/block pairs (`61.20%`).
+
+All six numerical gates passed. The 32 baselines, 32 component captures, and
+64 exact FP64 direct-position JVP calls passed on their first attempt; no
+technical reserve, replacement, retry, checkpoint reuse, or pod restart
+occurred. All eight input hashes, ten final-output hashes, and 128 checkpoint
+hashes independently matched. Core runtime was 33.26 seconds, with 2.31 GiB
+peak allocated GPU memory.
+
+### INTERPRETATION
+
+Inference, high confidence for this preregistered GPT-2 layer-10 edge
+estimand: centered direct-OV logits at q31/q47 carry directional information
+specific relative to the cyclic adjacent-head control, and modest
+DLA-magnitude weighting can improve both support and signed effect over
+probability rank on genuinely fresh text. The prior late-layer observation
+was therefore not merely a four-validation-block fluctuation. Separating
+support from direction and restricting the claim to the two selected
+late-layer edge definitions converted the earlier global negative result into
+a narrow positive readout result.
+
+The claim remains deliberately bounded. The point sign gate passed by only
+`0.00363`, the adjacent-head comparison is not an exhaustive head-specificity
+test, the two edge views often coincide, and several blocks show weaker or
+negative support effects. The program also consumes model-derived
+probability and direct-OV projection signals. It is an interpretable,
+probability-conditioned signed edge readout, not a standalone OV replacement,
+whole-head faithfulness result, finite-intervention explanation, QK+OV
+composition, early-layer result, or cross-model characterization.
+
+The preregistered stopping decision now applies: terminate the scalar-DLA beta
+branch and never retune on these 32 fresh blocks. A richer OV basis, finite
+intervention validation, or QK+OV composition requires a separately frozen
+research branch and fresh data.
+
+### OPEN QUESTIONS
+
+Does the signed edge readout remain faithful under finite interventions rather
+than exact local derivatives? Can a richer but still auditable semantic basis
+reduce dependence on model probability while retaining the observed support
+and direction gains? How should an independently validated OV edge program be
+composed with QK source selection without hiding either circuit's errors?

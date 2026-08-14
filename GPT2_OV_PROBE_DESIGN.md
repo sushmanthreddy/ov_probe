@@ -2,10 +2,11 @@
 
 Status: design contract plus completed exact-site, raw-logit, averaged/local
 Jacobian, source-conditioned lexical, trained-router, causal-vocabulary, and
-position-resolved experiments. The pretrained GPU runs used the pinned
-GPT-2-small checkpoint on the Kubernetes H200 path. No paid API was used. The
-requested raw/Jacobian/trained comparison is complete for this bounded corpus;
-full QK+OV program synthesis remains unresolved.
+position-resolved experiments, followed by a fresh-corpus layer-10 signed-edge
+readout pass. The pretrained GPU runs used the pinned GPT-2-small checkpoint
+on the Kubernetes H200 path. No paid API was used. The requested
+raw/Jacobian/trained comparison is complete for this bounded corpus; full
+QK+OV program synthesis remains unresolved.
 
 The probe's primary unit is an attention edge `(layer l, head h,
 destination/query q, source/key-value s)`. Keeping both `q` and `s` is
@@ -366,12 +367,13 @@ Its sign correctness was `67.97%`. It failed every preregistered acceptance
 gate. Ranking by direct OV magnitude lowered top-20 capture to `39.09%`, and
 the strict layer/head/component-kind dictionary captured `5.46%`.
 
-This closes the current simple token-effect grammar as a no-go. The compact
-adaptive core remains an oracle description, not yet a synthesized OV
-program. Full OV replacement, QK+OV composition, fresh-corpus generalization,
-and cross-model characterization remain unclaimed. The next basis must add a
-richer learned or semantic support predictor and clear the same held-out gates
-before composition or scaling. Complete artifacts are in
+This closes the pooled layer-2/6/10, whole-head-plus-edge use of the simple
+token-effect grammar as a no-go for the original broad endpoint. At that
+stage, the compact adaptive core remained an oracle description rather than a
+synthesized full-OV program. It did not rule out a narrower late-layer edge
+readout, which the fresh follow-up below evaluates. Full OV replacement,
+QK+OV composition, and cross-model characterization remain unclaimed.
+Complete artifacts for the original negative endpoint are in
 `results/experiments/gpt2_ov_symbolic_readout/`.
 
 The post-hoc support/sign decomposition sharpens that next step. Tier A left
@@ -385,15 +387,24 @@ favored direct-DLA by `2.02` points overall and `4.30` points at layer 10. This
 does not revise the failed primary outcome; it localizes a late-layer
 support/sign trade-off.
 
-The bounded next protocol is `gpt2-l10-edge-support-sign-pareto-v1`. Freeze
-validation-only coefficients `beta=0.5` for maximum-attention edges,
+The bounded protocol `gpt2-l10-edge-support-sign-pareto-v1` is now complete.
+It froze validation-only coefficients `beta=0.5` for maximum-attention edges,
 `beta=1.0` for maximum-edge-norm edges, and `beta=0` for whole heads, with
-`gamma=0` and direct-DLA sign. Evaluate only layer 10 at q31/q47 on genuinely
-fresh prompt blocks. Require support non-inferiority to probability-only,
-`>=85%` sign correctness with a CI lower bound above `80%`, and positive paired
-net-signed-capture improvement. Until that fresh run passes, this remains a
-proposed diagnostic extension rather than an accepted readout. The exploratory
-figures and complete block-level outputs are in
+`gamma=0` and direct-DLA sign, then evaluated layer 10 at q31/q47 on 32
+genuinely fresh WikiText blocks. It passed all four preregistered gates:
+support improved over probability by `1.529` percentage points, sign
+correctness reached `85.363%`, net signed capture improved by `4.560` points,
+and correct-head signs beat a same-support wrong-head control by `40.393`
+points. All one-sided lower-bound requirements passed.
+
+This accepts the formula as a useful probability-conditioned signed OV-edge
+readout for GPT-2 layer 10. It does not accept it as a full OV replacement or
+complete attention-head program. The sign point estimate cleared its threshold
+by only `0.363` points, and the two edge definitions coincided in `61.20%` of
+cases. The scalar-DLA beta branch therefore ends without retuning on the fresh
+blocks. Complete artifacts and mentor-facing figures are in
+`results/experiments/gpt2_l10_edge_support_sign_pareto/`; the exploratory
+lineage remains in
 `results/experiments/gpt2_ov_symbolic_readout/exploratory_failure_analysis/`.
 
 ## Final LayerNorm is not additive attribution

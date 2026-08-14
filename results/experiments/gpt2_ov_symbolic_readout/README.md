@@ -77,7 +77,7 @@ concentrated at layer 10 (`+4.30` points, `1.43`--`6.97`) and does not overturn
 the failed preregistered support result. It is a hypothesis generator for the
 next experiment, not a newly accepted OV program.
 
-## Next bounded experiment
+## Bounded follow-up experiment
 
 The validation-only table suggests a narrow follow-up rather than another
 global grammar sweep. At layer 10 with `gamma=0`, the best validation weights
@@ -92,13 +92,13 @@ selected_tokens = top_k(score, 20)
 direction = sign(centered_dla[selected_tokens])
 ```
 
-The proposed `gpt2-l10-edge-support-sign-pareto-v1` run needs only layers 10,
-q31/q47, and fresh prompts. Its gates are support non-inferiority to
-probability-only (paired CI lower bound above `-2` points), sign correctness at
-least `85%` with CI lower bound above `80%`, and positive net-signed-capture
-improvement. It remains **proposed, not run**. Passing would establish only a
-useful late-layer signed edge readout—not full OV replacement or QK+OV
-faithfulness.
+The `gpt2-l10-edge-support-sign-pareto-v1` run is now complete on 32 genuinely
+fresh WikiText blocks. It passed support non-inferiority, `85%` sign
+correctness, positive net-signed-capture improvement, and the same-support
+wrong-head control, yielding `L10_EDGE_PARETO_PASS`. This does not revise the
+negative global-grammar result above; it establishes a narrower useful
+layer-10 signed edge readout. Full results are in
+`results/experiments/gpt2_l10_edge_support_sign_pareto/`.
 
 ## Contents
 

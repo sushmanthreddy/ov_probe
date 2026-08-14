@@ -1,0 +1,1154 @@
+[
+  {
+    "attempt": 1,
+    "block_id": "fresh_00",
+    "call_type": "baseline",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_00",
+    "call_type": "components",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_01",
+    "call_type": "baseline",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_01",
+    "call_type": "components",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_02",
+    "call_type": "baseline",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_02",
+    "call_type": "components",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_03",
+    "call_type": "baseline",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_03",
+    "call_type": "components",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_04",
+    "call_type": "baseline",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_04",
+    "call_type": "components",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_05",
+    "call_type": "baseline",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_05",
+    "call_type": "components",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_06",
+    "call_type": "baseline",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_06",
+    "call_type": "components",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_07",
+    "call_type": "baseline",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_07",
+    "call_type": "components",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_08",
+    "call_type": "baseline",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_08",
+    "call_type": "components",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_09",
+    "call_type": "baseline",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_09",
+    "call_type": "components",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_10",
+    "call_type": "baseline",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_10",
+    "call_type": "components",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_11",
+    "call_type": "baseline",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_11",
+    "call_type": "components",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_12",
+    "call_type": "baseline",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_12",
+    "call_type": "components",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_13",
+    "call_type": "baseline",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_13",
+    "call_type": "components",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_14",
+    "call_type": "baseline",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_14",
+    "call_type": "components",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_15",
+    "call_type": "baseline",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_15",
+    "call_type": "components",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_16",
+    "call_type": "baseline",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_16",
+    "call_type": "components",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_17",
+    "call_type": "baseline",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_17",
+    "call_type": "components",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_18",
+    "call_type": "baseline",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_18",
+    "call_type": "components",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_19",
+    "call_type": "baseline",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_19",
+    "call_type": "components",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_20",
+    "call_type": "baseline",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_20",
+    "call_type": "components",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_21",
+    "call_type": "baseline",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_21",
+    "call_type": "components",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_22",
+    "call_type": "baseline",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_22",
+    "call_type": "components",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_23",
+    "call_type": "baseline",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_23",
+    "call_type": "components",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_24",
+    "call_type": "baseline",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_24",
+    "call_type": "components",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_25",
+    "call_type": "baseline",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_25",
+    "call_type": "components",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_26",
+    "call_type": "baseline",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_26",
+    "call_type": "components",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_27",
+    "call_type": "baseline",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_27",
+    "call_type": "components",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_28",
+    "call_type": "baseline",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_28",
+    "call_type": "components",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_29",
+    "call_type": "baseline",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_29",
+    "call_type": "components",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_30",
+    "call_type": "baseline",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_30",
+    "call_type": "components",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_31",
+    "call_type": "baseline",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_31",
+    "call_type": "components",
+    "error": null,
+    "error_type": null,
+    "query_position": null,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_00",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 31,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_00",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 47,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_01",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 31,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_01",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 47,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_02",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 31,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_02",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 47,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_03",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 31,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_03",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 47,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_04",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 31,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_04",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 47,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_05",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 31,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_05",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 47,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_06",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 31,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_06",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 47,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_07",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 31,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_07",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 47,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_08",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 31,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_08",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 47,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_09",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 31,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_09",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 47,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_10",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 31,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_10",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 47,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_11",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 31,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_11",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 47,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_12",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 31,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_12",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 47,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_13",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 31,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_13",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 47,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_14",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 31,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_14",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 47,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_15",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 31,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_15",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 47,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_16",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 31,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_16",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 47,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_17",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 31,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_17",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 47,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_18",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 31,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_18",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 47,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_19",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 31,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_19",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 47,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_20",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 31,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_20",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 47,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_21",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 31,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_21",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 47,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_22",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 31,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_22",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 47,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_23",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 31,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_23",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 47,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_24",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 31,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_24",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 47,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_25",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 31,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_25",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 47,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_26",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 31,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_26",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 47,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_27",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 31,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_27",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 47,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_28",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 31,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_28",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 47,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_29",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 31,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_29",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 47,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_30",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 31,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_30",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 47,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_31",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 31,
+    "status": "passed"
+  },
+  {
+    "attempt": 1,
+    "block_id": "fresh_31",
+    "call_type": "exact_direct_jvp_float64",
+    "error": null,
+    "error_type": null,
+    "query_position": 47,
+    "status": "passed"
+  }
+]

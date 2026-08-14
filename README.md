@@ -57,7 +57,22 @@ exactly matching the probability-only baseline and failing all five acceptance
 gates. Full artifacts and the executable program are in
 `results/experiments/gpt2_ov_symbolic_readout/`.
 
-### OV readout visual summary
+The fresh-corpus follow-up now reaches the narrower positive endpoint
+`L10_EDGE_PARETO_PASS`. On 32 independent WikiText blocks, the frozen
+layer-10 edge program improved top-20 Fisher support by `+1.529` percentage
+points, reached `85.363%` Fisher-weighted sign correctness, improved net signed
+capture by `+4.560` points, and beat a same-support wrong-head sign control by
+`+40.393` points. All preregistered lower-bound gates passed. This establishes
+a useful probability-conditioned signed OV-edge readout—not a full OV
+replacement or complete attention-head program. See
+`results/experiments/gpt2_l10_edge_support_sign_pareto/` for the frozen
+protocol, complete results, plots, and claim boundary.
+
+### Latest OV readout result
+
+![GPT-2 layer-10 preregistered gates](results/experiments/gpt2_l10_edge_support_sign_pareto/gpt2_l10_edge_pareto_primary_gates.png)
+
+### How the follow-up was motivated
 
 ![OV symbolic readout overview](results/experiments/gpt2_ov_symbolic_readout/exploratory_failure_analysis/ov_symbolic_readout_overview.png)
 
@@ -67,9 +82,9 @@ ranking by DLA magnitude loses `6.83` points of support, but real OV signs beat
 the same-support scrambled control by `18.95` points. A secondary, explicitly
 exploratory net-signed-capture score improves by `2.02` points under DLA
 ranking, concentrated at layer 10. This motivates a narrow fresh-block
-layer-10 edge experiment before any QK+OV composition. Figures, block-level
-uncertainty, and the proposed protocol are documented in the experiment
-directory.
+layer-10 edge experiment. That experiment is now complete and passed; the
+scalar-DLA beta branch terminates without retuning on its fresh blocks. QK+OV
+composition and cross-model generalization remain outside this result.
 
 ## Notes
 
