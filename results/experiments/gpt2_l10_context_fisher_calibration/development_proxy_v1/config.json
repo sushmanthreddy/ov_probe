@@ -1,0 +1,334 @@
+{
+  "analysis_fingerprint": "11b51bb5898515a1d04705cdccb283d776a7c7a98cecfe5b6d39b580875bac22",
+  "analysis_name": "gpt2-l10-context-program-fisher-scalar-calibration-v1",
+  "analysis_source_commit": "587a95e8a27e788fe63f227a7ec034e5cbbefbce",
+  "fit_provenance": {
+    "analysis_fingerprint": "f0d4ef3b46c233072afd3bc5ce917b64b3b09b6d9a8dc8ea2ddb9bcad450c0b1",
+    "analysis_name": "gpt2-l10-context-sparse-program-fit-v2",
+    "fit_blocks": 512,
+    "fit_input_sha256": {
+      "corpus": "c0e90de8b7dfd21194f86644537ed3e4c83ac2f0307f95bf3d75b246c22b2cc0",
+      "model_asset/config.json": "0daed7749b4f02b8f76240d5444551d7b08712dab4d0adb8239c56ba823bb7b4",
+      "model_asset/merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+      "model_asset/model.safetensors": "248dfc3911869ec493c76e65bf2fcf7f615828b0254c12b473182f0f81d3a707",
+      "model_asset/tokenizer.json": "8414cab924d8b9b33013f0d221c5862f365ee9be39c5c2bfae8a5a9e970478a6",
+      "model_asset/vocab.json": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783",
+      "protocol": "c0fc24b7a7265a44ebda12e5b9ff46fda612bdca0d8549ed766fcc1c22b8b6f3",
+      "source/code/prepare_gpt2_l10_context_program_corpus.py": "ecdf7ba0f4b90d4992efe15c584b2221051857c2c1be7f3ac8256892ac7ca43a",
+      "source/ovprobe/gpt2_jacobian_gpu_experiment.py": "85447fcfbb88a8297c3e1d12c78c68974ff5b6ef010a0accdab6dcee4bd94950",
+      "source/ovprobe/gpt2_l10_context_program.py": "5cc21b2461022d762c9d6d5caf74563b8a7e4d8e2b50fae5a5cce344c627bdc0",
+      "source/ovprobe/gpt2_l10_context_program_fit_gpu_experiment.py": "e3fde9f51ef5e937c8b0b52e0f044461a4f36d019b14ddf2ec17a2494bf33254",
+      "source/ovprobe/gpt2_ov_symbolic_readout_gpu_experiment.py": "676deb3f4b6f7358078294a52e292c83aab1f06e19b0bd38d7f6856ce01f065f"
+    },
+    "forbidden_role_blocks_opened": 0,
+    "forbidden_roles_opened": [],
+    "input_sha256": {
+      "manifest": "fb7f16d1566689697dbd32d798a1cd2a608be384048387d6bd897fde8a65ec4a",
+      "program_export_replay_audit": "69a0d4c69adc77655f17c1d5f5ab93e048ad7ea7e888cc3b9f4d8013f3a605ff",
+      "summary": "20ab2d7b256fc0bbbf14cf442ba0dbac74b901524fc43b1b91480e21f9e14f13"
+    },
+    "program_sha256": "437f2eec85f94f704e51896cc8dc074098dfbe31cbcfb0d0d1ce07c90f88d69d",
+    "replay_passed": true,
+    "replay_selection_cases": 1536,
+    "selection_blocks": 64
+  },
+  "input_sha256": {
+    "corpus": "c0e90de8b7dfd21194f86644537ed3e4c83ac2f0307f95bf3d75b246c22b2cc0",
+    "fit_provenance/manifest": "fb7f16d1566689697dbd32d798a1cd2a608be384048387d6bd897fde8a65ec4a",
+    "fit_provenance/program_export_replay_audit": "69a0d4c69adc77655f17c1d5f5ab93e048ad7ea7e888cc3b9f4d8013f3a605ff",
+    "fit_provenance/summary": "20ab2d7b256fc0bbbf14cf442ba0dbac74b901524fc43b1b91480e21f9e14f13",
+    "model_asset/config.json": "0daed7749b4f02b8f76240d5444551d7b08712dab4d0adb8239c56ba823bb7b4",
+    "model_asset/merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+    "model_asset/model.safetensors": "248dfc3911869ec493c76e65bf2fcf7f615828b0254c12b473182f0f81d3a707",
+    "model_asset/tokenizer.json": "8414cab924d8b9b33013f0d221c5862f365ee9be39c5c2bfae8a5a9e970478a6",
+    "model_asset/vocab.json": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783",
+    "program_artifact": "437f2eec85f94f704e51896cc8dc074098dfbe31cbcfb0d0d1ce07c90f88d69d",
+    "protocol": "1a2ac2158b326fb53c35df4613a026863856cfdfc2b6949a8f998c7b4210c27f",
+    "raw_corpus": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+    "source/code/prepare_gpt2_l10_context_program_corpus.py": "ecdf7ba0f4b90d4992efe15c584b2221051857c2c1be7f3ac8256892ac7ca43a",
+    "source/ovprobe/gpt2_l10_context_program.py": "5cc21b2461022d762c9d6d5caf74563b8a7e4d8e2b50fae5a5cce344c627bdc0",
+    "source/ovprobe/gpt2_l10_context_program_causal_gpu_experiment.py": "ec9cdcd9d296aa24cf972c7c1d0356eca2081f880271d4f5c438f649c54e9b29",
+    "source/ovprobe/gpt2_l10_context_program_fisher_calibration_gpu_experiment.py": "cbe80df782adb72fd8c89928fefd61b9ad49aa348ae34c43f5c1597d76a9fb22",
+    "source/ovprobe/gpt2_ov.py": "23dbbf3c2f3afbf8c23954d2420734c487a70255abfe8d874f61e82b249e54bf",
+    "upstream_fit_manifest": "fb7f16d1566689697dbd32d798a1cd2a608be384048387d6bd897fde8a65ec4a"
+  },
+  "program": {
+    "artifact_sha256": "437f2eec85f94f704e51896cc8dc074098dfbe31cbcfb0d0d1ce07c90f88d69d",
+    "basis": "selected_unembedding_rows",
+    "feature_names": [
+      "query_position",
+      "source_position",
+      "relative_distance",
+      "attention_probability",
+      "log_attention_probability",
+      "support_rank",
+      "query_log_probability",
+      "source_log_probability",
+      "query_minus_source_log_probability",
+      "candidate_is_query_token",
+      "candidate_is_source_token",
+      "candidate_prior_count",
+      "candidate_nearest_prior_distance",
+      "support_is_query",
+      "support_is_source",
+      "support_is_mixed"
+    ],
+    "functions": [
+      "selected_support",
+      "predict_row",
+      "predict_static_row",
+      "predict_position_row",
+      "predict_feature_rows",
+      "predict_static_coordinates",
+      "predict_position_feature_rows",
+      "synthesize"
+    ],
+    "mixed_support_rule": "maximum_query_or_source_probability",
+    "program_fingerprint": "f0d4ef3b46c233072afd3bc5ce917b64b3b09b6d9a8dc8ea2ddb9bcad450c0b1",
+    "support_mode_by_head": {
+      "0": "mixed",
+      "1": "mixed",
+      "2": "query",
+      "3": "source",
+      "4": "source",
+      "5": "source",
+      "6": "mixed",
+      "7": "mixed",
+      "8": "mixed",
+      "9": "source",
+      "10": "mixed",
+      "11": "query"
+    }
+  },
+  "protocol": {
+    "analysis_name": "gpt2-l10-context-program-fisher-scalar-calibration-v1",
+    "bootstrap": {
+      "draws": 20000,
+      "seed": 2026081415
+    },
+    "calibration": {
+      "fit_role": "fit",
+      "fit_weighting": "equal_block_mean_recovery",
+      "formula": "clip(sum_b(sum_q_dot_bqh/F_b)/sum_b(sum_q_pred_energy_bqh/F_b),0,2)",
+      "prediction_basis": "selected_unembedding_rows",
+      "prediction_decoder": "fp64_thin_qr_minimum_norm",
+      "primary_program": "per_head_scalar",
+      "probability_source": "fresh_pinned_fp32_natural_final_hidden_promoted_before_fp64_unembedding",
+      "programs": [
+        "unscaled",
+        "global_scalar",
+        "per_head_scalar",
+        "cyclic_head_scalar",
+        "zero",
+        "per_case_nonnegative_oracle",
+        "residual_l2_head_scalar"
+      ],
+      "proxy": "exact_fp64_direct_query_categorical_fisher",
+      "scale_clip": [
+        0.0,
+        2.0
+      ],
+      "selection_role": "selection"
+    },
+    "claim_boundary": "Development-only Fisher calibration of twelve scalar multipliers around the already frozen GPT-2 layer-10 context program. The underlying token supports, coordinate predictions, and minimum-norm decoder are unchanged. This phase uses only the 512 fit and 64 selection blocks, does not open causal-development, untouched-final, or technical-reserve artifacts, and is not a finite replacement result, raw-text-only program, whole-head characterization, QK+OV composition, generation result, or cross-model result.",
+    "controls": {
+      "cyclic_head_scalar": "For head h, apply the frozen fitted per-head scalar for head (h + 1) mod 12. This is a descriptive wrong-head calibration control.",
+      "global_scalar": "Apply one clipped Fisher-optimal scalar fitted with the same equal-block objective across all heads.",
+      "per_case_nonnegative_oracle": "On each selection case only, use max(D_case / R_case, 0) without an upper clip; use zero exactly when R_case is zero. This target-reading oracle is descriptive and can never be exported as a program.",
+      "residual_l2_head_scalar": "Optionally report a per-head scalar fitted on residual-L2 alignment with the same fit blocks. It is descriptive and is not part of any Fisher acceptance gate.",
+      "unscaled": "Apply scalar 1.0 to every frozen program reconstruction.",
+      "zero": "Apply scalar 0.0 to every reconstruction; this is the direct-query ablation derivative control."
+    },
+    "corpus": {
+      "authorized_roles": [
+        "fit",
+        "selection"
+      ],
+      "forbidden_roles": [
+        "causal_development",
+        "untouched_final",
+        "technical_reserve"
+      ],
+      "manifest_sha256": "c0e90de8b7dfd21194f86644537ed3e4c83ac2f0307f95bf3d75b246c22b2cc0",
+      "ordered_token_window_hash_sha256": "edaa7b6743817bed61110b0384f4284a5202a8a8df1ff32301d7fd8456d764d6",
+      "partition_ordered_token_window_hash_sha256": {
+        "causal_development": "55b01c15ac152dc34916ffe82eab55f309cb89722efa1c8b5e535f129d824fe8",
+        "fit": "e17197c5db94afb7f82ff726229a57188023a33c651053488ad4f64d1e5b64d5",
+        "selection": "6cb2b10dbf919a7bd875fcae73daaba70d329ab2246ab255c5a37f82e3acad98",
+        "technical_reserve": "d0632bdbbb266f5e7b63d4c9d72ceb11a590033d290cfc46142977c5a56e0e91",
+        "untouched_final": "6c526b6ab37fb3c51b4caadbe734b86c3f3b4180cfb71a845886ea4f6bfee44b"
+      },
+      "protocol_name": "gpt2-l10-context-sparse-program-development-v1",
+      "raw_corpus_sha256": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "role_counts": {
+        "causal_development": 64,
+        "fit": 512,
+        "selection": 64,
+        "technical_reserve": 8,
+        "untouched_final": 64
+      },
+      "schema_version": 1,
+      "selection_fingerprint": "87c14fcbd173b3e8a589a7ab6823452511cc2e478255239646e825a97aa51ccf"
+    },
+    "executed_source_sha256": {
+      "source/code/prepare_gpt2_l10_context_program_corpus.py": "ecdf7ba0f4b90d4992efe15c584b2221051857c2c1be7f3ac8256892ac7ca43a",
+      "source/ovprobe/gpt2_l10_context_program.py": "5cc21b2461022d762c9d6d5caf74563b8a7e4d8e2b50fae5a5cce344c627bdc0",
+      "source/ovprobe/gpt2_l10_context_program_causal_gpu_experiment.py": "ec9cdcd9d296aa24cf972c7c1d0356eca2081f880271d4f5c438f649c54e9b29",
+      "source/ovprobe/gpt2_l10_context_program_fisher_calibration_gpu_experiment.py": "cbe80df782adb72fd8c89928fefd61b9ad49aa348ae34c43f5c1597d76a9fb22",
+      "source/ovprobe/gpt2_ov.py": "23dbbf3c2f3afbf8c23954d2420734c487a70255abfe8d874f61e82b249e54bf"
+    },
+    "fisher_proxy": {
+      "block_normalizer": "F_b = sum over both queries and all twelve heads of natural direct-query categorical-Fisher energy",
+      "case_cross_term": "D_bqh = <z_program_bqh, z_natural_bqh>_F(p_bq)",
+      "case_prediction_energy": "R_bqh = <z_program_bqh, z_program_bqh>_F(p_bq)",
+      "case_target_energy": "N_bqh = <z_natural_bqh, z_natural_bqh>_F(p_bq)",
+      "categorical_fisher_inner_product": "<x,y>_F(p) = sum_v p_v (x_v - sum_u p_u x_u) (y_v - sum_u p_u y_u)",
+      "natural_probability": "p_bq is obtained from the fresh unmodified FP32 GPT-2 final hidden state at query q, promoted to FP64 before multiplication by the exactly matched FP64 tied unembedding and FP64 softmax; it is evaluator-only and is never a program input.",
+      "selection_block_recovery": "For arm scalar s, recovery_b = sum_qh (2 s_bqh D_bqh - s_bqh^2 R_bqh) / F_b.",
+      "zero_denominator_policy": "Any nonpositive or nonfinite F_b is a validity failure. A calibration denominator equal to zero yields scalar zero; no epsilon regularizer is added."
+    },
+    "fit_provenance": {
+      "analysis_fingerprint": "f0d4ef3b46c233072afd3bc5ce917b64b3b09b6d9a8dc8ea2ddb9bcad450c0b1",
+      "analysis_name": "gpt2-l10-context-sparse-program-fit-v2",
+      "fit_blocks": 512,
+      "input_sha256": {
+        "corpus": "c0e90de8b7dfd21194f86644537ed3e4c83ac2f0307f95bf3d75b246c22b2cc0",
+        "model_asset/config.json": "0daed7749b4f02b8f76240d5444551d7b08712dab4d0adb8239c56ba823bb7b4",
+        "model_asset/merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+        "model_asset/model.safetensors": "248dfc3911869ec493c76e65bf2fcf7f615828b0254c12b473182f0f81d3a707",
+        "model_asset/tokenizer.json": "8414cab924d8b9b33013f0d221c5862f365ee9be39c5c2bfae8a5a9e970478a6",
+        "model_asset/vocab.json": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783",
+        "protocol": "c0fc24b7a7265a44ebda12e5b9ff46fda612bdca0d8549ed766fcc1c22b8b6f3",
+        "source/code/prepare_gpt2_l10_context_program_corpus.py": "ecdf7ba0f4b90d4992efe15c584b2221051857c2c1be7f3ac8256892ac7ca43a",
+        "source/ovprobe/gpt2_jacobian_gpu_experiment.py": "85447fcfbb88a8297c3e1d12c78c68974ff5b6ef010a0accdab6dcee4bd94950",
+        "source/ovprobe/gpt2_l10_context_program.py": "5cc21b2461022d762c9d6d5caf74563b8a7e4d8e2b50fae5a5cce344c627bdc0",
+        "source/ovprobe/gpt2_l10_context_program_fit_gpu_experiment.py": "e3fde9f51ef5e937c8b0b52e0f044461a4f36d019b14ddf2ec17a2494bf33254",
+        "source/ovprobe/gpt2_ov_symbolic_readout_gpu_experiment.py": "676deb3f4b6f7358078294a52e292c83aab1f06e19b0bd38d7f6856ce01f065f"
+      },
+      "manifest": {
+        "path": "results/experiments/gpt2_l10_context_program_fit/development_fit_v2/manifest.json",
+        "sha256": "fb7f16d1566689697dbd32d798a1cd2a608be384048387d6bd897fde8a65ec4a"
+      },
+      "program_export_replay_audit": {
+        "path": "results/experiments/gpt2_l10_context_program_fit/development_fit_v2/program_export_replay_audit.json",
+        "sha256": "69a0d4c69adc77655f17c1d5f5ab93e048ad7ea7e888cc3b9f4d8013f3a605ff"
+      },
+      "selection_blocks": 64,
+      "summary": {
+        "path": "results/experiments/gpt2_l10_context_program_fit/development_fit_v2/summary.json",
+        "sha256": "20ab2d7b256fc0bbbf14cf442ba0dbac74b901524fc43b1b91480e21f9e14f13"
+      }
+    },
+    "jvp": {
+      "direction_semantics": "For each block, query, and head, multiply the natural or frozen program unit write by the allowed QK attention probability and add that direction only at the query row of transformer.h.10.attn.c_proj output.",
+      "dtype": "float64",
+      "method": "torch.func.jvp with paired +direction and -direction rows in one signed batch; the corrected negative derivative and positive derivative are averaged.",
+      "numerical_gates": {
+        "maximum_primal_relative_l2_error": 1e-09,
+        "maximum_signed_relative_l2_error": 1e-09,
+        "minimum_primal_cosine": 0.9999999999,
+        "minimum_signed_cosine": 0.9999999999,
+        "require_all_cases_finite": true,
+        "tf32_allowed": false,
+        "unembedding_fp32_cast64_must_equal_fp64_load": true
+      },
+      "output": "Derivative of final next-token logits at the same direct query position.",
+      "probability_primal": "Fresh pinned FP32 natural-model final hidden states promoted before the FP64 tied unembedding define p. The FP64 JVP primal is retained only as a diagnostic and must not replace p or affect program predictions.",
+      "site": "zero-indexed GPT-2 layer 10 attention c_proj output at the direct query row"
+    },
+    "leakage_firewall": {
+      "phase_1_allowed_prediction_freeze": "After validating only root manifest metadata, load and rehash all and only the 576 allowed artifacts. Execute the hash-pinned synthesized program, lift its coordinates, and globally hash-freeze all 13,824 base program edge predictions before opening any target artifact, natural V activation or OV target tensor, final-model probability, or target-derived JVP. Pinned model weights may be loaded, but prediction code uses only their tied unembedding rows.",
+      "phase_2_fit_target_calibration": "Only after the global prediction freeze, rehash and load all and only the 512 fit target artifacts, acquire fresh natural probabilities and signed FP64 JVPs, fit global and twelve per-head scalars, and hash-freeze the calibration artifact.",
+      "phase_3_selection_evaluation": "Only after the calibration artifact is hash-frozen, rehash and load all and only the 64 selection target artifacts and evaluate every frozen arm. Never refit, clip, choose, or otherwise alter a candidate from selection outcomes.",
+      "root_manifest_exception": "Before prediction freeze, the sealed upstream root manifest may be read only for schema, provenance, file inventory, and expected SHA-256 metadata; no target tensor file may be opened.",
+      "selection_target_reads_before_scale_freeze": 0,
+      "target_reads_before_prediction_freeze": 0
+    },
+    "model": {
+      "asset_sha256": {
+        "config.json": "0daed7749b4f02b8f76240d5444551d7b08712dab4d0adb8239c56ba823bb7b4",
+        "merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+        "model.safetensors": "248dfc3911869ec493c76e65bf2fcf7f615828b0254c12b473182f0f81d3a707",
+        "tokenizer.json": "8414cab924d8b9b33013f0d221c5862f365ee9be39c5c2bfae8a5a9e970478a6",
+        "vocab.json": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783"
+      },
+      "id": "openai-community/gpt2",
+      "layer": 10,
+      "queries": [
+        31,
+        47
+      ],
+      "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e"
+    },
+    "output_format": "Export the unchanged pure-Python sparse coordinate program together with one frozen global scalar and twelve frozen per-head scalars. The exported primary program selects a scalar using only head identity and applies it to the already frozen residual reconstruction; it contains no target, final-probability, JVP, block, query-instance, or oracle-dependent input.",
+    "phase": "development_fit_selection_proxy",
+    "program": {
+      "semantics": {
+        "basis": "selected_unembedding_rows",
+        "decoder": "fp64_thin_qr_minimum_norm",
+        "maximum_basis_condition": 100000000.0,
+        "mixed_support_rule": "maximum_query_or_source_probability",
+        "rank_relative_tolerance": 1e-12,
+        "reads_final_output_probabilities": false,
+        "reads_natural_ov_as_input": false,
+        "source_rule": "qk_argmax_attention",
+        "supports": [
+          "query",
+          "source",
+          "mixed"
+        ],
+        "top_k": 20,
+        "unit_target": "V_source_head @ W_O_head"
+      }
+    },
+    "program_artifact": {
+      "path": "results/experiments/gpt2_l10_context_program_fit/development_fit_v2/synthesized_program.py",
+      "program_fingerprint": "f0d4ef3b46c233072afd3bc5ce917b64b3b09b6d9a8dc8ea2ddb9bcad450c0b1",
+      "sha256": "437f2eec85f94f704e51896cc8dc074098dfbe31cbcfb0d0d1ce07c90f88d69d"
+    },
+    "reporting": {
+      "complexity_preference": "If per_head_scalar selection recovery does not exceed global_scalar by at least 0.005, report that the twelve-scalar parameterization is not justified and prefer the global scalar for parsimony; this does not alter the primary predeclared hypothesis gates.",
+      "controls_are_descriptive": true,
+      "per_head_results_are_descriptive": true
+    },
+    "schema_version": 1,
+    "selection_gate": {
+      "minimum_absolute_mean_recovery": 0.0,
+      "minimum_mean_paired_gain_over_unscaled": 0.01,
+      "minimum_one_sided_95pct_bootstrap_lower": 0.0,
+      "resampling_unit": "block"
+    },
+    "selection_inference": {
+      "acceptance_rule": "Pass only if the per_head_scalar equal-block mean Fisher recovery is strictly greater than zero, its shared-draw one-sided 95% block-bootstrap lower bound is strictly greater than zero, the paired per_head_scalar-minus-unscaled mean gain is at least 0.01, and that paired gain's one-sided 95% lower bound is strictly greater than zero.",
+      "bootstrap_lower_quantile": 0.05,
+      "multiple_comparison_policy": "There is one primary arm, metric, and paired comparator. Global, cyclic, zero, per-case oracle, residual-L2, and per-head summaries are descriptive and do not multiply the primary gates.",
+      "primary_metric": "equal-block mean direct-query categorical-Fisher energy recovery",
+      "resampling": "Use one seed-2026081415 matrix of 20,000 draws, each sampling all 64 selection blocks with replacement. Preserve both queries and all twelve heads within every sampled block and use the same draws for all arms and paired contrasts. Fitted scalars remain fixed in every draw."
+    },
+    "software": {
+      "numpy": "2.2.6",
+      "scikit-learn": "1.6.1",
+      "torch": "2.5.1+cu124",
+      "transformers": "5.9.0"
+    },
+    "stopping_rule": "Run the allowed-only prediction freeze, fit-target scalar calibration, and selection-target evaluation once. Report the frozen primary and descriptive controls without retuning. Do not open causal-development, untouched-final, or technical-reserve artifacts in this phase; retain the untouched-final partition sealed unless a separately frozen finite-intervention method later earns a one-time evaluation.",
+    "upstream_fit_artifact": {
+      "analysis_source_commit": "5433fcd06728b58c0439fde7785a226e7980b7d2",
+      "artifact_directory_basename": "gpt2_l10_context_program_fit_20260814_003",
+      "expected_allowed_artifacts": 576,
+      "expected_target_artifacts": 576,
+      "manifest_sha256": "fb7f16d1566689697dbd32d798a1cd2a608be384048387d6bd897fde8a65ec4a",
+      "scientific_endpoint": "DEVELOPMENT_PROGRAM_SELECTED",
+      "sealed_output_sha256": {
+        "allowed_artifact_manifest.json": "06180f61aa983b564ef7d219a0a005580f538845a01749deebedcd3a964777af",
+        "config.json": "97a0de52a746e842c24ca7fd78ab6986a456842b031d4be88f50a619c9a33395",
+        "selected_models.csv": "d9335ed07b6e6daa0965df8e20355c67fddf1628a3e4bf3e60d606adc1de5ca2",
+        "summary.json": "20ab2d7b256fc0bbbf14cf442ba0dbac74b901524fc43b1b91480e21f9e14f13",
+        "synthesized_program.py": "437f2eec85f94f704e51896cc8dc074098dfbe31cbcfb0d0d1ce07c90f88d69d",
+        "target_artifact_manifest.json": "e0cb2ca045c99f5048cdb7e0aea1fb2919e3929e9671f218349fbfbbfef71ba0"
+      }
+    }
+  },
+  "schema_version": 1,
+  "upstream_fit_analysis_fingerprint": "f0d4ef3b46c233072afd3bc5ce917b64b3b09b6d9a8dc8ea2ddb9bcad450c0b1"
+}
