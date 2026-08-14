@@ -1,0 +1,33 @@
+{
+  "analysis_name": "gpt2-l10-context-basis-conditioning-plots-v1",
+  "generated_by": {
+    "path": "/home/jovyan/ov_probe/code/plot_gpt2_l10_context_basis_conditioning.py",
+    "sha256": "7361aa2c2231a58592ed322a091e09f1a653329e946e4ee23100e9d5ded0c988"
+  },
+  "inputs_sha256": {
+    "basis_group_summary.csv": "bc2be7b415b58b49658d05cc4c84782ef03104a4dd86534e3240689106eebcf2",
+    "decoder_group_summary.csv": "57d9e87e9520987fc88b80a5f1a46711c33d97be8ff856f37d48a04dddd0a770",
+    "diagnostic_config.json": "57aa1ce63d8e9ef9f0a9d1e6e6b6dedf03f28cf7839f57fa36b58a54e71b8db2",
+    "input_artifact_audit.csv": "273067e382b4384561371231942e7994d82b3db6cb8e6c16f639292523449194",
+    "manifest.json": "ed85827f9cb95db2ace64dafe832704747f18c6ef9383e990e066f9cb2bca8da",
+    "summary.json": "b49ea4a32e86b4e705fede574884e9c50290825c70901b4025171addc89bd03b"
+  },
+  "outputs_sha256": {
+    "centered_basis_conditioning_diagnostic.png": "d4d08b92bea4d4de6054b37743a12c804ac9de9737733b80072919ddcc0ee91f"
+  },
+  "row_counts": {
+    "basis_group_summary": 77,
+    "decoder_group_summary": 630,
+    "verified_input_artifacts": 1152
+  },
+  "schema_version": 1,
+  "scientific_scope": "Visualization-only rendering of completed aggregate diagnostic tables; no row-level analysis, refitting, or new scientific endpoint.",
+  "source_result": {
+    "analysis_fingerprint": "326d72408a6ca9d35504e0c6b15f5d4e907f4630b77d8e34fb691174f30eef51",
+    "analysis_name": "gpt2-l10-context-basis-conditioning-post-failure-v1",
+    "basis_definition": "unembedding[support_token_ids] - pre_L10_query_logit_lens_mean",
+    "claim_boundary": "This output diagnoses a failed development fit after acquisition.  It uses exact target coordinates and unit writes only as oracle labels for decoder conditioning.  It is not a fitted program result, a causal result, a held-out-final result, or evidence that any regularized decoder predicts OV computations from allowed program inputs.",
+    "manifest_sha256": "ed85827f9cb95db2ace64dafe832704747f18c6ef9383e990e066f9cb2bca8da",
+    "scientific_endpoint": "POST_FAILURE_BASIS_CONDITIONING_DIAGNOSTIC_COMPLETE"
+  }
+}

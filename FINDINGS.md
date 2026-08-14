@@ -1523,3 +1523,126 @@ without reading the target edge? Can amplitude quantization or a small
 discrete codebook preserve the confirmed causal effect while making program
 generation easier? How should multiple validated edge programs be aggregated
 into a whole-head OV program before any QK composition is attempted?
+
+## [2026-08-14] Probability-centering makes the proposed context decoder numerically unsafe
+
+### OBSERVED
+
+The first context-program acquisition completed on 512 fit and 64 selection
+blocks, but its probability-centered 20-row basis failed the frozen condition
+gate before model selection. A hash-bound post-failure diagnostic examined
+41,472 query/source/mixed bases and 373,248 decoder-method rows without opening
+causal-development, untouched-final, or reserve data. All 1,152 acquired input
+tensors matched their manifest hashes.
+
+Every centered basis had algebraic rank 20 at relative tolerance `1e-12`, but
+290 (`0.699%`) exceeded condition number `1e8`. Failures concentrated in query
+support: 228/12,288 fit-query bases and 48/1,536 selection-query bases failed.
+The overall median condition was `51.61`, the 99th percentile was `4.35e7`,
+and the maximum was `1.50e11`. The exact pseudoinverse's worst observed
+operator gain was `1.27e10`. Relative spectral ridge `1e-4` reduced that worst
+gain to `789.55` while retaining `99.28%` of the exact decoder's mean oracle
+energy recovery.
+
+The mechanism is an affine near-dependency: when query logit-lens mass lies
+almost entirely on the selected top-20 rows, subtracting its probability-
+weighted mean makes those rows have an almost-zero weighted sum. The
+subsequent fit therefore used raw selected unembedding rows. On selection,
+that basis had maximum condition `23.385` and maximum pseudoinverse gain
+`2.154`, while preserving essentially the same oracle capture.
+
+### INTERPRETATION
+
+Inference, high confidence for this decoder construction: probability-
+centering is semantically attractive but numerically incompatible with an
+unregularized minimum-norm lift in the observed tail. Full rank is not an
+adequate safety criterion. Raw rows provide direct token-logit coordinates and
+a stable decoder, while spectral regularization remains a possible future
+causal-control parameter rather than a repair to the centered representation.
+
+This diagnostic uses true unit writes only as oracle labels. It says nothing
+about whether a context program predicts those coordinates or whether either
+basis is causally faithful.
+
+### OPEN QUESTIONS
+
+Can a causally selected ridge strength reduce harmful off-support effects in
+the stable raw-row basis? Is there a different centered construction whose
+null direction is removed explicitly while retaining a human-readable
+coordinate meaning?
+
+## [2026-08-14] A context-only sparse OV program generalizes internally but not causally
+
+### OBSERVED
+
+Kubernetes Job `ov-gpt2-l10-context-fit-20260814-003` ran on one H200 from
+immutable source commit `5433fcd06728b58c0439fde7785a226e7980b7d2`.
+It used 512 fit blocks (32,768 tokens; 12,288 edge cases) and 64 disjoint
+selection blocks (4,096 tokens; 1,536 cases). For each layer-10 head it selected
+a Ridge or depth-4 tree and a query/source/mixed top-20 support. The exported
+Python program reads token/position features, the QK argmax source and weight,
+and query/source pre-OV logit-lens probabilities; it cannot read V, a natural
+OV edge, or final probabilities. Exact replay covered 30,720 coordinates per
+arm with maximum error `3.55e-15`.
+
+Selection equal-block/head residual recovery was `0.027298`, versus
+`-0.007579` static, `-0.000480` position-only, `-0.055870` cyclic wrong head,
+and `0.058036` for exact amplitudes on the same support. The program therefore
+retained `47.04%` of that support-specific diagnostic value.
+
+The program was then frozen before Kubernetes Job
+`ov-gpt2-l10-context-causal-20260814-001`, run once from immutable source
+commit `335de3b82a7a84f574309141ffa78d46fb05a111`. The causal-development
+evaluation used all 64 authorized new blocks: 4,096 tokens, 1,536 QK-selected
+head edges, and 7,680 replacement rows. It opened zero untouched-final or
+reserve blocks. All 276 output/checkpoint hashes, exact inventory, numerical
+gates, and independently recomputed aggregate estimates passed.
+
+Block-pooled residual recovery was `0.019359` (95% interval
+`[0.015328,0.023376]`). Direct Fisher recovery was `0.018101`
+(`[-0.014394,0.055707]`), suffix Fisher recovery `0.012043`
+(`[-0.020582,0.049412]`), direct KL recovery `0.017846`
+(`[-0.014518,0.055269]`), and suffix KL recovery `0.011840`
+(`[-0.020748,0.049351]`). Direct TV recovery was `-0.014664` and suffix TV
+recovery was `-0.054570`, with the latter interval wholly negative. Median
+direct Fisher recovery was `-0.0173`; 39/64 blocks were negative.
+
+Paired direct Fisher differences favored the context program over static by
+`+0.122850`, position-only by `+0.059860`, and cyclic wrong head by
+`+0.076991`, with all corresponding 95% intervals positive. Those controls
+were themselves worse than ablation. The wrong-head arm also changes support,
+features, and predictor together, so it tests package-level indexing rather
+than head identity in isolation.
+
+The equal-weight mean of the 12 causal head-specific residual estimates was
+`0.027373`, nearly identical to selection; its exact-amplitude diagnostic was
+`0.059156`, retaining `46.27%`. Internal coordinate generalization therefore
+did not collapse. Instead, the objective was misaligned. H4 and H8 recovered
+`0.0980` and `0.0968` residual energy but had direct Fisher recovery
+`-0.1998` and `-0.2697`. The selected-support exact-amplitude diagnostic was
+also limited: aggregate residual recovery `0.06918`, direct Fisher recovery
+`0.09292` with interval `[-0.06371,0.20628]`, and one block at `-3.835`
+direct Fisher recovery.
+
+### INTERPRETATION
+
+Inference, high confidence for internal generalization and moderate confidence
+for mechanism: a compact context-conditioned Python program predicts a real,
+head-indexed sparse-coordinate signal on new documents, but residual-L2
+selection is insufficient for causal fidelity. Both learned amplitude errors
+and the selected-token/minimum-norm decoder's uncontrolled off-support effects
+matter. Beating harmful static/position/wrong-head controls does not turn the
+near-zero absolute Fisher/KL result into a success.
+
+This is one natural QK-argmax edge at q31/q47 in GPT-2 layer 10, not a whole-
+head replacement, raw-token-only program, full OV solution, QK+OV
+composition, or cross-model result. The final 64 blocks remain sealed because
+the development result has already motivated method changes.
+
+### OPEN QUESTIONS
+
+Can a training-only Jacobian/Fisher objective select a regularized decoder and
+calibrate program amplitudes without exposing a target at inference time? Will
+that refinement show positive absolute finite Fisher/KL recovery before the
+untouched-final partition is opened exactly once? Does a different sparse
+basis avoid the exact-amplitude diagnostic's harmful off-support tail?

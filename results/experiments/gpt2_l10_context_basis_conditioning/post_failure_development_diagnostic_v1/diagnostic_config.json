@@ -1,0 +1,123 @@
+{
+  "analysis_fingerprint": "326d72408a6ca9d35504e0c6b15f5d4e907f4630b77d8e34fb691174f30eef51",
+  "analysis_name": "gpt2-l10-context-basis-conditioning-post-failure-v1",
+  "basis": {
+    "columns": 768,
+    "current_max_condition_exclusive": 100000000.0,
+    "current_rank_relative_tolerance": 1e-12,
+    "definition": "unembedding[support_token_ids] - pre_L10_query_logit_lens_mean",
+    "rows": 20,
+    "supports": [
+      "query",
+      "source",
+      "mixed"
+    ]
+  },
+  "claim_boundary": "This output diagnoses a failed development fit after acquisition.  It uses exact target coordinates and unit writes only as oracle labels for decoder conditioning.  It is not a fitted program result, a causal result, a held-out-final result, or evidence that any regularized decoder predicts OV computations from allowed program inputs.",
+  "created_at_utc": "2026-08-14T21:08:02.613587+00:00",
+  "decoder_methods": [
+    {
+      "family": "exact_pseudoinverse",
+      "method_id": "current_exact_pseudoinverse",
+      "relative_parameter": null
+    },
+    {
+      "family": "truncated_svd",
+      "method_id": "truncated_svd_rtol_1em12",
+      "relative_parameter": 1e-12
+    },
+    {
+      "family": "truncated_svd",
+      "method_id": "truncated_svd_rtol_1em10",
+      "relative_parameter": 1e-10
+    },
+    {
+      "family": "truncated_svd",
+      "method_id": "truncated_svd_rtol_1em08",
+      "relative_parameter": 1e-08
+    },
+    {
+      "family": "truncated_svd",
+      "method_id": "truncated_svd_rtol_1em06",
+      "relative_parameter": 1e-06
+    },
+    {
+      "family": "ridge_spectral",
+      "method_id": "ridge_relative_scale_1em10",
+      "relative_parameter": 1e-10
+    },
+    {
+      "family": "ridge_spectral",
+      "method_id": "ridge_relative_scale_1em08",
+      "relative_parameter": 1e-08
+    },
+    {
+      "family": "ridge_spectral",
+      "method_id": "ridge_relative_scale_1em06",
+      "relative_parameter": 1e-06
+    },
+    {
+      "family": "ridge_spectral",
+      "method_id": "ridge_relative_scale_1em04",
+      "relative_parameter": 0.0001
+    }
+  ],
+  "exact_decoder_interpretation": "The current exact Moore-Penrose map is evaluated through an SVD for every basis so its amplification can be diagnosed.  The production QR implementation would refuse any row whose current_decoder_gate_pass field is zero; diagnostic evaluation is not a proposal to bypass that safety gate.",
+  "model": {
+    "id": "openai-community/gpt2",
+    "input_kind": "exact_huggingface_cache",
+    "input_sha256": {
+      "config.json": "0daed7749b4f02b8f76240d5444551d7b08712dab4d0adb8239c56ba823bb7b4",
+      "model.safetensors": "248dfc3911869ec493c76e65bf2fcf7f615828b0254c12b473182f0f81d3a707"
+    },
+    "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+    "safetensors_path": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/cache/huggingface/hub/models--openai-community--gpt2/snapshots/607a30d783dfa663caf39e06633721c8d4cfcd7e/model.safetensors",
+    "shape": [
+      50257,
+      768
+    ],
+    "unembedding_key": "wte.weight"
+  },
+  "phase": "post_failure_development_diagnostic",
+  "ridge_justification": "Spectral ridge is included because coordinate prediction error in small-singular-value directions is amplified by an exact inverse.  lambda=(relative_scale*s_max)^2 makes regularization invariant to the overall basis scale and places half-shrinkage at the declared relative singular scale.",
+  "schema_version": 1,
+  "source_code": {
+    "path": "/home/jovyan/ov_probe/code/analyze_gpt2_l10_context_basis_conditioning.py",
+    "sha256": "378f9d89866dd387ee5c0f5eb98a90a3382c782341927971c8dabeeccd0660a0"
+  },
+  "source_run": {
+    "analysis_fingerprint": "108d5582804b6e0be63a2f84b5d9783c85d70cfdef8bdac9234f3e4c26b454b5",
+    "analysis_name": "gpt2-l10-context-sparse-program-fit-v1",
+    "analysis_source_commit": "bb03d2be658c82f1fd0adb7f3a582c7044f1301b",
+    "artifact_manifests": {
+      "allowed_files": 576,
+      "target_files": 576
+    },
+    "authorized_roles": [
+      "fit",
+      "selection"
+    ],
+    "control_files_sha256": {
+      "acquisition_progress.json": "01f46e3188f671b3361a247e1f9231e55b1fe13dcb3e1108b1463157edfcc36e",
+      "allowed_artifact_manifest.json": "88179f181d60c61c8da64ee6adb96c04bcb2058138a829652bb37186c1215db1",
+      "config.json": "9aaf3ed02b65ecdc7cf11ae4035d247c2df3799a137daba02133394602e8bcfc",
+      "target_artifact_manifest.json": "c8ed36a76cda79aba4bb433a56b796cd8e7e5a7a4625e4e9b3e1e4654fbf9643"
+    },
+    "corpus_sha256_recorded_but_not_opened": "c0e90de8b7dfd21194f86644537ed3e4c83ac2f0307f95bf3d75b246c22b2cc0",
+    "directory": "/home/jovyan/susmered-datavol-1/attention-head-program-synthesis/artifacts/ov/gpt2_l10_context_program_fit_20260814_002",
+    "forbidden_roles": [
+      "causal_development",
+      "untouched_final",
+      "technical_reserve"
+    ]
+  },
+  "source_state": {
+    "causal_development_artifacts_read": false,
+    "classification": "complete_acquisition_no_fit_endpoint",
+    "corpus_file_read": false,
+    "final_model_outputs_read": false,
+    "fitted_models_or_selection_metrics_read": false,
+    "post_failure_development_diagnostic": true,
+    "untouched_final_artifacts_read": false
+  }
+}

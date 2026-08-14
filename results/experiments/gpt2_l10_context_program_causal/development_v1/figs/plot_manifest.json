@@ -1,0 +1,40 @@
+{
+  "analysis_name": "gpt2-l10-context-program-causal-plots-v1",
+  "bootstrap": {
+    "draws": 20000,
+    "seed": 2026081414
+  },
+  "claim_boundary": "Development-only causal intervention evaluation of the frozen GPT-2 layer-10 context program. The program and all controls are frozen before opening the causal-development blocks. This phase does not inspect untouched-final or technical-reserve outcomes and is not a raw-text-only, whole-head, QK+OV, generation, cross-layer, or cross-model characterization.",
+  "counts": {
+    "finite_forward_chunks": 256,
+    "independent_blocks": 64,
+    "prediction_rows_frozen_before_targets": 122880,
+    "program_case_rows": 7680,
+    "qk_selected_edge_cases": 1536,
+    "technical_reserve_blocks_used": 0,
+    "tokens": 4096,
+    "untouched_final_blocks_used": 0
+  },
+  "input_sha256": {
+    "aggregate.json": "88abfb8a0f8a28537efc525813214055aba810b3d925f18a2a0507249bd6ada8",
+    "manifest.json": "033adcc909c3232500a46e644c0930d3cf29e64df2948aacfaab6318bac676ea",
+    "per_head_summary.json": "9216c3f8611692f8e70bab21ed45a11bed6f45ec87453be1dfe0924cef8241ae",
+    "summary.json": "4375adf789bc944237453e617151fb3acd2e4b06dc181fa13a42b52891d9dceb"
+  },
+  "outputs_sha256": {
+    "context_program_causal_global_recovery.png": "95736414607fd255158874f2ad4a1fdda809595a528d9ee9eac4a1acf0028391",
+    "context_program_causal_paired_contrasts.png": "cb17dc6a9ef09fdcaba31025c3bd97ac56ae102525cfc6efad70638653270959",
+    "context_program_causal_per_head.png": "e7b5bfdeae5e73440cf6f089a1f6bf5d1d4e90a586b8b8a516aca617699feba7",
+    "context_program_residual_vs_fisher.png": "03e64bacd18124718c86cc0b527b72f14835f6e99158f2a1abdf545af5d8147a"
+  },
+  "plot_source_sha256": "27d7e6d3087db22e598fd73709bfec6d8d0fd882a254d89594d73cb34a982d9b",
+  "primary_acceptance": {
+    "passed": null,
+    "status": "development_only_no_final_gate"
+  },
+  "schema_version": 1,
+  "source_analysis_fingerprint": "8b155e5acf2ae9a058327c19ce77095142a8105a2d77e62a9e7b4393233c1f56",
+  "source_analysis_name": "gpt2-l10-context-sparse-program-causal-development-v1",
+  "source_scientific_endpoint": "CAUSAL_DEVELOPMENT_COMPLETE",
+  "untouched_final_blocks_used": 0
+}

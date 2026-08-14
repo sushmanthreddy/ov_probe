@@ -87,6 +87,45 @@ activation-conditional basis result, not text-to-OV program synthesis or a
 whole-head characterization. Complete outputs, provenance, and plots are in
 `results/experiments/gpt2_l10_causal_sparse_replacement/`.
 
+The next GPT-2-only stage removes the natural OV edge from the predictor. A
+pure-Python context program now reads only token/position metadata, the QK
+argmax source and attention weight, and query/source pre-OV logit-lens
+probabilities. It emits 20 signed coordinates in raw tied-unembedding rows;
+an FP64 decoder lifts those coordinates into residual space. The frozen fit
+used 512 WikiText blocks, selected one Ridge/tree and query/source/mixed
+support per head on 64 separate blocks, and was then causally evaluated on 64
+new development blocks (4,096 tokens; 1,536 head-edge interventions).
+
+The result is mixed and scientifically useful. On the causal-development
+blocks, block-pooled residual recovery was `1.936%` (95% CI
+`[1.533%, 2.338%]`). Direct Fisher recovery was `1.810%`
+(`[-1.439%, 5.571%]`) and direct KL recovery was `1.785%`
+(`[-1.452%, 5.527%]`), so absolute downstream recovery is not established.
+Paired comparisons nevertheless beat static, position-only, and wrong-head
+programs. A like-for-like equal-head residual diagnostic remained almost
+unchanged from selection (`2.730%` to `2.737%`), showing that the coordinate
+mapping generalized even though residual accuracy did not ensure causal
+accuracy. Heads 4 and 8 make the mismatch explicit: each recovered about
+`9.8%` of residual energy but had strongly negative Fisher recovery.
+
+This is the first leakage-safe context-to-sparse-OV program in this workstream,
+not a full OV or QK+OV characterization. The untouched-final partition remains
+sealed while the next method moves from residual-L2 selection toward a
+Jacobian/Fisher-aligned objective. See the
+[fit result](results/experiments/gpt2_l10_context_program_fit/development_fit_v2/README.md),
+[centered-basis diagnostic](results/experiments/gpt2_l10_context_basis_conditioning/post_failure_development_diagnostic_v1/README.md),
+and [causal-development result](results/experiments/gpt2_l10_context_program_causal/development_v1/README.md).
+
+### Context-program causal result
+
+![Context-program absolute causal recovery](results/experiments/gpt2_l10_context_program_causal/development_v1/figs/context_program_causal_global_recovery.png)
+
+![Residual reconstruction versus Fisher recovery](results/experiments/gpt2_l10_context_program_causal/development_v1/figs/context_program_residual_vs_fisher.png)
+
+### Decoder-basis engineering diagnostic
+
+![Centered-basis conditioning diagnostic](results/experiments/gpt2_l10_context_basis_conditioning/post_failure_development_diagnostic_v1/figs/centered_basis_conditioning_diagnostic.png)
+
 ### Finite OV-basis follow-up
 
 ![Causal sparse-basis confirmatory gates](results/experiments/gpt2_l10_causal_sparse_replacement/figs/causal_confirmatory_primary_gates.png)
