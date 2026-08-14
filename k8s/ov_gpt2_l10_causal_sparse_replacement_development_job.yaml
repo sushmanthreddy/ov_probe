@@ -1,12 +1,12 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: ov-gpt2-l10-causal-dev-20260814-003
+  name: ov-gpt2-l10-causal-dev-20260814-004
   namespace: sbg-mechanistic-interpretability
   labels:
     app.kubernetes.io/name: ov-probe
     ov-probe.openai.com/experiment: gpt2-l10-causal-sparse-replacement-development
-    ov-probe.openai.com/source: 336fa70fe881323702d96e7edb3352e0196384a2
+    ov-probe.openai.com/source: 4352c59121e3b1af2ea26887c2b33c1ceda421fd
 spec:
   backoffLimit: 0
   ttlSecondsAfterFinished: 86400
@@ -16,7 +16,7 @@ spec:
       labels:
         app.kubernetes.io/name: ov-probe
         ov-probe.openai.com/experiment: gpt2-l10-causal-sparse-replacement-development
-        ov-probe.openai.com/source: 336fa70fe881323702d96e7edb3352e0196384a2
+        ov-probe.openai.com/source: 4352c59121e3b1af2ea26887c2b33c1ceda421fd
       annotations:
         sidecar.istio.io/inject: "false"
     spec:
@@ -41,14 +41,14 @@ spec:
             - |
               set -euo pipefail
               data=/home/jovyan/susmered-datavol-1/attention-head-program-synthesis
-              src="$data/source/ov_probe/336fa70fe881323702d96e7edb3352e0196384a2"
+              src="$data/source/ov_probe/4352c59121e3b1af2ea26887c2b33c1ceda421fd"
               venv="$data/gpu-venv"
-              protocol="$src/data/gpt2_l10_causal_sparse_replacement_development_protocol.json"
+              protocol="$src/data/gpt2_l10_causal_sparse_replacement_development_protocol_v2.json"
               corpus="$src/data/gpt2_l10_edge_pareto_wikitext_blocks.json"
               prior="$src/results/experiments/gpt2_l10_edge_support_sign_pareto"
               checkpoints="$prior/fresh_evaluation/checkpoints"
               raw="$data/corpora/wikitext/b08601e04326c79dfdd32d625aee71d232d685c3/test-00000-of-00001.parquet"
-              output="$data/artifacts/ov/gpt2_l10_causal_sparse_replacement_development_20260814_003"
+              output="$data/artifacts/ov/gpt2_l10_causal_sparse_replacement_development_20260814_004"
 
               export PIP_USER=false
               export PYTHONNOUSERSITE=1
@@ -89,7 +89,7 @@ spec:
                 --output-dir "$output" \
                 --cache-dir "$HF_HUB_CACHE" \
                 --local-files-only \
-                --analysis-source-commit 336fa70fe881323702d96e7edb3352e0196384a2
+                --analysis-source-commit 4352c59121e3b1af2ea26887c2b33c1ceda421fd
           resources:
             requests:
               cpu: "4"
