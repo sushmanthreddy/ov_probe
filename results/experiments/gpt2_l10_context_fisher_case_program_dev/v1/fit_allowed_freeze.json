@@ -1,0 +1,8 @@
+{
+  "analysis_name": "gpt2-l10-context-fisher-case-scale-program-v1",
+  "base_program_sha256": "437f2eec85f94f704e51896cc8dc074098dfbe31cbcfb0d0d1ce07c90f88d69d",
+  "cases": 12288,
+  "inventory_sha256": "e18e3afd172e52d01abeb4cd644444aaf7167b5fd30dd14712921e52d169e1e7",
+  "schema_version": 1,
+  "target_terms_opened": false
+}

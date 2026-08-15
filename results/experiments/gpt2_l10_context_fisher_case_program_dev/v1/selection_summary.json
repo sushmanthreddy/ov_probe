@@ -1,0 +1,137 @@
+{
+  "analysis_name": "gpt2-l10-context-fisher-case-scale-program-v1",
+  "bootstrap": {
+    "draws": 20000,
+    "index_matrix_sha256": "0a1d2559a3dcd64ae7e27d0adbac9b0092b9d3cdcb19532358157384b7683467",
+    "resampling_unit": "block",
+    "seed": 2026081501,
+    "shared_across_arms": true
+  },
+  "bounded_oracle_gap": 0.088166774222552,
+  "counts": {
+    "blocks": 64,
+    "cases": 1536,
+    "heads": 12
+  },
+  "fit_program": {
+    "base_program_sha256": "437f2eec85f94f704e51896cc8dc074098dfbe31cbcfb0d0d1ce07c90f88d69d",
+    "case_features": [
+      "query_is_47",
+      "log1p_relative_distance",
+      "log_attention_probability",
+      "source_is_query",
+      "mean_query_log_probability",
+      "mean_source_log_probability",
+      "rms_query_minus_source_log_probability",
+      "prior_seen_fraction",
+      "source_token_present",
+      "log_base_coordinate_rms",
+      "base_signed_mean_over_rms",
+      "base_max_absolute_over_rms"
+    ],
+    "fingerprint": "f627c8266c13a0b863271370e766b0546e21d53317c37a35d61f01a4043d2606",
+    "kind": "gpt2_l10_context_fisher_case_scale_v1",
+    "ridge": 1.0,
+    "scale_clip": [
+      0.0,
+      4.0
+    ],
+    "sha256": "9c20b9d7ec3bec674521c388749f43daeab3dc0e5788fd0cf4ad1daf30dbc797"
+  },
+  "gap_fraction_closed": 0.1292319154361515,
+  "information_boundary": {
+    "all_predictions_frozen_before_target_terms": true,
+    "causal_development_opened": false,
+    "claim_status": "development_only",
+    "old_final_opened": false,
+    "roles_opened": [
+      "fit",
+      "selection"
+    ],
+    "selection_prediction_freeze_sha256": "84819e4442f957b720b0bd4211dad8c1d0fb5f0d61ee5f76d9d8a8cabc970f8e",
+    "selection_predictions_sha256": "b40e9a0e3618eff625fbf3ffb8cf627172fcf0b8f595e6be0788e94cbfe49899",
+    "technical_reserve_opened": false
+  },
+  "phase": "selection_development_proxy",
+  "promotion_gate": {
+    "candidate_absolute_lower_positive": true,
+    "closes_at_least_10pct_bounded_oracle_gap": true,
+    "paired_gain_lower_positive": true,
+    "passed": true,
+    "point_gain_at_least_0.005": true
+  },
+  "recovery": {
+    "baseline": {
+      "blocks": 64,
+      "mean": 0.0699407917449522,
+      "median": 0.015987366902698006,
+      "one_sided_95pct_lower": 0.04219778831941986,
+      "positive_blocks": 45,
+      "standard_error": 0.018012333147139875,
+      "two_sided_95pct_lower": 0.037540664271224,
+      "two_sided_95pct_upper": 0.10724917303361922
+    },
+    "bounded_oracle": {
+      "blocks": 64,
+      "mean": 0.1581075659675042,
+      "median": 0.08323321736166009,
+      "one_sided_95pct_lower": 0.12260607462229382,
+      "positive_blocks": 64,
+      "standard_error": 0.02283325118022551,
+      "two_sided_95pct_lower": 0.11683278964982707,
+      "two_sided_95pct_upper": 0.20448553217194737
+    },
+    "candidate": {
+      "blocks": 64,
+      "mean": 0.0813347528555593,
+      "median": 0.023442226502133002,
+      "one_sided_95pct_lower": 0.051580176109791626,
+      "positive_blocks": 52,
+      "standard_error": 0.01939414850296198,
+      "two_sided_95pct_lower": 0.04665906224925697,
+      "two_sided_95pct_upper": 0.12098704577370828
+    },
+    "gain": {
+      "blocks": 64,
+      "mean": 0.011393961110607101,
+      "median": 0.009565269725077092,
+      "one_sided_95pct_lower": 0.0021101696122573306,
+      "positive_blocks": 44,
+      "standard_error": 0.005298532178738335,
+      "two_sided_95pct_lower": 0.00013792195735401862,
+      "two_sided_95pct_upper": 0.020583111732880896
+    },
+    "nonnegative_oracle": {
+      "blocks": 64,
+      "mean": 0.16610260852206418,
+      "median": 0.08476416159545559,
+      "one_sided_95pct_lower": 0.1295847910341821,
+      "positive_blocks": 64,
+      "standard_error": 0.023341946712069468,
+      "two_sided_95pct_lower": 0.12369204997883675,
+      "two_sided_95pct_upper": 0.21316376420701505
+    },
+    "unscaled": {
+      "blocks": 64,
+      "mean": 0.051271891051039624,
+      "median": -0.001991172283606774,
+      "one_sided_95pct_lower": 0.01862709688035847,
+      "positive_blocks": 31,
+      "standard_error": 0.0211686279799315,
+      "two_sided_95pct_lower": 0.013189418524810707,
+      "two_sided_95pct_upper": 0.0948053887654563
+    },
+    "zero": {
+      "blocks": 64,
+      "mean": 0.0,
+      "median": 0.0,
+      "one_sided_95pct_lower": 0.0,
+      "positive_blocks": 0,
+      "standard_error": 0.0,
+      "two_sided_95pct_lower": 0.0,
+      "two_sided_95pct_upper": 0.0
+    }
+  },
+  "schema_version": 1,
+  "scientific_endpoint": "SELECTION_PROXY_GATE_PASSED"
+}

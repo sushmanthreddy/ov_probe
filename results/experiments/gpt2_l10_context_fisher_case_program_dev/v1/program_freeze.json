@@ -1,0 +1,17 @@
+{
+  "analysis_name": "gpt2-l10-context-fisher-case-scale-program-v1",
+  "forbidden_roles_opened": [],
+  "outputs_sha256": {
+    "fit_allowed_freeze.json": "fc52ef3b9f676d2738f76d7b27be96f65e37a05741ff31e9b625015f733d3ca8",
+    "fit_candidate_search.csv": "ab323284c42a99226c93c82f0e40609649cf32ccf750990858c78bb84cf0db18",
+    "fit_oof_case_scales.csv": "e774e23d2ba5d61de2b0c31d9a74a3825ce125a8e790a765575cd454c0c4e0c4",
+    "fit_oof_regularization.png": "a6ab33fb76420052beb23682201af2c3a78cde4b0f090e67637a4521554692bf",
+    "fit_summary.json": "c0215bfd1ceadb3b482cfdb3d1967be8864b0f9b9164a21dc0cf18d524ae0b87",
+    "program_parameters.json": "e95fc56cce332b00a5c6b80bcb5d4458bafa1ae2263d342b2a719c306a6511e2",
+    "synthesized_case_program.py": "9c20b9d7ec3bec674521c388749f43daeab3dc0e5788fd0cf4ad1daf30dbc797"
+  },
+  "phase": "fit_program_frozen_before_selection_targets",
+  "program_fingerprint": "f627c8266c13a0b863271370e766b0546e21d53317c37a35d61f01a4043d2606",
+  "schema_version": 1,
+  "selection_target_rows_opened": 0
+}

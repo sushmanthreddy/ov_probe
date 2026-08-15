@@ -1,0 +1,17 @@
+{
+  "analysis_name": "gpt2-l10-context-fisher-case-scale-program-v1",
+  "complete": true,
+  "forbidden_roles_opened": [],
+  "outputs_sha256": {
+    "selection_block_results.csv": "72f45e862db83411fa970f4e8edc437f52a7f4ad64b374e684dc59c0ce808ec6",
+    "selection_case_results.csv": "f6e828992bb45b243ce1ca6ee12d08f13a7c16c6dddd8580eb95873abed8c182",
+    "selection_prediction_freeze.json": "84819e4442f957b720b0bd4211dad8c1d0fb5f0d61ee5f76d9d8a8cabc970f8e",
+    "selection_predictions.csv": "b40e9a0e3618eff625fbf3ffb8cf627172fcf0b8f595e6be0788e94cbfe49899",
+    "selection_proxy_recovery.png": "549b776fb68e90e477406b41a5cd752ba1e120b9da4a36b2429ece93469e04fd",
+    "selection_scale_adjustments.png": "c6be0c34529cc8001c9247ef4234574482b15439dfb06e2e9976873145950f27",
+    "selection_summary.json": "0a5af95249ecf457a67983077bb3633366e2ecb0d6423fd4b6ebe94663ae8fe8"
+  },
+  "program_freeze_sha256": "327d2296d959d1ac76bd00aeee78c199fe0e88fa5305e7a51bae0533150011ba",
+  "schema_version": 1,
+  "scientific_endpoint": "SELECTION_PROXY_GATE_PASSED"
+}

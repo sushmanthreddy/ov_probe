@@ -1,0 +1,11 @@
+{
+  "analysis_name": "gpt2-l10-context-fisher-case-scale-program-v1",
+  "blocks": 64,
+  "cases": 1536,
+  "phase": "all_selection_predictions_frozen_before_target_terms",
+  "prediction_inventory_sha256": "9f6c19f124c14bcfdcd2031935f8a5a010aef23c8caf802d879f9e769516585c",
+  "predictions_sha256": "b40e9a0e3618eff625fbf3ffb8cf627172fcf0b8f595e6be0788e94cbfe49899",
+  "program_sha256": "9c20b9d7ec3bec674521c388749f43daeab3dc0e5788fd0cf4ad1daf30dbc797",
+  "schema_version": 1,
+  "selection_target_rows_opened": 0
+}

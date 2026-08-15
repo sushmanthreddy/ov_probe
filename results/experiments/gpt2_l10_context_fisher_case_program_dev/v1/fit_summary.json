@@ -1,0 +1,117 @@
+{
+  "analysis_name": "gpt2-l10-context-fisher-case-scale-program-v1",
+  "counts": {
+    "blocks": 512,
+    "cases": 12288,
+    "heads": 12
+  },
+  "cross_fit": {
+    "baseline": {
+      "blocks": 512,
+      "mean": 0.04836889305911587,
+      "median": 0.014273788302020484,
+      "positive_blocks": 340,
+      "standard_error": 0.005659605558940623
+    },
+    "best_mean_label": "1",
+    "bootstrap": {
+      "draws": 20000,
+      "index_matrix_sha256": "7614085a5db3e751ad8da01c26c7424d7befa0f6473759d390bf61267e48165c",
+      "resampling_unit": "block",
+      "seed": 2026081501
+    },
+    "bounded_oracle": {
+      "blocks": 512,
+      "mean": 0.13902922143121096,
+      "median": 0.0753811973409662,
+      "positive_blocks": 512,
+      "standard_error": 0.007277700909709449
+    },
+    "bounded_oracle_gap": 0.09066032837209509,
+    "candidate_mean_recovery": {
+      "0.0001": 0.05112446091552826,
+      "0.001": 0.05149434397400204,
+      "0.01": 0.0538104944314276,
+      "0.1": 0.05788346633069277,
+      "1": 0.06059449263611662,
+      "10": 0.054159152504255625,
+      "infinity": 0.04836889305911587
+    },
+    "fold_assignment": "integer block suffix modulo eight",
+    "folds": 8,
+    "gap_fraction_closed": 0.13485059889507023,
+    "one_standard_error_eligible": [
+      "1"
+    ],
+    "paired_gain": {
+      "blocks": 512,
+      "mean": 0.012225599577000751,
+      "median": 0.008782533308175001,
+      "one_sided_95pct_lower": 0.00821437074583017,
+      "positive_blocks": 366,
+      "standard_error": 0.0023201257588953356,
+      "two_sided_95pct_lower": 0.007272079748902725,
+      "two_sided_95pct_upper": 0.016430350246971287
+    },
+    "promotion_gate": {
+      "closes_at_least_10pct_bounded_oracle_gap": true,
+      "one_sided_95pct_gain_lower_positive": true,
+      "passed": true,
+      "point_gain_at_least_0.01": true
+    },
+    "selected": {
+      "blocks": 512,
+      "mean": 0.06059449263611662,
+      "median": 0.021120235888476425,
+      "positive_blocks": 390,
+      "standard_error": 0.0065781781682653145
+    },
+    "selected_label": "1",
+    "selected_ridge": 1.0
+  },
+  "export_replay": {
+    "absolute_tolerance": 1e-12,
+    "cases": 12288,
+    "maximum_coordinate_error": 7.105427357601002e-15,
+    "maximum_feature_error": 2.1316282072803006e-14,
+    "maximum_scale_error": 1.3322676295501878e-15,
+    "passed": true
+  },
+  "information_boundary": {
+    "causal_development_opened": false,
+    "old_final_opened": false,
+    "roles_opened": [
+      "fit"
+    ],
+    "selection_targets_opened": false,
+    "technical_reserve_opened": false
+  },
+  "phase": "fit_only",
+  "program": {
+    "base_program_sha256": "437f2eec85f94f704e51896cc8dc074098dfbe31cbcfb0d0d1ce07c90f88d69d",
+    "case_features": [
+      "query_is_47",
+      "log1p_relative_distance",
+      "log_attention_probability",
+      "source_is_query",
+      "mean_query_log_probability",
+      "mean_source_log_probability",
+      "rms_query_minus_source_log_probability",
+      "prior_seen_fraction",
+      "source_token_present",
+      "log_base_coordinate_rms",
+      "base_signed_mean_over_rms",
+      "base_max_absolute_over_rms"
+    ],
+    "fingerprint": "f627c8266c13a0b863271370e766b0546e21d53317c37a35d61f01a4043d2606",
+    "kind": "gpt2_l10_context_fisher_case_scale_v1",
+    "ridge": 1.0,
+    "scale_clip": [
+      0.0,
+      4.0
+    ],
+    "sha256": "9c20b9d7ec3bec674521c388749f43daeab3dc0e5788fd0cf4ad1daf30dbc797"
+  },
+  "schema_version": 1,
+  "scientific_endpoint": "FIT_OOF_GATE_PASSED"
+}
